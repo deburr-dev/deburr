@@ -1,0 +1,48 @@
+# Gates for local qualification (scripts/local_ci.py, .ci/pilot.json). One image, four services.
+# Build output lives in named volumes, never in the bind-mounted checkout, except ./dist.
+x-gate: &gate
+  build:
+    context: .
+    dockerfile: docker/Dockerfile
+  image: deburr-gate:local
+  working_dir: /work
+  user: "${CI_UID:-1000}:${CI_GID:-1000}"
+  environment:
+    HOME: /tmp/home
+    CARGO_HOME: /cargo
+    CARGO_TARGET_DIR: /target
+    CARGO_NET_OFFLINE: "false"
+  volumes:
+    - .:/work
+    - deburr-cargo:/cargo
+    - deburr-target:/target
+    - deburr-lake:/work/proofs/.lake
+
+services:
+  test:
+    <<: *gate
+    command: >
+      sh -c "mkdir -p $$HOME &&
+             cargo fmt --all -- --check &&
+             cargo clippy --workspace --all-targets --locked -- -D warnings &&
+             cargo test --workspace --locked &&
+             python3 scripts/rfc_frontmatter.py --self-test && python3 scripts/rfc_frontmatter.py &&
+             python3 scripts/check_docs.py --self-test && python3 scripts/check_docs.py"
+  tauten:
+    <<: *gate
+    command: >
+      sh -c "mkdir -p $$HOME && cargo tauten check &&
+             python3 -c \"import json,sys; sys.exit(1 if json.load(open('tauten-baseline.json'))['entries'] else 0)\""
+  proofs:
+    <<: *gate
+    command: >
+      sh -c "mkdir -p $$HOME && scripts/proofs && python3 scripts/kernel_mutants.py"
+  package:
+    <<: *gate
+    command: >
+      sh -c "mkdir -p $$HOME && scripts/release prepare && scripts/release verify"
+
+volumes:
+  deburr-cargo:
+  deburr-target:
+  deburr-lake:

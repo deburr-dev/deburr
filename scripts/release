@@ -1,0 +1,45 @@
+#!/bin/sh
+# Local release tooling (docs/RELEASING.md). Linux x86_64 only; unsigned; nothing here publishes.
+#
+#   scripts/release prepare   build the static x86_64-unknown-linux-musl binary from the CURRENT
+#                             commit and write dist/deburr-<version>-x86_64-unknown-linux-musl.tar.gz
+#                             plus a .sha256 sidecar and dist/SHA256SUMS
+#   scripts/release verify    re-check dist/: checksums, static linking, `deburr --version`
+set -eu
+cd "$(dirname "$0")/.."
+target=x86_64-unknown-linux-musl
+version="$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)"
+name="deburr-$version-$target"
+
+prepare() {
+    if [ -n "$(git status --porcelain --untracked-files=no)" ]; then
+        echo "release: working tree has uncommitted changes; build releases from a committed, gated tree" >&2; exit 1
+    fi
+    cargo build --release --locked --target "$target" -p deburr
+    rm -rf "dist/$name" "dist/$name.tar.gz"; mkdir -p "dist/$name"
+    cp "target/$target/release/deburr" LICENSE README.md "dist/$name/"
+    strip "dist/$name/deburr" 2>/dev/null || true
+    # Reproducible-ish archive: fixed owner, sorted names, mtime of the commit.
+    ts="$(git log -1 --format=%ct)"
+    tar --sort=name --owner=0 --group=0 --numeric-owner --mtime="@$ts" -C dist -czf "dist/$name.tar.gz" "$name"
+    ( cd dist && sha256sum "$name.tar.gz" > "$name.tar.gz.sha256" && sha256sum "$name.tar.gz" > SHA256SUMS )
+    printf '%s\n' "$(git rev-parse HEAD)" > "dist/$name.commit"
+    echo "release: wrote dist/$name.tar.gz (commit $(git rev-parse --short HEAD))"
+}
+
+verify() {
+    ( cd dist && sha256sum -c "$name.tar.gz.sha256" )
+    tmp="$(mktemp -d)"; trap 'rm -rf "$tmp"' EXIT
+    tar -C "$tmp" -xzf "dist/$name.tar.gz"
+    bin="$tmp/$name/deburr"
+    file "$bin" | grep -q 'statically linked\|static-pie' || { echo "release: $bin is not static" >&2; exit 1; }
+    out="$("$bin" --version)"
+    [ "$out" = "deburr $version" ] || { echo "release: --version printed '$out', want 'deburr $version'" >&2; exit 1; }
+    echo "release: verified $name ($out)"
+}
+
+case "${1:-}" in
+    prepare) prepare ;;
+    verify) verify ;;
+    *) echo "usage: scripts/release prepare|verify" >&2; exit 2 ;;
+esac

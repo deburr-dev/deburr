@@ -1,0 +1,33 @@
+#!/bin/sh
+# The local gate: everything that must pass before a commit lands on main. The same checks run in
+# Buildbot (.ci/pilot.json -> scripts/local_ci.py). Fails on the first problem.
+#
+#   scripts/gate            full gate
+#   scripts/gate --fast     skip the 24-mutant calibration of the Rust kernel against the vectors
+#
+# Needs: the pinned Rust toolchain (rust-toolchain.toml), cargo-tauten 0.6.0, elan with Lean
+# (proofs/lean-toolchain), python3. Nothing here publishes or touches the network after the
+# toolchains are installed.
+set -eu
+cd "$(dirname "$0")/.."
+fast=0; [ "${1:-}" = "--fast" ] && fast=1
+step() { printf '\n== %s\n' "$*"; }
+
+step "fmt";            cargo fmt --all -- --check
+step "clippy";         cargo clippy --workspace --all-targets --locked -- -D warnings
+step "tests";          cargo test --workspace --locked
+step "tauten check (baseline must stay empty)"
+cargo tauten check
+python3 - <<'PY'
+import json, sys
+b = json.load(open("tauten-baseline.json"))
+if b.get("entries"):
+    sys.exit("tauten-baseline.json is not empty: the baseline never grows")
+PY
+step "process files";  python3 scripts/rfc_frontmatter.py --self-test && python3 scripts/rfc_frontmatter.py
+                       python3 scripts/check_docs.py --self-test && python3 scripts/check_docs.py
+step "Lean proofs, axiom audit, vector drift"; scripts/proofs
+if [ "$fast" = 0 ]; then
+    step "kernel mutants (Rust vs Lean vectors)"; python3 scripts/kernel_mutants.py
+fi
+printf '\nGATE OK%s\n' "$([ "$fast" = 1 ] && echo ' (fast: mutants skipped)')"
