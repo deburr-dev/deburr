@@ -51,6 +51,6 @@ that each index row agrees with its file.
 
 | RFC | Created | Decision | Implementation | Tracking issue |
 |---|---|---|---|---|
-| [Architecture, tiers and layers](2026-12-04-architecture-and-tiers.md) | 2026-12-04 | draft | in-progress | [#8](https://github.com/deburr-dev/deburr/issues/8) |
-| [Kernel claims, Lean first](2026-12-04-kernel-lean-first.md) | 2026-12-04 | draft | partial | [#9](https://github.com/deburr-dev/deburr/issues/9) |
-| [Local packs and pack trust](2026-12-04-local-packs-and-trust.md) | 2026-12-04 | draft | partial | [#10](https://github.com/deburr-dev/deburr/issues/10) |
+| [Architecture, tiers and layers](2026-12-04-architecture-and-tiers.md) | 2026-12-04 | accepted | in-progress | [#8](https://github.com/deburr-dev/deburr/issues/8) |
+| [Kernel claims, Lean first](2026-12-04-kernel-lean-first.md) | 2026-12-04 | accepted | partial | [#9](https://github.com/deburr-dev/deburr/issues/9) |
+| [Local packs and pack trust](2026-12-04-local-packs-and-trust.md) | 2026-12-04 | accepted | partial | [#10](https://github.com/deburr-dev/deburr/issues/10) |

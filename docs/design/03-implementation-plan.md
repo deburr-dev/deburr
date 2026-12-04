@@ -62,7 +62,7 @@ drafted for (1) architecture and tiers, (2) pack format 1, (3) freshness and loc
   `deburr-syntax` TOML → `Tree` and span laws → `deburr-model` pack admission → `deburr-engine`
   walk (K001, K002, T001, T002, D001, S001) → kernel `position`, `suggest`, `order`, `exit` →
   human and JSON renderers → `deburr check`, `deburr explain`, `deburr packs list`.
-- **Packs:** helix, alacritty, starship, atuin, jj (all TOML; all have old packs and fixtures to
+- **Packs:** helix, starship, atuin, tuicr (D-0006; was: helix, alacritty, starship, atuin, jj) (all TOML; all have old packs and fixtures to
   port; they span the three "on unknown key" behaviours).
 - **Port, do not rewrite, the test corpus:** the 473 fixture files at `353d4500^` are MIT and the
   owner's. Their `expected.json` is regenerated with byte spans and reviewed once.
@@ -164,20 +164,26 @@ Criteria, in order: (1) the tool is commonly configured by hand; (2) the tool is
 quiet** about mistakes, so the linter adds the most; (3) a machine-readable or self-describing
 source exists, so the pack can reach `derived` or `oracle`; (4) an old pack and fixtures exist.
 
-| Wave | Tool | Format | Upstream truth | Old pack | Why |
-|---|---|---|---|---|---|
-| 0.1 | helix | TOML | source (serde structs), book | yes (reference pack) | Strict tool: best oracle; reference fixtures |
-| 0.1 | alacritty | TOML | man page `alacritty.5.scd` | yes | Warns only in its log |
-| 0.1 | starship | TOML | published JSON Schema per tag | yes (partial) | First `derived` pack; large surface |
-| 0.1 | atuin | TOML | annotated default `config.toml` | yes | Quiet about unknown keys (confirm S6) |
-| 0.1 | jj | TOML | published JSON Schema | yes | `derived`; fast-moving surface exercises the watcher |
-| 0.2 | mise, yazi | TOML | published JSON Schemas | yes | Importer coverage |
-| 0.3 | **git** | gitconfig | `git help --config`; docs | no | On every developer machine; silently ignores unknown keys; nothing else lints it |
-| 0.3 | **ssh** | ssh_config | man page, `ssh -Q`; `ssh -G` as oracle | no | Universal; order-sensitive semantics |
-| 0.3 | zed, lazygit, gh | JSONC, YAML | schemas (zed's own; SchemaStore for lazygit) | zed yes | JSON/YAML path |
-| later | zellij, niri | KDL | docs/source | no | KDL path |
-| later | bottom, broot, television, rio, procs, bacon, harlequin, superfile, glow, gh-dash, tuicr | mixed | mostly source/docs | yes | Port when a contributor or the watcher's cost justifies it |
-| out of scope (D2) | ruff, zola, git-cliff, mise project files | mixed | schemas | yes | Project-level: not user dotfiles |
+First-party packs are the owner's own tools (owner decision D-0006, 2026-12-04): the configs in the
+owner's dotfiles, plus the tools used at work once the owner lists them. Everything else is
+community or Later. The criteria above order the waves inside that list.
+
+| Wave | Tool | Files | Format | Upstream truth | Old pack | Notes |
+|---|---|---|---|---|---|---|
+| 0.1 | helix | `config.toml`, `languages.toml` | TOML | source (serde structs), book | yes (reference pack) | Strict tool: best oracle; reference fixtures |
+| 0.1 | starship | `starship.toml` | TOML | published JSON Schema per tag | yes (partial) | First `derived` pack; large surface |
+| 0.1 | atuin | `config.toml`, `themes/*.toml` | TOML | annotated default `config.toml` | yes | Quiet about unknown keys (confirm S6) |
+| 0.1 | tuicr | `config.toml` | TOML | source | yes | Small surface |
+| 0.2 | yazi | `yazi.toml`, `theme.toml` | TOML | published JSON Schemas | yes | Importer coverage |
+| 0.3 | lazygit | `config.yml` | YAML | JSON Schema (upstream) | no | YAML path |
+| 0.3 | gh-dash | `config.yml` | YAML | docs/source | yes | YAML path |
+| 0.3 | gitui | `key_bindings.ron`, `theme.ron` | RON | source | no | Needs a RON parser with spans |
+| 0.3 | bat | `config` | argument file | `bat --help`, man page | no | Needs an argument-file parser |
+| later | tmux | `tmux.conf` | tmux command language | man page; `tmux -f FILE` as oracle | no | A command language, not data: hardest parser |
+| pending | work tools | — | — | — | — | The owner will add the list |
+| not first-party | alacritty, jj, mise, git, ssh, zed, gh, zellij, niri, others | | | | some | Community packs; first-party only if the owner adopts the tool |
+| out of scope | fish, bash, nvim (Lua) | | scripts | | | Code, not configuration: shellcheck, `fish --no-execute`, luacheck own these |
+| out of scope (D2) | ruff, zola, git-cliff, mise project files | | | | | Project-level: not user dotfiles |
 
 ## 6. CI and release (local-first, owner decision D6)
 

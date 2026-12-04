@@ -1,7 +1,7 @@
 ---
 rfc: "2026-12-04-local-packs-and-trust"
 title: "Local packs and pack trust"
-status: draft
+status: accepted
 implementation: partial
 authors:
   - claude
@@ -68,4 +68,5 @@ is allowed in `--locked` runs only with a pin.
 
 ## Decision log
 
-- 2026-12-04: drafted from owner decision D4. Awaiting owner acceptance.
+- 2026-12-04: drafted from owner decision D4.
+- 2026-12-04: **accepted by the owner** (D-0004).

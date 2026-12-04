@@ -1,7 +1,7 @@
 ---
 rfc: "2026-12-04-architecture-and-tiers"
 title: "Architecture, tiers and layers"
-status: draft
+status: accepted
 implementation: in-progress
 authors:
   - claude
@@ -60,4 +60,5 @@ Whether `deburr-lsp` stays one crate or splits protocol from transport (decide a
 
 ## Decision log
 
-- 2026-12-04: drafted from the seed design with the owner decisions applied. Awaiting owner acceptance.
+- 2026-12-04: drafted from the seed design with the owner decisions applied.
+- 2026-12-04: **accepted by the owner** (D-0004).
