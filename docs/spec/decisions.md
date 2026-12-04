@@ -67,3 +67,11 @@ from the seed. Shell and editor scripts (fish, bash, nvim Lua) are out of scope.
 Q5 recommendation holds: a first-party pack aims for `derived` or `oracle` evidence; a pack whose
 watcher stalls is shown as stalled and its verdicts weaken, with no nagging issues. The wave order
 is in `docs/design/03-implementation-plan.md` §5.
+
+## D-0007 (owner, 2026-12-04): first work tools
+
+The owner's work dotfiles add three first-party packs: **strop** (`~/.config/strop/config.toml`,
+TOML, 0.1), **Claude Code** (`settings.json`, JSON, 0.3) and **oh-my-posh** (`*.omp.json`, JSON,
+0.3). The other work configs (atuin, bat, gh-dash, gitui, helix, lazygit, starship, tmux, tuicr,
+yazi) were already first-party under D-0006; shell, fish, nvim and the bash prompt scripts stay out
+of scope. More work tools will follow (#47).

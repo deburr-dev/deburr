@@ -174,13 +174,16 @@ community or Later. The criteria above order the waves inside that list.
 | 0.1 | starship | `starship.toml` | TOML | published JSON Schema per tag | yes (partial) | First `derived` pack; large surface |
 | 0.1 | atuin | `config.toml`, `themes/*.toml` | TOML | annotated default `config.toml` | yes | Quiet about unknown keys (confirm S6) |
 | 0.1 | tuicr | `config.toml` | TOML | source | yes | Small surface |
+| 0.1 | strop | `config.toml` | TOML | our own source (`docs/editor.md`) | no | Work tool (D-0007); the owner's own editor, so its pack can be generated from strop's source and reach `oracle` cheaply |
 | 0.2 | yazi | `yazi.toml`, `theme.toml` | TOML | published JSON Schemas | yes | Importer coverage |
 | 0.3 | lazygit | `config.yml` | YAML | JSON Schema (upstream) | no | YAML path |
 | 0.3 | gh-dash | `config.yml` | YAML | docs/source | yes | YAML path |
 | 0.3 | gitui | `key_bindings.ron`, `theme.ron` | RON | source | no | Needs a RON parser with spans |
 | 0.3 | bat | `config` | argument file | `bat --help`, man page | no | Needs an argument-file parser |
+| 0.3 | Claude Code | `settings.json` | JSON | SchemaStore JSON Schema | no | Work tool (D-0007); `derived` through the importer |
+| 0.3 | oh-my-posh | `*.omp.json` | JSON | upstream JSON Schema (`themes/schema.json`) | no | Work tool (D-0007); `derived`; the file names its own `$schema`, which is never fetched |
 | later | tmux | `tmux.conf` | tmux command language | man page; `tmux -f FILE` as oracle | no | A command language, not data: hardest parser |
-| pending | work tools | — | — | — | — | The owner will add the list |
+| pending | more work tools | — | — | — | — | The owner will add more (#47) |
 | not first-party | alacritty, jj, mise, git, ssh, zed, gh, zellij, niri, others | | | | some | Community packs; first-party only if the owner adopts the tool |
 | out of scope | fish, bash, nvim (Lua) | | scripts | | | Code, not configuration: shellcheck, `fish --no-execute`, luacheck own these |
 | out of scope (D2) | ruff, zola, git-cliff, mise project files | | | | | Project-level: not user dotfiles |
