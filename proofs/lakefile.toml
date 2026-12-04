@@ -1,0 +1,17 @@
+# Lean 4 project for the deburr kernel (RFC 0001, docs/design/02-architecture.md §3).
+# Plain Lean, no Mathlib, no Aeneas: the definitions in Deburr/ ARE the specification and the
+# theorems are proved here first; crates/deburr-kernel mirrors them and is tied back by
+# generated vectors (Vectors.lean -> vectors/*.txt; see proofs/README.md).
+name = "deburr-proofs"
+defaultTargets = ["Deburr", "Audit", "vectors"]
+
+[[lean_lib]]
+name = "Deburr"
+
+[[lean_lib]]
+name = "Audit"
+roots = ["Audit"]
+
+[[lean_exe]]
+name = "vectors"
+root = "Vectors"

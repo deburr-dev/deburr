@@ -1,0 +1,25 @@
+#!/bin/sh
+# The proofs gate (docs/spec/kernel.md): build every Lean theorem, audit axioms (no sorry, no
+# native_decide, nothing beyond propext/Classical.choice/Quot.sound), and refuse drift between the
+# Lean definitions and the committed conformance vectors the Rust kernel is tested against.
+#
+#   scripts/proofs            check (CI, gate)
+#   scripts/proofs --write    also regenerate proofs/vectors/kernel.txt (after editing Lean)
+set -eu
+cd "$(dirname "$0")/../proofs"
+command -v lake >/dev/null || { echo "proofs: lake not found (install elan; the toolchain is pinned in proofs/lean-toolchain)" >&2; exit 2; }
+echo "[proofs] lean $(lean --version | cut -d' ' -f3 | tr -d ,), toolchain $(cat lean-toolchain)"
+log="$(mktemp)"; trap 'rm -f "$log" "${tmp:-}"' EXIT
+lake build >"$log" 2>&1 || { tail -60 "$log" >&2; echo "proofs: lake build FAILED" >&2; exit 1; }
+if grep -rn --include='*.lean' -E '\bsorry\b|native_decide|^axiom ' Deburr Deburr.lean Vectors.lean; then
+    echo "proofs: sorry/native_decide/axiom found" >&2; exit 1
+fi
+lake build Audit >"$log" 2>&1; grep -h 'audit:' "$log" || { echo "proofs: audit did not run (touch proofs/Audit.lean)" >&2; exit 1; }
+tmp="$(mktemp)"
+.lake/build/bin/vectors > "$tmp"
+if [ "${1:-}" = "--write" ]; then
+    cp "$tmp" vectors/kernel.txt; echo "[proofs] wrote vectors/kernel.txt ($(wc -l < "$tmp") lines)"
+elif ! diff -u vectors/kernel.txt "$tmp" >/dev/null; then
+    echo "proofs: vectors/kernel.txt is stale; run scripts/proofs --write and commit" >&2; exit 1
+fi
+echo "[proofs] OK: theorems built, axioms audited, vectors current ($(grep -vc '^#' vectors/kernel.txt) cases)"
