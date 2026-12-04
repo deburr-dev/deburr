@@ -1,0 +1,39 @@
+# deburr workspace. Layout and layers: docs/design/02-architecture.md §2.
+# Tiers (kernel/core/edge) are tauten's trust boundary; layers are the declared order inside them.
+[workspace]
+resolver = "3"
+members = [
+    "crates/deburr-kernel",
+    "crates/deburr-syntax",
+    "crates/deburr-model",
+    "crates/deburr-engine",
+    "crates/deburr-lsp",
+    "crates/deburr-cli",
+    "crates/deburr-host",
+    "crates/deburr",
+]
+
+[workspace.package]
+version = "0.0.1"
+edition = "2024"
+rust-version = "1.98"
+repository = "https://github.com/deburr-dev/deburr"
+license = "MIT"
+publish = false
+
+[workspace.metadata.tauten]
+layers = ["kernel", "syntax", "model", "engine", "lsp", "cli", "host", "main"]
+
+[workspace.dependencies]
+tauten = "0.6.0"
+deburr-kernel = { path = "crates/deburr-kernel" }
+deburr-syntax = { path = "crates/deburr-syntax" }
+deburr-model = { path = "crates/deburr-model" }
+deburr-engine = { path = "crates/deburr-engine" }
+deburr-lsp = { path = "crates/deburr-lsp" }
+deburr-cli = { path = "crates/deburr-cli" }
+deburr-host = { path = "crates/deburr-host" }
+
+# TAU-H001: release builds check integer overflow.
+[profile.release]
+overflow-checks = true

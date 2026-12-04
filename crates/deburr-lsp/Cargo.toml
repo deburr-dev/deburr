@@ -1,0 +1,18 @@
+[package]
+name = "deburr-lsp"
+description = "The language server as a sans-IO machine (stub; planned for 0.5.0)."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[package.metadata.tauten]
+tier = "core"
+layer = "lsp"
+
+[dependencies]
+deburr-kernel.workspace = true
+deburr-syntax.workspace = true
+deburr-model.workspace = true
+deburr-engine.workspace = true

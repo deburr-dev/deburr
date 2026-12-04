@@ -1,0 +1,16 @@
+[package]
+name = "deburr-model"
+description = "Packs, diagnostics and the rule table as data (stub)."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[package.metadata.tauten]
+tier = "core"
+layer = "model"
+
+[dependencies]
+deburr-kernel.workspace = true
+deburr-syntax.workspace = true

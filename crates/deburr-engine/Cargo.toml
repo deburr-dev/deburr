@@ -1,0 +1,18 @@
+[package]
+name = "deburr-engine"
+description = "Ports and drivers: discover, resolve versions, check (stub)."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[package.metadata.tauten]
+tier = "core"
+layer = "engine"
+effects = "required"
+[dependencies]
+tauten.workspace = true
+deburr-kernel.workspace = true
+deburr-syntax.workspace = true
+deburr-model.workspace = true

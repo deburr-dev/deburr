@@ -1,0 +1,18 @@
+[package]
+name = "deburr"
+description = "deburr: a fast, offline, version-aware linter for dotfiles."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[package.metadata.tauten]
+tier = "edge"
+layer = "main"
+
+[dependencies]
+tauten.workspace = true
+deburr-cli.workspace = true
+deburr-host.workspace = true
+deburr-engine.workspace = true

@@ -1,0 +1,20 @@
+[package]
+name = "deburr-cli"
+description = "Command functions and renderers; effects arrive as ports (stub)."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[package.metadata.tauten]
+tier = "core"
+layer = "cli"
+
+[dependencies]
+tauten.workspace = true
+deburr-kernel.workspace = true
+deburr-syntax.workspace = true
+deburr-model.workspace = true
+deburr-engine.workspace = true
+deburr-lsp.workspace = true

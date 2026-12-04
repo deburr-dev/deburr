@@ -1,0 +1,15 @@
+[package]
+name = "deburr-syntax"
+description = "One parser per format producing a common spanned tree (stub: TOML lands in M1)."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[package.metadata.tauten]
+tier = "core"
+layer = "syntax"
+
+[dependencies]
+deburr-kernel.workspace = true
