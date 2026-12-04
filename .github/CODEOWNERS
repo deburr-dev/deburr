@@ -1,0 +1,3 @@
+# The owner owns everything. Per-pack ownership (packs/<tool>/) is added when outside
+# maintainers appear (docs/design/04-project-process.md §7).
+* @tknawara

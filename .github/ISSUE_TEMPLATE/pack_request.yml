@@ -1,0 +1,40 @@
+name: Pack request
+description: Ask for a tool's user-level configuration to be covered.
+labels: ["pack", "enhancement", "needs-triage"]
+body:
+  - type: markdown
+    attributes:
+      value: "deburr covers user-level tool configuration only. Project-level files (ruff.toml, zola config, ...) are out of scope."
+  - type: input
+    id: tool
+    attributes:
+      label: Tool
+      description: Name, and the version you run.
+    validations:
+      required: true
+  - type: textarea
+    id: files
+    attributes:
+      label: Config file paths and format
+      description: For example `~/.config/atuin/config.toml` (TOML).
+    validations:
+      required: true
+  - type: input
+    id: reference
+    attributes:
+      label: Authoritative config reference
+      description: Link to the documentation or source that lists every key.
+    validations:
+      required: true
+  - type: dropdown
+    id: schema
+    attributes:
+      label: Does the tool publish a machine-readable schema?
+      options: ["Yes", "No", "Not sure"]
+    validations:
+      required: true
+  - type: input
+    id: unknown
+    attributes:
+      label: What does the tool do with an unknown key?
+      description: Ignores it, warns somewhere, or rejects the file. If you do not know, say so.

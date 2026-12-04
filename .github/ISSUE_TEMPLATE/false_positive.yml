@@ -1,0 +1,43 @@
+name: False positive
+description: deburr reported a problem in a config that is valid for the tool and version.
+labels: ["bug", "false-positive", "needs-triage"]
+body:
+  - type: markdown
+    attributes:
+      value: "A false positive is closed only with a fixture that reproduces it. Remove secrets from the snippet first."
+  - type: textarea
+    id: snippet
+    attributes:
+      label: The config snippet
+      description: The smallest part of the file that triggers the diagnostic, with its file name (for example `~/.config/helix/config.toml`).
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: diagnostic
+    attributes:
+      label: The diagnostic as printed
+      render: text
+    validations:
+      required: true
+  - type: input
+    id: tool
+    attributes:
+      label: Tool and tool version
+      description: For example `helix 25.07`. How you know it (output of `--version`).
+    validations:
+      required: true
+  - type: textarea
+    id: valid
+    attributes:
+      label: Why is it valid?
+      description: A link to the tool's documentation or source at that version. This is what lets us write the fixture.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: deburr version
+      description: Paste `deburr --version`.
+    validations:
+      required: true

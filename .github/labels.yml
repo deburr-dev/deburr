@@ -1,0 +1,34 @@
+# Label taxonomy (docs/design/04-project-process.md §4). Applied by scripts/labels.sh.
+# group | name | color | description
+- {name: bug, color: d73a4a, description: "Type: broken behaviour"}
+- {name: enhancement, color: a2eeef, description: "Type: new capability"}
+- {name: documentation, color: 0075ca, description: "Type: documentation"}
+- {name: needs-triage, color: fbca04, description: "Awaiting an owner decision"}
+- {name: accepted, color: 0e8a16, description: "The owner wants this outcome"}
+- {name: declined, color: e4e669, description: "The owner decided not to pursue it (closed as not planned)"}
+- {name: blocked, color: b60205, description: "Cannot proceed: dependency linked"}
+- {name: needs-owner, color: d93f0b, description: "One question only the owner can settle"}
+- {name: needs-rfc, color: 5319e7, description: "A design decision is required first"}
+- {name: rfc, color: 5319e7, description: "Tracks a specific RFC (linked both ways)"}
+- {name: needs-proof, color: 5319e7, description: "A kernel decision needs its Lean obligation discharged"}
+- {name: "priority:high", color: b60205, description: "High priority"}
+- {name: "priority/first", color: 0e8a16, description: "First work packet in its milestone"}
+- {name: "size/S", color: c2e0c6, description: "Small: one focused PR"}
+- {name: "size/M", color: bfd4f2, description: "Medium"}
+- {name: "size/L", color: f9d0c4, description: "Large: consider splitting"}
+- {name: "area/kernel", color: 1d76db, description: "deburr-kernel and proofs"}
+- {name: "area/syntax", color: 1d76db, description: "Format parsers and the common tree"}
+- {name: "area/model", color: 1d76db, description: "Packs, diagnostics, rule table"}
+- {name: "area/engine", color: 1d76db, description: "Ports and drivers"}
+- {name: "area/lsp", color: 1d76db, description: "Language server"}
+- {name: "area/cli", color: 1d76db, description: "Commands and renderers"}
+- {name: "area/host", color: 1d76db, description: "Edge adapters: fs, probe, local packs"}
+- {name: "area/release", color: 1d76db, description: "Build, Buildbot, release process"}
+- {name: "area/docs", color: 1d76db, description: "Documentation and process"}
+- {name: pack, color: 006b75, description: "Pack work (definitions for a tool)"}
+- {name: pack-refresh, color: 006b75, description: "Opened or updated by the upstream watcher"}
+- {name: false-positive, color: d73a4a, description: "A valid config was reported as wrong; closed with a fixture"}
+- {name: oracle-disagrees, color: d73a4a, description: "A pack disagrees with the real tool binary"}
+- {name: "good first issue", color: 7057ff, description: "Good for newcomers"}
+- {name: "help wanted", color: 008672, description: "Outside help welcome"}
+- {name: dependencies, color: 0366d6, description: "Dependency update"}

@@ -1,0 +1,39 @@
+name: Bug report
+description: Report broken behaviour, incorrect documentation, or a regression.
+labels: ["bug", "needs-triage"]
+body:
+  - type: markdown
+    attributes:
+      value: "Suspected vulnerability? Stop here and follow [SECURITY.md](https://github.com/deburr-dev/deburr/blob/main/SECURITY.md) instead. A wrong diagnostic on a valid config is a **false positive**: use that form."
+  - type: textarea
+    id: actual
+    attributes:
+      label: What happened?
+      description: Include the command, relevant output and exit code. Remove private paths, credentials and personal data.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect instead?
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: How can we reproduce it?
+      description: Give the smallest config file and command that show the problem. Use example data, not your home directory.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: deburr version
+      description: Paste `deburr --version` (engine version and embedded pack digests), or the source commit.
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: Linux distribution or WSL, and any relevant tool versions.
