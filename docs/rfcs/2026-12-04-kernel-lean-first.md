@@ -1,7 +1,7 @@
 ---
 rfc: "2026-12-04-kernel-lean-first"
 title: "Kernel claims, Lean first"
-status: draft
+status: accepted
 implementation: partial
 authors:
   - claude
@@ -66,4 +66,5 @@ Whether to add `proofs/claims.toml` for `cargo tauten proofs` once extraction ex
 
 ## Decision log
 
-- 2026-12-04: drafted and implemented under owner decision D5. Awaiting owner acceptance.
+- 2026-12-04: drafted and implemented under owner decision D5.
+- 2026-12-04: **accepted by the owner** (D-0004).

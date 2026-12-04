@@ -39,3 +39,31 @@ is not used yet; `cargo tauten check` runs without a `[gate]` proof record.
   rule "a pin dominates approvals" has no counterpart in the seed.
 - **Kernel arithmetic.** Under tauten's kernel profile `a / 2` is an error (TAU-N001); the binary
   search uses `checked_div`. All kernel code uses saturating/checked arithmetic and `get`.
+
+## D-0004 (owner, 2026-12-04): the three draft RFCs are accepted
+
+Accepted: [architecture, tiers and layers](../rfcs/2026-12-04-architecture-and-tiers.md) (#8),
+[kernel claims, Lean first](../rfcs/2026-12-04-kernel-lean-first.md) (#9) and
+[local packs and pack trust](../rfcs/2026-12-04-local-packs-and-trust.md) (#10). Their
+implementation fields are unchanged; the tracking issues stay open until the work is delivered.
+
+## D-0005 (owner, 2026-12-04): Q4, Q9 and Q10 settled as recommended
+
+- **Q4 probing (#26):** probing the installed tool's `--version` is on by default for interactive
+  use; off under `CI=true`, `--no-probe` and `--locked`; the resolved version and its source are
+  always reported. Spike S7 still measures time and failure modes before 0.2.0 ships it.
+- **Q9 local JSON Schema (#38):** yes, local files only, through the importer; a `$schema` URL is
+  never fetched. Low priority.
+- **Q10 positioning (#39):** no comparison claim is published (site or README) until the landscape
+  is re-verified; differentiators to make real are tool and version awareness and closed-world by
+  default.
+
+## D-0006 (owner, 2026-12-04): first-party packs are the owner's tools (Q5)
+
+First-party packs are the tools in the owner's dotfiles (helix, starship, atuin, tuicr, yazi,
+lazygit, gh-dash, gitui, bat, tmux) plus the tools the owner uses at work, to be listed by the
+owner. Every other tool is a community pack or Later, including alacritty, jj, mise, git and ssh
+from the seed. Shell and editor scripts (fish, bash, nvim Lua) are out of scope. The rest of the
+Q5 recommendation holds: a first-party pack aims for `derived` or `oracle` evidence; a pack whose
+watcher stalls is shown as stalled and its verdicts weaken, with no nagging issues. The wave order
+is in `docs/design/03-implementation-plan.md` §5.
