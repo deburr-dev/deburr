@@ -54,5 +54,6 @@ that each index row agrees with its file.
 | [Architecture, tiers and layers](2026-12-04-architecture-and-tiers.md) | 2026-12-04 | accepted | in-progress | [#8](https://github.com/deburr-dev/deburr/issues/8) |
 | [Kernel claims, Lean first](2026-12-04-kernel-lean-first.md) | 2026-12-04 | accepted | partial | [#9](https://github.com/deburr-dev/deburr/issues/9) |
 | [Local packs and pack trust](2026-12-04-local-packs-and-trust.md) | 2026-12-04 | accepted | partial | [#10](https://github.com/deburr-dev/deburr/issues/10) |
-| [Pack format 1](2026-12-05-pack-format-1.md) | 2026-12-05 | draft | not-started | [#11](https://github.com/deburr-dev/deburr/issues/11) |
-| [Diagnostics and the wire contract](2026-12-05-diagnostics-and-wire.md) | 2026-12-05 | draft | not-started | [#12](https://github.com/deburr-dev/deburr/issues/12) |
+| [Pack format 1](2026-12-05-pack-format-1.md) | 2026-12-05 | accepted | not-started | [#11](https://github.com/deburr-dev/deburr/issues/11) |
+| [Diagnostics and the wire contract](2026-12-05-diagnostics-and-wire.md) | 2026-12-05 | accepted | not-started | [#12](https://github.com/deburr-dev/deburr/issues/12) |
+| [Checking Gripsack workspaces](2026-12-05-gripsack-workspaces.md) | 2026-12-05 | draft | not-started | [#68](https://github.com/deburr-dev/deburr/issues/68) |

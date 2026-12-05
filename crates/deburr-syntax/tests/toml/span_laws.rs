@@ -171,6 +171,18 @@ fn integer_out_of_i64_is_one_error_with_the_span() {
 }
 
 #[test]
+fn duplicate_keys_use_toml_segment_identity() {
+    // Quoting a segment preserves its identity; quoting the whole dotted name does not.
+    let (_, errors) = laws_total("a.b = 1\na.\"b\" = 2\n");
+    assert!(errors.iter().any(|e| e.code == "DBR-S001"));
+    let tree = laws_all("a.b = 1\n\"a.b\" = 2\n");
+    assert_ne!(
+        tree.get(&[Seg::Key("a"), Seg::Key("b")]).unwrap(),
+        tree.get(&[Seg::Key("a.b")]).unwrap()
+    );
+}
+
+#[test]
 fn malformed_inputs_recover_with_errors_as_data() {
     let cases: &[(&str, &str)] = &[
         ("[editor\nscrolloff = 5\n", "unclosed table"),

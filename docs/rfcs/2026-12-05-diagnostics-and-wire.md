@@ -1,7 +1,7 @@
 ---
 rfc: "2026-12-05-diagnostics-and-wire"
 title: "Diagnostics and the wire contract"
-status: draft
+status: accepted
 implementation: not-started
 authors:
   - codex
@@ -11,8 +11,7 @@ issue: https://github.com/deburr-dev/deburr/issues/12
 milestone: "0.1.0"
 supersedes: []
 superseded_by: []
-blocked_on:
-  - https://github.com/deburr-dev/deburr/issues/55
+blocked_on: []
 ---
 
 # RFC: Diagnostics and the wire contract
@@ -128,11 +127,11 @@ For table-dependent unknown key/section, wrong type and bad value, older/newer c
 
 L7 is a producer obligation, not a terminal filter. Before constructing public diagnostics, keep pack-marked `secret` values (including nested or multiline values) out of **all** messages, parser error text, labels, notes, help, edit text, logs and failure stderr. Suppress a fix if it cannot be described without the value. Redact the **whole line** for every snippet or context line touching such a value; preserve original offsets, never offsets in the replacement text. If parse recovery cannot establish which text is safe, omit the excerpt and use a fixed syntax message instead of forwarding a parser's quotation. JSON contains no raw source excerpt. A consumer that displays its own snippets cannot infer secret markings from byte offsets: do not print file text without equivalent redaction information.
 
-### Codes and TOML duplicates (proposal for #55)
+### Codes and TOML duplicates
 
 The rule table is the authority for `code`, slug and `deburr explain`, not parser message wording. Preserve the families `S` syntax, `K` keys, `T` types/values, `D` per-key versions, `X` semantics, `P` packs/version notices and `I` internal. The first engine slice is S001, K001, K002, T001, T002 and D001 ([#16](https://github.com/deburr-dev/deburr/issues/16)); naming a family does not ship every rule in the architecture.
 
-**Recommend retaining `DBR-S001` for TOML duplicates**, with the parser's span; do not promise two entries, classify parser prose, or add a duplicate-detection pre-pass. `[a]` followed by two `x = …` assignments is a recoverable parse finding, not an internal error or an unmatched file. Reserve `DBR-S002` for a format/projection that both forbids duplicates and can establish them structurally. A format that legally repeats keys must not diagnose them merely for repeating. This is a recommendation, **not** a decision or a change to §4.2; the owner must settle [#55](https://github.com/deburr-dev/deburr/issues/55).
+**TOML duplicates are `DBR-S001`**, with the parser's span; do not promise two entries, classify parser prose, or add a duplicate-detection pre-pass. `[a]` followed by two `x = …` assignments is a recoverable parse finding, not an internal error or an unmatched file. Reserve `DBR-S002` for a format/projection that both forbids duplicates and can establish them structurally. A format that legally repeats keys must not diagnose them merely for repeating ([#55](https://github.com/deburr-dev/deburr/issues/55)).
 
 ## Compatibility and reversibility
 
@@ -148,13 +147,14 @@ The rule table is the authority for `code`, slug and `deburr explain`, not parse
 
 After owner acceptance, [#14](https://github.com/deburr-dev/deburr/issues/14) supplies canonical identity and pack errors, #16 the report, [#17](https://github.com/deburr-dev/deburr/issues/17) the renderers, stdin decoder, schema fixtures, persisted locks and binary checks. [#20](https://github.com/deburr-dev/deburr/issues/20) exercises per-pack laws. Later resolution, layouts/directives and local trust consume the same fields ([#25](https://github.com/deburr-dev/deburr/issues/25), [#31](https://github.com/deburr-dev/deburr/issues/31), [#33](https://github.com/deburr-dev/deburr/issues/33)); do not advertise an unsupported mode or fabricate a probe or selected pack.
 
-Acceptance evidence for implementation: feed the request above to the binary and slice its reported/edit ranges; check exact no-colour human and JSON fixtures per implemented code. Cover multibyte prefixes on the same line, CRLF, EOF and absent spans; shuffle discovery and compare report bytes; check skipped-only, warning-only at both thresholds, syntax despite suppression, and unreadable input alongside findings. Validate clean and non-clean frames against the schema; reject malformed, trailing and unsupported requests without checking anything. Inject a sentinel secret in a valid multiline value, an adjacent snippet and malformed syntax; assert it occurs nowhere in either stream or fix. Test the owner's eventual #55 choice against an actual TOML duplicate. These are delivery criteria, not evidence claimed by this document.
+Acceptance evidence for implementation: feed the request above to the binary and slice its reported/edit ranges; check exact no-colour human and JSON fixtures per implemented code. Cover multibyte prefixes on the same line, CRLF, EOF and absent spans; shuffle discovery and compare report bytes; check skipped-only, warning-only at both thresholds, syntax despite suppression, and unreadable input alongside findings. Validate clean and non-clean frames against the schema; reject malformed, trailing and unsupported requests without checking anything. Inject a sentinel secret in a valid multiline value, an adjacent snippet and malformed syntax; assert it occurs nowhere in either stream or fix. Check that a TOML duplicate produces `DBR-S001`. These are delivery criteria, not evidence claimed by this document.
 
 ## Unresolved questions
 
-Owner decision before acceptance: keep TOML duplicates as `DBR-S001` without a pre-pass, as recommended, or require a distinct `DBR-S002` and fund structural detection ([#55](https://github.com/deburr-dev/deburr/issues/55))?
+None blocking implementation.
 
 ## Decision log
 
 - 2026-12-05: drafted for #12 after the TOML span work; no implementation or owner decision.
 - 2026-12-05: [groomed](2026-12-05-diagnostics-and-wire-grooming.md); clarified failure framing, version standing, redaction during parser recovery and the #55 choice. Still a draft.
+- 2026-12-05: **accepted by the owner**, including `DBR-S001` for TOML duplicates and no second scanner. The request decoder and renderers are not yet implemented ([#17](https://github.com/deburr-dev/deburr/issues/17)).

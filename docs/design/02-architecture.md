@@ -53,7 +53,7 @@ overflow-checks = true        # TAU-H001
 | Crate | Tier, layer | Holds | May depend on (workspace) | Third-party (closed list, TAU-T003 `allowed-deps`) |
 |---|---|---|---|---|
 | `deburr-kernel` | `kernel`, `kernel` | Decisions, each mirroring a Lean module in `proofs/`: positions and spans, version order, version standing and verdict, severity layers and suppression, pack admission and selection, finding order, exit status (suggestion distance later) | none; `no_std` + `alloc` | none |
-| `deburr-syntax` | `core`, `syntax` | One parser per format producing the common spanned `Tree`; syntax errors as data. No capability parameters | kernel | `toml`; `saphyr-parser` (YAML); `kdl` (when KDL lands). JSON/JSONC, INI/gitconfig and ssh_config are hand-written |
+| `deburr-syntax` | `core`, `syntax` | One parser per format producing the common spanned `Tree`; syntax errors as data. No capability parameters | kernel | `toml`; `saphyr-parser` planned for YAML. Other parser dependencies require their own RFC; no KDL dependency through 1.0 |
 | `deburr-model` | `core`, `model` | Pack reader and compiler, canonical pack bytes and digest, JSON Schema importer (later), `Diagnostic`/`Code`/`Report` as data, the rule table. No capability parameters. The trust decision itself is the kernel's `admit` | syntax, kernel | `sha2`, `serde`, `serde_json` (compiled-pack and wire frames only) |
 | `deburr-engine` | `core`, `engine` | Ports (traits) with in-memory fakes; drivers: discover, resolve tool and version, check, fix; semantic rules | model, syntax, kernel | `thiserror`, `globset` (or hand-written matcher; M0 decides) |
 | `deburr-lsp` | `core`, `lsp` | The language server as a sans-IO `tauten::machine::Machine`: `step(state, message) -> (state, commands)`. No transport | engine, model, syntax, kernel | `lsp-types`, `serde`, `serde_json` |
@@ -177,13 +177,13 @@ pub fn parse(format: Format, text: &str) -> (Tree, Vec<SyntaxError>);   // total
   had neither).
 - `parse` always returns a tree, possibly partial, plus errors: the LSP needs diagnostics on a
   file that is mid-edit. Recovery is per format and best-effort.
-- Duplicate keys are kept as entries (git config allows them; TOML does not) and reported by a
-  format rule.
+- TOML rejects duplicate keys as `DBR-S001`; there is no duplicate pre-pass or guarantee of two
+  recovered entries. Keep legal repetitions when the format allows them. Reserve `DBR-S002` for
+  forbidden duplicates identified structurally by a projection ([wire RFC](../rfcs/2026-12-05-diagnostics-and-wire.md)).
 - **Format-specific shape is mapped by a projection, not hidden.** INI/gitconfig sections with
   subsections (`[remote "origin"]`) become nested tables with case-folding recorded on the key.
   ssh_config `Host`/`Match` blocks become an array of tables in file order (order matters: first
-  match wins). KDL nodes map to tables with reserved `@args` and `@props` entries. Each format's
-  projection is specified in its RFC and has its own fixtures.
+  match wins). Each format's projection is specified in its RFC and has its own fixtures.
 
 ### 4.3 Format parsers
 
@@ -194,8 +194,9 @@ pub fn parse(format: Format, text: &str) -> (Tree, Vec<SyntaxError>);   // total
 | YAML | `saphyr-parser` event stream with markers → tree | Event markers | **To confirm in M0**: marker precision for flow collections and block scalars; anchors/aliases resolved with the alias span kept |
 | INI / gitconfig | Hand-written | Native | Git's grammar is its own (subsections, continuation lines, `include`); do not adopt `gix-config`'s dependency closure for a reader |
 | ssh_config | Hand-written line-directive parser | Native | Keyword case-insensitive, `=` optional, quoted arguments |
-| KDL | `kdl` crate (v6) | Its node spans | After 1.0-critical formats; **to confirm** span completeness |
-| RON, tmux, others | Not planned for 1.0 | | Each is an RFC |
+| RON, argument files | Parser design per format | To verify against real configs | Needed by gitui and bat in 0.3 |
+| KDL | Not required through 1.0 | — | Zellij and Niri are outside release scope (D-0010) |
+| tmux | Deferred | — | Command-language scope requires a separate RFC |
 
 Checks on every parser, as tests and fuzz targets ([03](03-implementation-plan.md) §4): no panic;
 all spans in bounds; `SPAN-1`/`SPAN-2`; for scalars, re-parsing `source[span]` gives the same
@@ -252,7 +253,7 @@ and what it does not see.
 
 | Family | Examples | Decided by |
 |---|---|---|
-| `DBR-S` syntax | S001 parse error; S002 duplicate key; S003 invalid encoding | parser |
+| `DBR-S` syntax | S001 parse error (including TOML duplicates); S002 structurally identified forbidden duplicate (reserved); S003 invalid encoding | parser |
 | `DBR-K` keys | K001 unknown key (did-you-mean); K002 unknown section | pack + `verdict` |
 | `DBR-T` types | T001 wrong type; T002 value not in the allowed set; T003 out of range; T004 bad format | pack + `verdict` |
 | `DBR-D` versions | D001 deprecated (with replacement fix); D002 needs a newer tool version; D003 removed in this version | pack + `version` |
@@ -368,9 +369,18 @@ Three levels, each complete on its own.
 
 | Level | gripsack change | How it works |
 |---|---|---|
-| **0. A pinned tool** (works the day deburr 0.1 ships) | None | The workspace declares `deburr` as an ordinary tool: a release archive pinned by digest in `gripsack.lock`. The user runs `grip run deburr check --layout home=home home/` in CI or pre-commit. The binary is pinned by gripsack; any local packs are pinned by hash in `deburr.toml`. No PATH discovery, so no machine lints differently by accident |
-| **1. A check before apply** | One generic gripsack feature, by gripsack RFC: "run a declared command before `apply`/`plan`; non-zero status blocks" | deburr is the first user. gripsack shows deburr's own human output. Still no linter knowledge in `grip` |
-| **2. Diagnostics through `grip check`** | A second generic gripsack feature, by gripsack RFC: "a checker tool that answers `diagnostics/v1` on stdout" | `grip check` sends a `deburr.request/v1` with paths from `home/` and **tool versions from `gripsack.lock`** (the best version source: no probing), reads the JSON, and renders the findings with its own renderer next to its `E01xx` diagnostics. One renderer, serialized diagnostics (RFC validation-plugins §6) |
+| **0. A pinned tool** | None | Declare `deburr` as a normal GitHub release tool (use `github:deburr-dev/deburr@v0.1.0` to select the first prerelease explicitly). CI checks `grip lock --check` before `grip run -- deburr check …`. Gripsack pins and launches the asset and passes through the child's status. A plain `home=DIR` mirror is not a Gripsack workspace layout. |
+| **1. A check before apply** | A **post-1.0 Gripsack RFC**, not a 1.0 hook | A generic hook could run a declared check before changes. Gripsack 1.0 hooks run **after** apply; they cannot prevent it. |
+| **2. Diagnostics through `grip check`** | A separate Gripsack RFC | A host can eventually supply paths and known versions and consume `deburr.diagnostics/v1`. No pack concept or deburr-specific severity policy belongs in Gripsack. |
+
+For the proposed Gripsack layout, use the selected environment's `plan.destinations`,
+not a recursive scan of `home/`. Match packs by managed **destination** but read and
+report byte spans at the **workspace source**. Skip tool trees and blocks the pack
+cannot check as fragments. A link, copy or store object is never an edit target.
+Resolve locked versions by exposed command in that environment, not by workspace
+tool name. Absent or ambiguous commands and sources without a version stay unknown.
+See the [integration RFC](../rfcs/2026-12-05-gripsack-workspaces.md) for the adapter
+and refusal cases; these are not capabilities of today's `--version` binary.
 
 Supervision rules gripsack already learned and should apply at levels 1 and 2 (CHANGELOG
 "Bounded protocol supervision"): a deadline, stderr drained concurrently, exit 2 or a malformed
