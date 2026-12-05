@@ -25,6 +25,9 @@ may be added later without serializing development (plan decision 13); it is not
    scripts/release verify       # both checksums, archive layout/modes, static x86_64 ELF, --version
    ```
    (The Buildbot `package` gate produces the same files; prefer its output if you qualified there.)
+   The release profile requests symbol stripping at link time. `prepare` remaps checkout,
+   Cargo cache, target and sysroot paths and refuses custom `RUSTFLAGS`. This keeps builder
+   paths out of the binary; it does not make different host linkers bit-for-bit equivalent.
 6. **Tag and upload** (the owner, or an agent only when asked):
    ```sh
    git tag -a v<version> -m "deburr <version>"

@@ -15,13 +15,21 @@ prepare() {
     if [ -n "$(git status --porcelain --untracked-files=no)" ]; then
         echo "release: working tree has uncommitted changes; build releases from a committed, gated tree" >&2; exit 1
     fi
-    target_dir="${CARGO_TARGET_DIR:-target}"
-    cargo build --release --locked --target "$target" --target-dir "$target_dir" -p deburr
-    rm -rf "dist/$name" "dist/$name.tar.gz"; mkdir -p "dist/$name"
+    if [ -n "${RUSTFLAGS:-}${CARGO_ENCODED_RUSTFLAGS:-}" ]; then
+        echo "release: unset custom rustflags before building the distribution" >&2; exit 1
+    fi
+    target_dir="$(realpath -m -- "${CARGO_TARGET_DIR:-target}")"
+    cargo_home="$(realpath -- "${CARGO_HOME:-$HOME/.cargo}")"
+    sysroot="$(rustc --print sysroot)"
+    # Apply to dependencies as well as our crates. Cargo's unit separator keeps
+    # spaces in checkout/cache names from turning into separate compiler flags.
+    sep="$(printf '\037')"
+    export CARGO_ENCODED_RUSTFLAGS="--remap-path-prefix=$(pwd -P)=/usr/src/deburr${sep}--remap-path-prefix=$cargo_home=/usr/src/cargo${sep}--remap-path-prefix=$sysroot=/usr/src/rust${sep}--remap-path-prefix=$target_dir=/usr/src/deburr-target"
+    CARGO_HOME="$cargo_home" cargo build --release --locked --target "$target" --target-dir "$target_dir" -p deburr
+    rm -rf "dist/$name" "dist/$name.tar.gz"; install -d -m 755 "dist/$name"
     install -m 755 "$target_dir/$target/release/deburr" "dist/$name/deburr"
     install -m 644 LICENSE README.md "dist/$name/"
-    strip "dist/$name/deburr" 2>/dev/null || true
-    # Reproducible-ish archive: fixed owner, sorted names, mtime of the commit.
+    # Fixed archive metadata; use the artifact from the exact qualified worker.
     ts="$(git log -1 --format=%ct)"
     tar --sort=name --owner=0 --group=0 --numeric-owner --mtime="@$ts" -C dist -czf "dist/$name.tar.gz" "$name"
     ( cd dist && sha256sum "$name.tar.gz" > SHA256SUMS && cp SHA256SUMS "$name.tar.gz.sha256" )

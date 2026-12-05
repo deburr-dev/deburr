@@ -50,3 +50,4 @@ deburr-host = { path = "crates/deburr-host" }
 # TAU-H001: release builds check integer overflow.
 [profile.release]
 overflow-checks = true
+strip = "symbols"
