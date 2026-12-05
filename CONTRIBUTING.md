@@ -42,6 +42,42 @@ scripts/gate --fast     # the same without the mutant run
 
 Decision logic goes in `deburr-kernel` **Lean first**: change `proofs/Deburr/*.lean`, prove it, regenerate the vectors (`scripts/proofs --write`), then change the Rust until `cargo test -p deburr-kernel` passes. The qualification authority for `main` is the local Buildbot (`.ci/pilot.json`, gates `test`, `proofs`, `tauten`, `package`); there are no GitHub Actions workflows. External contributors need not operate it; the owner qualifies the exact source.
 
+## Check pack drift (weekly, maintainer only)
+
+Run `scripts/packs_watch` for all bundled packs, or pass one or more manifest paths, e.g.
+`scripts/packs_watch packs/atuin/pack.toml`. This separate Python 3.11+ command makes only GETs to
+`api.github.com`; `deburr check` stays offline. No checkout, pack hook, downloaded program, importer,
+issue, PR or file write is involved. An optional `GITHUB_TOKEN` raises GitHub's anonymous rate limit.
+
+Each JSON output line describes one pack. `baseline` resolves the **upper verified release**;
+`sources` resolves each cited rev and its watched files. An older citation (e.g. tuicr's
+`history` source) is checked at its own pin. `pin_to_baseline` explains differences already present
+at the verified release; it is **not** a new-release alert. Every watched path, even one absent
+at the baseline, participates in comparisons after that release.
+
+The scan enumerates the repository's currently visible **tags**, not the latest GitHub Release.
+Eligible names are format-1 numeric dotted versions with optional `v`/`V`; prereleases, moving
+channel names and component-prefixed tags are not releases under this rule. Releases are ordered
+numerically (including CalVer); ambiguous numeric aliases at or above the bound stop the scan.
+Every adjacent pair is compared, so a reverted change appears twice. `changes` names exact watched
+paths, their source IDs and their old/new mode, type and object ID (`null` = absent). A rename away
+from a watched path is a removal there. Follow the commit comparison link and review the citations:
+a changed file alone does not prove a changed config rule or justify a verified-range bump.
+
+Exit **0** means `unchanged` for all inspected transitions or `no-new-release`; **1** means at
+least one `changed` pack; **2** means incomplete evidence (`unknown` takes precedence). Missing
+pins, malformed responses, truncated trees, HTTP errors and resource limits are not clean scans.
+Each manifest has a 64-request / 64 MiB budget (16 MiB per response, 10-second socket timeout);
+one recursive tree query covers all watched paths at a commit. Investigate the reported error
+before relying on the result. Nothing schedules a scan, notifies upstream or proposes a refresh.
+
+For an offline investigation, `scripts/packs_watch --replay responses.json packs/atuin/pack.toml`
+reads a JSON object mapping API request paths to their response bodies; an absent response fails
+without network fallback. Include `/repos/OWNER/REPO/tags?per_page=100&page=1` and successive
+pages through `[]`, `/repos/OWNER/REPO/git/commits/SHA` for each inspected commit, and
+`/repos/OWNER/REPO/git/trees/TREE_SHA?recursive=1` for its root tree.
+`python3 scripts/test_packs_watch.py` exercises this mode without GitHub access.
+
 ## Send the PR
 
 - Title `feat:`, `fix:`, `chore:` or `pack:`; branch `<feat|fix|chore|pack>/<slug>`. Fill in the [PR template](.github/PULL_REQUEST_TEMPLATE.md).
