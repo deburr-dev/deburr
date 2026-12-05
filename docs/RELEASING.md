@@ -34,9 +34,13 @@ may be added later without serializing development (plan decision 13); it is not
       --title "deburr <version>" --notes-file <(sed -n '/^## \[<version>\]/,/^## \[/p' CHANGELOG.md | sed '$d') \
       --prerelease      # until 1.0
    ```
-7. **Check the public install:** download the asset and its sidecar into a fresh directory,
-   verify with `sha256sum -c deburr-<v>-x86_64-unknown-linux-musl.tar.gz.sha256`, then extract
-   and run its `deburr --version`. For 0.1, also run the Gripsack consumer check below.
+7. **Check the public install** in a fresh directory: download the asset and sidecar, verify with
+   `sha256sum -c`, then run the hosted installer with `--version <version> --prefix "$tmp/bin"`
+   and check `"$tmp/bin/deburr" --version`. In `deburr-dev.github.io`, run
+   `python3 scripts/test_install.py /path/to/deburr-<v>-x86_64-unknown-linux-musl.tar.gz`.
+   Only after the exact-tag install succeeds, advance `published_version` in that site's
+   `install.sh`, rebuild and publish the site, and repeat the curl install without `--version`.
+   For 0.1, also run the Gripsack consumer check below.
 8. **Close the milestone** on GitHub.
 
 Never tag a commit that has not passed both the gate and Buildbot. Never move or overwrite a
