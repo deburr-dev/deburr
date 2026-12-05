@@ -6,6 +6,9 @@ pre-1.0 and Linux x86_64 only.
 ## [Unreleased]
 
 ### Added
+- Local and Buildbot qualification now reject unreviewed dependencies, disallowed licenses and
+  known vulnerable crates offline. [Prepare the advisory cache](CONTRIBUTING.md) before running
+  the gate ([#21](https://github.com/deburr-dev/deburr/issues/21)).
 - `deburr-syntax` parses TOML into a spanned tree: a byte span on every key and value, array
   members and inline-table entries included; `parse` never panics, recovers, and reports syntax
   errors as data with code `DBR-S001`. Span laws are tested on the owner's configs, a corpus of

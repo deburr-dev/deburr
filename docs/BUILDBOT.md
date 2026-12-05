@@ -8,10 +8,26 @@ repository `https://github.com/deburr-dev/deburr.git`, profile `linux-x64-truste
 
 | Gate | Runs | Same without Docker |
 |---|---|---|
-| `test` | fmt, clippy `-D warnings`, `cargo test`, RFC front matter, docs checks | `scripts/gate --fast` (first half) |
+| `test` | offline dependency policy (architecture self-test and graph check, cargo deny), fmt, clippy `-D warnings`, `cargo test`, RFC front matter, docs checks | `scripts/gate --fast` (first half) |
 | `tauten` | `cargo tauten check`, baseline must be empty | `cargo tauten check` |
 | `proofs` | `scripts/proofs` (Lean theorems, axiom audit, vector drift) and the 24 kernel mutants | `scripts/proofs`, `python3 scripts/kernel_mutants.py` |
 | `package` | `scripts/release prepare` and `verify`: static x86_64-unknown-linux-musl tarball, `.sha256`, `SHA256SUMS` in `dist/` | `scripts/release prepare` |
+
+## Prepare the worker before qualification
+
+Use the same Docker daemon and worker `CI_UID` / `CI_GID` for setup and gates. Fresh candidate
+checkouts share the prepared `deburr-cargo` volume (override `DEBURR_CARGO_VOLUME` for isolation).
+The worker needs writable Cargo/target/Lake volumes and checkout. Bootstrap is the **networked**
+step, not a Buildbot gate:
+
+```sh
+docker compose build bootstrap       # repeat when the worker image inputs change
+docker compose run --rm bootstrap    # fetch locked crates and refresh the RustSec database
+```
+
+Repeat the fetch for a new lockfile or before the advisory cache ages past seven days. The four
+qualification services use the prepared local image, disable the network and use Cargo offline.
+Missing or stale advisory data is a failure, not a reason to skip `cargo deny`.
 
 ## Status (what was and was not done on 2026-12-04)
 
@@ -37,7 +53,7 @@ repository `https://github.com/deburr-dev/deburr.git`, profile `linux-x64-truste
 4. Select the new service code (builds a new service image tagged `owner-ci-pilot:<adapter digest>`,
    keeps identities and credentials): `python3 -m ci_infra up --upgrade`.
 5. Check that the controller lists the new builder `deburr-linux-x64-pilot` at its web UI.
-6. Build the gate image once and run the gates by hand to shake out the Dockerfile:
+6. Prepare the image and caches as above, then run the gates by hand:
    `cd ~/workspace/deburr && python3 scripts/local_ci.py test && python3 scripts/local_ci.py tauten && python3 scripts/local_ci.py proofs && python3 scripts/local_ci.py package`.
 7. Qualify a commit: from a clean, committed checkout of `deburr-dev/deburr` on a local branch whose
    `origin` is the trusted URL: `python3 -m ci_infra freeze <checkout>` then `python3 -m ci_infra qualify <checkout>`
@@ -48,7 +64,7 @@ repository `https://github.com/deburr-dev/deburr.git`, profile `linux-x64-truste
 
 ## Known gaps
 
-- Downloads in `docker/Dockerfile` (elan, `cargo install cargo-tauten --locked`) are version-pinned,
-  not hash-pinned.
+- Cargo tools in `docker/Dockerfile` are version-pinned, not artifact hash-pinned; the elan
+  bootstrap downloads its installer.
 - No fuzz, oracle or corpus gates exist yet (no parsers or packs yet).
 - Signing is not part of the pre-1.0 release (docs/RELEASING.md).

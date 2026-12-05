@@ -20,10 +20,23 @@
 
 ## Implement and qualify
 
-Read [AGENTS.md](AGENTS.md). deburr targets Linux x86_64 only. Run the whole gate before you push:
+Read [AGENTS.md](AGENTS.md). deburr targets Linux x86_64 only. Install the pinned Rust and Lean
+toolchains, Python 3.11+, cargo-tauten 0.6.0 and `cargo install cargo-deny --version 0.21.0 --locked`.
+Before qualification, use a **networked bootstrap** from the checkout:
 
 ```sh
-scripts/gate            # fmt, clippy -D warnings, tests, cargo tauten check, Lean proofs, vectors, kernel mutants, docs checks
+cargo fetch --locked     # after each lockfile change, using the same CARGO_HOME as the gate
+cargo deny fetch db      # refresh the RustSec advisory cache
+```
+
+Run the gate offline. Missing dependencies or a missing or stale advisory database (over seven
+days) fail qualification; refresh the caches separately, never skip the check. Changes to direct
+third parties or locked registry versions require reviewing their code and purpose (including
+transitives) and updating the exact tables in `scripts/check_architecture.py`. No network clients
+are admitted before 1.0; adding a crate to `Cargo.lock` is not approval.
+
+```sh
+scripts/gate            # dependency policy, fmt, clippy, tests, tauten, Lean, kernel mutants, docs
 scripts/gate --fast     # the same without the mutant run
 ```
 

@@ -4,7 +4,7 @@
 #   scripts/release prepare   build the static x86_64-unknown-linux-musl binary from the CURRENT
 #                             commit and write dist/deburr-<version>-x86_64-unknown-linux-musl.tar.gz
 #                             plus a .sha256 sidecar and dist/SHA256SUMS
-#   scripts/release verify    re-check dist/: checksums, static linking, `deburr --version`
+#   scripts/release verify    check both checksum files, archive layout, executable and version
 set -eu
 cd "$(dirname "$0")/.."
 target=x86_64-unknown-linux-musl
@@ -15,24 +15,56 @@ prepare() {
     if [ -n "$(git status --porcelain --untracked-files=no)" ]; then
         echo "release: working tree has uncommitted changes; build releases from a committed, gated tree" >&2; exit 1
     fi
-    cargo build --release --locked --target "$target" -p deburr
+    target_dir="${CARGO_TARGET_DIR:-target}"
+    cargo build --release --locked --target "$target" --target-dir "$target_dir" -p deburr
     rm -rf "dist/$name" "dist/$name.tar.gz"; mkdir -p "dist/$name"
-    cp "target/$target/release/deburr" LICENSE README.md "dist/$name/"
+    install -m 755 "$target_dir/$target/release/deburr" "dist/$name/deburr"
+    install -m 644 LICENSE README.md "dist/$name/"
     strip "dist/$name/deburr" 2>/dev/null || true
     # Reproducible-ish archive: fixed owner, sorted names, mtime of the commit.
     ts="$(git log -1 --format=%ct)"
     tar --sort=name --owner=0 --group=0 --numeric-owner --mtime="@$ts" -C dist -czf "dist/$name.tar.gz" "$name"
-    ( cd dist && sha256sum "$name.tar.gz" > "$name.tar.gz.sha256" && sha256sum "$name.tar.gz" > SHA256SUMS )
+    ( cd dist && sha256sum "$name.tar.gz" > SHA256SUMS && cp SHA256SUMS "$name.tar.gz.sha256" )
     printf '%s\n' "$(git rev-parse HEAD)" > "dist/$name.commit"
     echo "release: wrote dist/$name.tar.gz (commit $(git rev-parse --short HEAD))"
 }
 
 verify() {
-    ( cd dist && sha256sum -c "$name.tar.gz.sha256" )
     tmp="$(mktemp -d)"; trap 'rm -rf "$tmp"' EXIT
-    tar -C "$tmp" -xzf "dist/$name.tar.gz"
-    bin="$tmp/$name/deburr"
-    file "$bin" | grep -q 'statically linked\|static-pie' || { echo "release: $bin is not static" >&2; exit 1; }
+    ( cd dist && sha256sum "$name.tar.gz" > "$tmp/expected" &&
+        cmp "$tmp/expected" "$name.tar.gz.sha256" && cmp "$tmp/expected" SHA256SUMS )
+    bin="$tmp/deburr"
+    gzip -t "dist/$name.tar.gz"
+    python3 - "$name" "$bin" <<'PY'
+import shutil
+import sys
+import tarfile
+
+name, binary = sys.argv[1:]
+remaining = {name, f"{name}/deburr", f"{name}/LICENSE", f"{name}/README.md"}
+with tarfile.open(f"dist/{name}.tar.gz", "r:gz") as archive:
+    for entry in archive:
+        if entry.name not in remaining:
+            sys.exit(f"release: unexpected or duplicate archive entry: {entry.name!r}")
+        remaining.remove(entry.name)
+        if entry.name == name:
+            if not entry.isdir():
+                sys.exit(f"release: expected directory: {name}")
+        elif not entry.isfile():
+            sys.exit(f"release: expected regular file: {entry.name}")
+        elif entry.name == f"{name}/deburr":
+            if not entry.mode & 0o111:
+                sys.exit("release: deburr has no executable bit")
+            with archive.extractfile(entry) as src, open(binary, "wb") as dst:
+                shutil.copyfileobj(src, dst)
+        elif entry.mode & 0o111:
+            sys.exit(f"release: unexpected executable: {entry.name}")
+if remaining:
+    sys.exit(f"release: missing archive entries: {', '.join(sorted(remaining))}")
+PY
+    LC_ALL=C file -b "$bin" | grep -Eq '^ELF 64-bit LSB (pie )?executable, x86-64, .* (statically linked|static-pie linked)(,|$)' ||
+        { echo "release: deburr is not a static x86_64 ELF executable" >&2; exit 1; }
+    chmod 700 "$bin"
     out="$("$bin" --version)"
     [ "$out" = "deburr $version" ] || { echo "release: --version printed '$out', want 'deburr $version'" >&2; exit 1; }
     echo "release: verified $name ($out)"
