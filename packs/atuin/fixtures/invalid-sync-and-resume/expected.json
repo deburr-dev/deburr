@@ -1,0 +1,91 @@
+{
+  "diagnostics": [
+    {
+      "code": "DBR-T001",
+      "column": 18,
+      "end": 19,
+      "end_column": 20,
+      "end_line": 1,
+      "file": "home/.config/atuin/config.toml",
+      "fix": null,
+      "help": null,
+      "labels": [],
+      "line": 1,
+      "message": "expected one of the declared types",
+      "notes": [
+        "atuin 18.26.0 (caller)"
+      ],
+      "rule": "wrong-type",
+      "severity": "error",
+      "standing": "verified",
+      "start": 17
+    },
+    {
+      "code": "DBR-T002",
+      "column": 1,
+      "end": 45,
+      "end_column": 18,
+      "end_line": 4,
+      "file": "home/.config/atuin/config.toml",
+      "fix": null,
+      "help": null,
+      "labels": [],
+      "line": 3,
+      "message": "value does not satisfy any declared alternative",
+      "notes": [
+        "atuin 18.26.0 (caller)"
+      ],
+      "rule": "bad-value",
+      "severity": "error",
+      "standing": "verified",
+      "start": 21
+    },
+    {
+      "code": "DBR-T002",
+      "column": 1,
+      "end": 80,
+      "end_column": 17,
+      "end_line": 7,
+      "file": "home/.config/atuin/config.toml",
+      "fix": null,
+      "help": null,
+      "labels": [],
+      "line": 6,
+      "message": "value does not satisfy any declared alternative",
+      "notes": [
+        "atuin 18.26.0 (caller)"
+      ],
+      "rule": "bad-value",
+      "severity": "error",
+      "standing": "verified",
+      "start": 47
+    }
+  ],
+  "engine": "0.2.0",
+  "files": [
+    {
+      "pack_revision": 2,
+      "path": "home/.config/atuin/config.toml",
+      "standing": "verified",
+      "tool": "atuin",
+      "tool_version": "18.26.0",
+      "version_source": "caller"
+    }
+  ],
+  "packs": [
+    {
+      "id": "atuin",
+      "revision": 2,
+      "sha256": "3133ecbc0d7f3f74dc2f22e2a3ab03982f28acde50302cb726ef8a9c85896aa9",
+      "source": "embedded"
+    }
+  ],
+  "schema": "deburr.diagnostics/v1",
+  "skipped": 0,
+  "summary": {
+    "errors": 3,
+    "files_checked": 1,
+    "infos": 0,
+    "warnings": 0
+  }
+}

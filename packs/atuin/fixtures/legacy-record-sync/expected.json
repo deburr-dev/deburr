@@ -1,0 +1,30 @@
+{
+  "diagnostics": [],
+  "engine": "0.2.0",
+  "files": [
+    {
+      "pack_revision": 2,
+      "path": "home/.config/atuin/config.toml",
+      "standing": "unverified-version",
+      "tool": "atuin",
+      "tool_version": "18.17.1",
+      "version_source": "caller"
+    }
+  ],
+  "packs": [
+    {
+      "id": "atuin",
+      "revision": 2,
+      "sha256": "3133ecbc0d7f3f74dc2f22e2a3ab03982f28acde50302cb726ef8a9c85896aa9",
+      "source": "embedded"
+    }
+  ],
+  "schema": "deburr.diagnostics/v1",
+  "skipped": 0,
+  "summary": {
+    "errors": 0,
+    "files_checked": 1,
+    "infos": 0,
+    "warnings": 0
+  }
+}

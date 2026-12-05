@@ -1,0 +1,7 @@
+bind_ai_resume = []
+
+[sync]
+mode = "sideways"
+
+[threads.resume]
+antigravity = []
