@@ -5,6 +5,8 @@ pre-1.0 and Linux x86_64 only.
 
 ## [Unreleased]
 
+## [0.1.0]
+
 ### Changed
 - Release archives no longer embed the builder’s Cargo registry and Rust toolchain locations
   ([#89](https://github.com/deburr-dev/deburr/issues/89)).
