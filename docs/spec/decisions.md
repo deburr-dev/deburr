@@ -340,3 +340,226 @@ target/debug/s2 *.crlf.yaml
 dd if="$suite/4WA9/in.yaml" of=slice.yaml bs=1 skip=7 count=11 status=none
 target/debug/s2 slice.yaml
 ```
+
+## D-0013 (2026-12-05): import the shape, review the parser differences (S4, #27)
+
+**Result, not an accepted importer API.** Starship's published schema describes all 121 root
+names in our reviewed pack, but is not the language accepted by Starship. Yazi publishes four
+user-config roots in a separate repo, needs local companion files, and one root contradicts
+its declared schema dialect. Replacing either review with “schema imported” would be unsafe.
+The [draft importer RFC](../rfcs/2026-12-05-local-schema-import.md) proposes how to carry both
+the machine input and the review forward. No new pack, evidence badge or kernel decision here.
+
+### Bytes measured
+
+- [Starship v1.27.0 schema](https://github.com/starship/starship/blob/f8e4e2155542cc84f49b342122d371f74e0ad253/.github/config-schema.json);
+  **180,522 bytes**, SHA-256 `e50ce5f3e41e5c089b1074b174447650364797a4212d3e4ba8de628a8fae5ce2`.
+- [Yazi schema tree](https://github.com/yazi-rs/schemas/tree/0a86623a771139104eba47c87ef669dfb280c61c/schemas).
+  At this revision its `yazi` gitlink is `8dd895c695a5950330c2623eb43debf323b60654`,
+  the **v26.9.1 tool commit**, not a schema-repo version tag.
+  [Yazi's loader](https://github.com/sxyazi/yazi/blob/8dd895c695a5950330c2623eb43debf323b60654/yazi-config/src/lib.rs#L38-L41)
+  reads `yazi.toml`, `keymap.toml`, `theme.toml` and `vfs.toml` over defaults. These are
+  user configs, not packages, plugins or Lua. A constraint of a merged config need not
+  apply to a standalone user fragment.
+
+| Path under `schemas/` | Bytes | SHA-256 of raw bytes |
+|---|---:|---|
+| `yazi.json` | 9774 | `5869c472069bb4a751207c8a91e5778f608842529dbf5c2d060575c0ec9a3748` |
+| `keymap.json` | 2705 | `58b33abc9c9ea69c4f1523cebb8ed5fd92856d977177be37bea292895aeaadf4` |
+| `theme.json` | 10053 | `2d0085c3419be30290bb7088522eb422c494cd48d7c102e7c427ec8b9cc7c8ca` |
+| `vfs.json` | 707 | `fd7f6849c5ab2be0bfedca6fd4f4f337302f30fdfcecf5a9d579116a62e784ba` |
+| `types/i16.json` | 182 | `38b07945a7f7b76f3355a96e6a686f9ee95f0b8f18647a824f424bb48f8b4f21` |
+| `types/u8.json` | 174 | `f7f71c6ec7997732bff4ae253c29bde543f37adddc7fa75f10148b148dffd4b3` |
+| `types/u16.json` | 177 | `2bc7035b1d21111b01e5532f4536c7bd902d42f6e0db66f2d7f3054b249e0c40` |
+| `types/u32.json` | 182 | `89a717c106f28bf0a8d42a7e335532eaf72928ee128c4fee3c8c962e898b3460` |
+| `types/platform.json` | 187 | `c734042e233f5c9b97b1767d1eec91e02007beb9f7bdabe032077c53ae712238` |
+
+### How much fits?
+
+Physical schema objects are counted once per resource, including `$defs` and tuple slots;
+never traverse example/default data as schemas. “Fields” counts literal `properties` entries,
+not arbitrarily many wildcard names. “No loss” counts each field whose **whole value schema**,
+including descendants and ref targets, needs no widening under the conservative rules below.
+It does not count parent constraints against the child: e.g. VFS `kind` has exactly type
+string, even though the parent cannot require it. This is not a percentage of working user
+configs, a count after inlining, or a proof that the tool agrees. Annotations do not validate.
+The comparison domain is finite JSON-compatible TOML values (including integral-valued floats);
+TOML datetimes, NaN/infinity, unrepresentable integers and language-specific coercions are not
+JSON validation claims. For the invalid tuple we count the intended positional shape as lossy,
+not the entire `yazi.json` document as valid draft 2020-12.
+
+| Resource | Schema objects | No-loss fields / fields | No-loss root fields / root fields | Refs same file / local companion | Objects closed / open / typed remainder |
+|---|---:|---:|---:|---:|---:|
+| Starship | 1348 | 961 / 1007 | 102 / 121 | 123 / 0 | 114 / 0 / 17 |
+| Yazi `yazi` | 169 | 68 / 125 | 2 / 11 | 41 / 18 | 7 / 9 / 1 |
+| Yazi `keymap` | 44 | 5 / 37 | 1 / 9 | 26 / 1 | 9 / 1 / 0 |
+| Yazi `theme` | 184 | 56 / 167 | 2 / 19 | 91 / 0 | 23 / 6 / 0 |
+| Yazi `vfs` | 7 | 3 / 3 | 1 / 1 | 1 / 0 | 2 / 1 / 0 |
+| Five companion scalars | 5 | 0 / 0 | — | 0 / 0 | 0 / 0 / 0 |
+
+- Exact shapes: literal key dispatch, booleans/strings, homogeneous `items`, open versus closed
+  objects (`additionalProperties` omitted **is open**), a schema-valued remainder (`each`),
+  homogeneous string enums (11 including `platform.json`). A typed remainder is not a list of
+  required entries. Starship has 117 distinct local `$ref` targets, four `anyOf` and 21
+  nullable type arrays. Its nested `#/$defs/VecOr_VecOr_string` union is inclusive, so
+  overlap is fine. Keymap's `#/$defs/strOrStrArray/oneOf` really is disjoint by outer kind;
+  Yazi `#/$defs/open_rules/items/properties/use/oneOf` is another. A local-only importer
+  limited to same-file fragments would miss **19** ref occurrences across the four Yazi roots.
+  These use `/schemas/types/...`, repository resources, **not** paths to open from `/`.
+- Unsupported assertions: Starship `#/$defs/SubstitutionConfig/required = ["from","to"]`;
+  keymap `#/$defs/keymap/items/required = ["on","run"]`. Format 1 can check a present field,
+  not demand it. The four Yazi roots have respectively 12, 1, 6, 1 `required` occurrences.
+  Five `yazi.json` `oneOf`s distinguish overlapping key-presence conditions: e.g.
+  `#/$defs/fetchers/items/oneOf` requires exactly one of `["mime","run"]`, `["url","run"]`.
+  A plain union would accept both. Theme `#/properties/filetype/properties/rules/items/anyOf`
+  combines presence with **sibling** object constraints; dropping presence does not justify
+  dropping the known fields.
+- Yazi `#/properties/mgr/properties/ratio` has `minItems = maxItems = 3` on `u16` items;
+  there are seven such length pairs in `yazi.json`, one in `theme.json`. The schema claims
+  2020-12 but `yazi.json#/$defs/offset/items` is a **four-element array**, not a schema.
+  The slots reference i16, i16, u16, u16; slot 3 also asserts `minimum:3, maximum:32767`.
+  Neither silently treating the first slot as homogeneous nor losing the `$ref` siblings is
+  correct. `#/properties/mgr/properties/linemode/anyOf/0` bounds string length to 1..20.
+- Theme `#/$defs/color/oneOf/0/pattern = "^#([0-9A-Fa-f]{6})$"` or an enum of named
+  colors: keeping only the enum rejects hex colors; widening to string misses bad colors.
+  VFS `#/patternProperties/^[-a-z0-9]{1,20}$` contains a second `patternProperties`
+  keyed by `^[-a-z0-9*]{1,20}$`; both have `additionalProperties:false`. One `each` per
+  level can keep the value schemas **but not enforce the names**. The root's literal
+  `$schema` stays a string. No regex on keys or values in format 1.
+- JSON Schema `number` covers integer **and** float. Bounds on Yazi's
+  `#/properties/preview/properties/image_delay` (0..100) and `ueberzug_scale` (min 0)
+  cannot constrain the float arm. JSON Schema `integer` includes `1.0`, but format 1
+  `int` does not. A bounded int arm plus an unchecked float arm avoids false positives,
+  not false negatives; after parser review, specific fields may instead require TOML `int`.
+  27 integer declarations (one nullable) in Starship, one each in Yazi's `yazi` and `theme`,
+  four in companion scalars. Starship's 28 numeric `format` strings (e.g. `uint64` on
+  `#/properties/scan_timeout`) are annotations here, **not inferred Rust bounds**. Distinguish
+  them from the 13 explicit `minimum` and four `maximum` constraints in that document.
+
+### Counterexample to a schema-only refresh
+
+[`packs/starship/pack.toml`](../../packs/starship/pack.toml) has 122 positional-array
+alternatives, referring to 113 distinct source anchors; maps are not Serde structs.
+The [1.27 deserializer](https://github.com/starship/starship/blob/f8e4e2155542cc84f49b342122d371f74e0ad253/src/utils/serde.rs#L146-L190)
+and [`CharacterConfig`](https://github.com/starship/starship/blob/f8e4e2155542cc84f49b342122d371f74e0ad253/src/configs/character.rs)
+explain why `character = ["$symbol", "positional-success"]` in the
+[existing fixture](../../packs/starship/fixtures/positional-character/starship.toml) is
+valid although the schema only gives an object. Replay with a local v1.27.0 binary:
+`STARSHIP_CONFIG="$PWD/packs/starship/fixtures/positional-character/starship.toml" starship module character`.
+Observed on `starship 1.27.0` (`f8e4e21`) with an empty home: stdout `positional-success`,
+exit 0. An unconstrained array branch checks neither heterogeneous slot types nor length. It also
+changes how a failed object branch is diagnosed. Skipping that difference is not parity.
+
+Keep the five parser-only aliases (`character.vicmd_symbol`, `fennel.detect_extentions`,
+`custom.<name>.{files,extensions,directories}`); the eight string-or-datetime sites
+(root `$schema`, `format`, `right_format`, `continuation_prompt`, `palette`; values of
+`profiles` and inner `palettes`; substitution `from`); and both uses of `env_var`
+([upstream filter](https://github.com/starship/starship/blob/f8e4e2155542cc84f49b342122d371f74e0ad253/src/modules/env_var.rs#L74)):
+seven known scalar options **or named modules under those very names**, plus arbitrary named
+modules. An exact key shadows `each`. The existing `env-var-both`, `character-alias`,
+`fennel-alias`, `custom-aliases`, `owned-format-date` and `bad-bound` fixtures are review
+inputs, not exceptions to delete. Keep type/bound distinctions and cited sources. The
+existing pack claims only `reviewed`, for 1.27.0 only.
+
+To reproduce the positional count independently of the schema inventory, run from the
+deburr checkout (Python 3.11+):
+
+```python
+import tomllib
+from pathlib import Path
+p = tomllib.loads(Path("packs/starship/pack.toml").read_text())
+def schemas(x):
+    if isinstance(x,dict):
+        yield x
+        for v in x.values(): yield from schemas(v)
+    elif isinstance(x,list):
+        for v in x: yield from schemas(v)
+sites = [s for s in schemas(p["file"]["config"]["root"])
+         if any(v in ("[free]", {"item":"free"}) for v in s.get("any",[]))]
+print(len(sites), len({s["src"] for s in sites}))  # 122 occurrences, 113 upstream types
+```
+
+### Reproduce the inventory (no deburr binary involved)
+
+Fetch externally into an empty directory; the inventory below then runs offline there.
+No live schema site, default branch, date heuristic or remote ref resolver is needed.
+
+```sh
+set -eu
+s=f8e4e2155542cc84f49b342122d371f74e0ad253
+y=0a86623a771139104eba47c87ef669dfb280c61c
+mkdir -p .github schemas/types
+curl -fsSL "https://raw.githubusercontent.com/starship/starship/$s/.github/config-schema.json" -o .github/config-schema.json
+for f in yazi keymap theme vfs types/i16 types/u8 types/u16 types/u32 types/platform; do
+  curl -fsSL "https://raw.githubusercontent.com/yazi-rs/schemas/$y/schemas/$f.json" -o "schemas/$f.json"
+done
+sha256sum .github/config-schema.json schemas/*.json schemas/types/*.json  # compare above
+```
+
+This corpus-specific walker prints the physical counts and **each directly lossy keyword** as a JSON
+Pointer. It is not a general schema parser. Here `$ref`s are acyclic plain pointers or
+the five listed bundle resources, without escaped pointer segments. Distinct kind is a
+sufficient, not necessary, test for exact `oneOf`; the color schema still loses its pattern.
+
+```python
+import json
+from pathlib import Path
+from collections import Counter
+from functools import cache
+docs = {str(f): json.loads(f.read_bytes()) for f in Path(".").rglob("*.json")}
+def children(s, defs=True):
+    for k in ("properties", "patternProperties", "$defs"):
+        if defs or k != "$defs":
+            for n,v in s.get(k,{}).items(): yield (k,n),v
+    for k in ("items","additionalProperties","anyOf","oneOf"):
+        v = s.get(k)
+        if isinstance(v,dict): yield (k,),v
+        if isinstance(v,list):
+            for i,c in enumerate(v): yield (k,str(i)),c
+def walk(s,p=()):
+    yield p,s
+    for edge,c in children(s): yield from walk(c,p+edge)
+nodes = {(f,p):s for f,d in docs.items() for p,s in walk(d)}
+def target(f,r):
+    file,_,ptr = r.partition("#")
+    return file.lstrip("/") or f, tuple(ptr[1:].split("/")) if ptr else ()
+def loss(s):
+    ks = set(s) & {"required","pattern","patternProperties","minItems","maxItems","minLength","maxLength"}
+    if isinstance(s.get("items"),list): ks.add("items")
+    t = s.get("type")
+    if t == "integer" or isinstance(t,list) and "integer" in t: ks.add("type")
+    if t == "number": ks.update(set(s) & {"minimum","maximum"})
+    if "oneOf" in s:
+        kinds = [a.get("type") for a in s["oneOf"]]
+        if None in kinds or len(set(kinds)) != len(kinds): ks.add("oneOf")
+    return ks
+@cache
+def exact(f,p):
+    s = nodes[f,p]
+    return (not loss(s) and ("$ref" not in s or exact(*target(f,s["$ref"])))
+            and all(exact(f,p+e) for e,_ in children(s,False)))
+for f,d in sorted(docs.items()):
+    cells=list(walk(d)); fields=[p for p,s in cells if len(p)>1 and p[-2]=="properties"]
+    roots=[p for p in fields if len(p)==2]; refs=Counter(); objects=Counter()
+    for p,s in cells:
+        if "$ref" in s:
+            t=target(f,s["$ref"]); assert t in nodes
+            refs["same" if t[0]==f else "companion"] += 1
+        if s.get("type")=="object":
+            a=s.get("additionalProperties",True)
+            objects["typed" if isinstance(a,dict) else "open" if a else "closed"] += 1
+        for k in sorted(loss(s)):
+            print(f+"#"+''.join('/'+v.replace('~','~0').replace('/','~1') for v in p+(k,)))
+    print(f,len(cells),sum(exact(f,p) for p in fields),len(fields),
+          sum(exact(f,p) for p in roots),len(roots),dict(refs),dict(objects))
+```
+
+**A real consecutive-tag control** for future regeneration: the same Starship path at
+[v1.26.0](https://github.com/starship/starship/blob/fca92d8dcbd5981b0160af2f7ed7a430b6475a72/.github/config-schema.json)
+is 170,934 bytes, SHA-256 `26c0501fa0b516a587c91b6f2314cf4d128923e5dea6487b3d5e82fa8b56b394`.
+Comparing decoded key sets with v1.27.0: 117 → 121 root fields and 113 → 117 definitions;
+added root fields `jj_bookmark`, `jj_change`, `jj_metrics`, `jj_status`, no removed root
+field. Among existing definitions, literal fields added: `GitBranchConfig.ignore_remotes`,
+`SudoConfig.use_legacy_check`, `VcsConfig.jj_modules`; none removed. These are schema diffs,
+not proof that an earlier parser rejected a spelling, a future tag was tested or a pack
+should be marked `derived`.
