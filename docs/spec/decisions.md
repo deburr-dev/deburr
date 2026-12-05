@@ -75,3 +75,47 @@ TOML, 0.1), **Claude Code** (`settings.json`, JSON, 0.3) and **oh-my-posh** (`*.
 0.3). The other work configs (atuin, bat, gh-dash, gitui, helix, lazygit, starship, tmux, tuicr,
 yazi) were already first-party under D-0006; shell, fish, nvim and the bash prompt scripts stay out
 of scope. More work tools will follow (#47).
+
+## D-0008 (2026-12-05): the TOML tree and its span laws (#13)
+
+`deburr-syntax` parses TOML into the common `Tree` (`docs/design/02-architecture.md` §4.2) over
+`toml::de::DeTable::parse_recoverable` (`toml` 0.9, default features off, `parse` only: no serde, no
+display). The third-party list of the crate is exactly `toml`. What building it settled:
+
+- **S1, the TOML half.** One `Tree` serves TOML with no per-format walk: scalars, arrays and tables
+  all carry a span, and every key and array member and inline-table entry has both ends. S1 stays
+  open for JSON, YAML, gitconfig and ssh_config: those need their own parsers first (0.3.0).
+  S2 (saphyr markers) is not touched by #13 and remains open.
+- **The crate's table spans are not usable as they are.** For `[a.b]` the value span is the header
+  text, for an implicit table (dotted key, or the path of a header) it is the key, for `[[a]]` the
+  array has the span of the first header only, and after a syntax error the recovered tables can
+  carry spans unrelated to their keys. The tree therefore rebuilds table spans: a section, inline
+  or root table's span is the hull of its header (or braces, or the whole text for the root) and
+  its entries; an implicit table's is the hull of its entries; an `[[a]]` array's is the hull of
+  its items. `Entry.whole` is the hull of key and value and excludes trivia (comments, blank lines).
+- **Span laws** (`crates/deburr-syntax/tests/toml/`): in bounds and on char boundaries; nested
+  (key and value inside `whole`, a container's span contains each child's `whole`, the root is the
+  whole text); disjoint (all key spans and scalar spans are pairwise disjoint; headers are pairwise
+  disjoint; members of an array and entries of an inline table are pairwise disjoint); scalar round
+  trip (parsing `source[span]` alone gives the same value, a key's text alone gives the same key);
+  and `LineIndex::locate` agrees with a direct count in all three column units. **Honest limits:**
+  sections are not required to be disjoint, because a table defined in several places
+  (`[a]`, `[b]`, `[a.c]`) has an extent that interleaves with its siblings; the disjointness law
+  is also checked only on input without syntax errors, since recovery is best effort. Nested and
+  in-bounds hold for every input, broken or not (tested on mutations and noise).
+- **These are syntax-tier tests over existing kernel types** (`Span::contains/disjoint/hull`,
+  `LineIndex`). No kernel decision or claim was added or changed, so no Lean was written; `SPAN-1..3`
+  and `POS-*` are what the tests lean on. Property tests use a dependency-free xorshift generator
+  with fixed seeds (model-based documents, mutated corpus, noise), not `proptest`: the closed
+  dependency list of the crate stays `toml` only.
+- **Errors.** Every parser error, and an integer outside `i64` (which the TOML spec makes an error
+  but the `toml` crate leaves to the deserializer), is a `SyntaxError { code: "DBR-S001", message,
+  span }`. A duplicate key is rejected by the parser and arrives as `DBR-S001`: the architecture
+  table's `DBR-S002` and "duplicate keys are kept as entries" cannot be had from this parser, so the
+  duplicate-key rule is open for the engine/rules work. The `Code` type and the wire form of
+  diagnostics belong to #12 and are not decided here (`SYNTAX_CODE` is a string constant).
+- **Fixtures.** `tests/fixtures/owner/` holds the owner's helix, starship (home and work), atuin
+  (config and theme) and tuicr configs, read first and free of secrets. `tests/fixtures/old/` holds
+  the 190 TOML fixtures of the deleted griplint crate (`353d4500^`), 19 of them malformed on
+  purpose. No strop user config exists on this machine, so none is included.
+

@@ -42,7 +42,7 @@ as a decision record in `docs/spec/decisions.md` or a line in an RFC.
 
 | # | Question | How it is settled | Already known |
 |---|---|---|---|
-| S1 | Does one `Tree` shape serve TOML, JSON, YAML, gitconfig and ssh_config without a per-format walk? | Parse one real file of each; write the helix and git walks against the same `Tree` | TOML spans are settled: gripsack 1.0 uses `toml::de::DeTable::parse` for spans on every key and value (`docs/spec/manifest.md`) |
+| S1 | Does one `Tree` shape serve TOML, JSON, YAML, gitconfig and ssh_config without a per-format walk? | Parse one real file of each; write the helix and git walks against the same `Tree` | TOML spans are settled: gripsack 1.0 uses `toml::de::DeTable::parse` for spans on every key and value (`docs/spec/manifest.md`) **TOML half answered (#13, D-0008):** one `Tree` holds the owner's helix, starship, atuin and tuicr files with every span law; the `toml` crate's own table spans needed rebuilding. Open for JSON, YAML, gitconfig, ssh_config |
 | S2 | Are `saphyr-parser` markers precise enough for flow collections, block scalars and aliases? | Span round-trip test on the yaml-test-suite | Unknown |
 | S3 | Can the pack authoring form express the 23 old packs plus `language-server.*`, unions with enums, and array item types, and stay as short as the old one? | Port helix, starship, alacritty by hand; count lines | Old helix pack: 116 lines |
 | S4 | How much of starship's and jj's published JSON Schema does the importer subset cover, and what is dropped? | Run a throwaway importer; list dropped constructs | starship's schema is 180 KB; the old hand-written pack covered a fraction of it |
