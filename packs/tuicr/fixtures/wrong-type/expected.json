@@ -1,0 +1,51 @@
+{
+  "diagnostics": [
+    {
+      "code": "DBR-T001",
+      "column": 17,
+      "end": 19,
+      "end_column": 20,
+      "end_line": 1,
+      "file": "home/.config/tuicr/config.toml",
+      "fix": null,
+      "help": null,
+      "labels": [],
+      "line": 1,
+      "message": "expected an integer",
+      "notes": [
+        "tuicr 0.30.0 (caller)"
+      ],
+      "rule": "wrong-type",
+      "severity": "error",
+      "standing": "verified",
+      "start": 16
+    }
+  ],
+  "engine": "0.1.0",
+  "files": [
+    {
+      "pack_revision": 1,
+      "path": "home/.config/tuicr/config.toml",
+      "standing": "verified",
+      "tool": "tuicr",
+      "tool_version": "0.30.0",
+      "version_source": "caller"
+    }
+  ],
+  "packs": [
+    {
+      "id": "tuicr",
+      "revision": 1,
+      "sha256": "e1dad1dab8c1d6140d921bf739db234c0321fabd8c2cfd9dd6c384dae5268676",
+      "source": "embedded"
+    }
+  ],
+  "schema": "deburr.diagnostics/v1",
+  "skipped": 0,
+  "summary": {
+    "errors": 1,
+    "files_checked": 1,
+    "infos": 0,
+    "warnings": 0
+  }
+}

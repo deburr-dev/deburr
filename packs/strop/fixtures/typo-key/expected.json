@@ -1,0 +1,60 @@
+{
+  "diagnostics": [
+    {
+      "code": "DBR-K001",
+      "column": 1,
+      "end": 21,
+      "end_column": 8,
+      "end_line": 2,
+      "file": "home/.config/strop/config.toml",
+      "fix": {
+        "applicability": "maybe-incorrect",
+        "edits": [
+          {
+            "end": 21,
+            "start": 14,
+            "text": "tab_size"
+          }
+        ]
+      },
+      "help": "did you mean `tab_size`?",
+      "labels": [],
+      "line": 2,
+      "message": "unknown key `tab_siz`",
+      "notes": [
+        "strop 0.80.0 (caller)"
+      ],
+      "rule": "unknown-key",
+      "severity": "error",
+      "standing": "verified",
+      "start": 14
+    }
+  ],
+  "engine": "0.1.0",
+  "files": [
+    {
+      "pack_revision": 1,
+      "path": "home/.config/strop/config.toml",
+      "standing": "verified",
+      "tool": "strop",
+      "tool_version": "0.80.0",
+      "version_source": "caller"
+    }
+  ],
+  "packs": [
+    {
+      "id": "strop",
+      "revision": 1,
+      "sha256": "b22ec59a4417a41fa7f7d77bd0a0015be8d553f1b079186ffbdbe9257129cb05",
+      "source": "embedded"
+    }
+  ],
+  "schema": "deburr.diagnostics/v1",
+  "skipped": 0,
+  "summary": {
+    "errors": 1,
+    "files_checked": 1,
+    "infos": 0,
+    "warnings": 0
+  }
+}

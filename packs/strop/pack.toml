@@ -1,0 +1,38 @@
+# Generated from strop v0.80.0; see generate.py and oracle.toml.
+pack = 1
+id = "strop"
+revision = 1
+engine_min = "0.1.0"
+
+[tool]
+upstream = "github:stropdev/strop"
+versioning = "semver"
+on-unknown = "warns"
+
+[coverage]
+verified = ["0.80.0", "0.80.0"]
+evidence = "derived"
+
+[source.s]
+kind = "source"
+rev = "06e7dc0da03cf2ebf687d443f40d43910954c07b"
+watch = ["crates/strop-engine/src/config.rs", "crates/strop-core/src/theme.rs", "Cargo.toml", "Cargo.lock"]
+
+[file.config]
+format = "toml"
+match = ["{config}/strop/config.toml"]
+
+[file.config.root]
+src = "s:crates/strop-engine/src/config.rs#Config"
+key.tab_size = { type = "int", min = 1, max = 16 }
+key.indent_guides = "bool"
+key.indent_style = { src = "s:crates/strop-engine/src/config.rs#IndentStyle", any = [{ enum = ["spaces", "tabs"] }, { src = "s:crates/strop-engine/src/config.rs#IndentStyle", key = { spaces = { any = ["table", "[free]"] }, tabs = { any = ["table", "[free]"] } } }] }
+key.indent_detect = "bool"
+key.auto_format = "bool"
+key.search_show_hidden = "bool"
+key.search_respect_ignore = "bool"
+key.cursor_fade = "bool"
+key.mouse = "bool"
+key.completion = { any = [{ src = "s:crates/strop-engine/src/config.rs#CompletionSettings", key = { enabled = "bool", auto_popup = "bool" } }, { item = "bool" }] }
+key.theme = { src = "s:crates/strop-core/src/theme.rs#ThemeId", any = [{ enum = ["hone", "kiln", "slate", "carbide", "vellum", "paper", "paper-dark"] }, { src = "s:crates/strop-core/src/theme.rs#ThemeId", key = { hone = { any = ["table", "[free]"] }, kiln = { any = ["table", "[free]"] }, slate = { any = ["table", "[free]"] }, carbide = { any = ["table", "[free]"] }, vellum = { any = ["table", "[free]"] }, paper = { any = ["table", "[free]"] }, paper-dark = { any = ["table", "[free]"] } } }] }
+key.language = { src = "s:crates/strop-engine/src/config.rs#Config", each = { any = [{ src = "s:crates/strop-engine/src/config.rs#LanguageIndent", key = { tab_size = { type = "int", min = 1, max = 16 }, indent_style = { src = "s:crates/strop-engine/src/config.rs#IndentStyle", any = [{ enum = ["spaces", "tabs"] }, { src = "s:crates/strop-engine/src/config.rs#IndentStyle", key = { spaces = { any = ["table", "[free]"] }, tabs = { any = ["table", "[free]"] } } }] } } }, { item = { any = [{ type = "int", min = 1, max = 16 }, { src = "s:crates/strop-engine/src/config.rs#IndentStyle", any = [{ enum = ["spaces", "tabs"] }, { src = "s:crates/strop-engine/src/config.rs#IndentStyle", key = { spaces = { any = ["table", "[free]"] }, tabs = { any = ["table", "[free]"] } } }] }] } }] } }

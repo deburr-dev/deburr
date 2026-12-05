@@ -1,0 +1,30 @@
+{
+  "diagnostics": [],
+  "engine": "0.1.0",
+  "files": [
+    {
+      "pack_revision": 1,
+      "path": "home/.config/starship.toml",
+      "standing": "verified",
+      "tool": "starship",
+      "tool_version": "1.27.0",
+      "version_source": "caller"
+    }
+  ],
+  "packs": [
+    {
+      "id": "starship",
+      "revision": 1,
+      "sha256": "a1ca61bfc4bc2280a95aac1d552dcce713ae3e061804adeb20f74734036a991d",
+      "source": "embedded"
+    }
+  ],
+  "schema": "deburr.diagnostics/v1",
+  "skipped": 0,
+  "summary": {
+    "errors": 0,
+    "files_checked": 1,
+    "infos": 0,
+    "warnings": 0
+  }
+}

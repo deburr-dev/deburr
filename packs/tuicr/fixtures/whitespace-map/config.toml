@@ -1,0 +1,4 @@
+ignore_whitespace = "auto"
+[ignore_whitespace_overrides]
+rs = true
+xyz = false

@@ -1,0 +1,3 @@
+[language-server.example]
+command = "example-ls"
+environment = { SYNTHETIC = ["private-fixture-marker"] }

@@ -1,0 +1,29 @@
+# Replay from deburr's root with strop installed: replace CASE with one fixture.
+# exe=$(command -v strop); home=$(mktemp -d); mkdir -p "$home/.config/strop"
+# cp packs/strop/fixtures/CASE/config.toml "$home/.config/strop/config.toml"
+# (cd "$home" && env -i HOME="$home" XDG_CONFIG_HOME="$home/.config" "$exe" config)
+# rm -r "$home"
+version = "0.80.0"
+executable_sha256 = "8ea2af60b0cd35fd0f8a80dd72cb6f69c9615b1beeb563e652358c3b3549ceeb"
+command = "strop config"
+context = "Linux x86_64, new temporary HOME, XDG_CONFIG_HOME and working directory for each file; empty inherited environment. Same executable as D-0009. These replays did not use its network-disabled container."
+source = "https://github.com/stropdev/strop/blob/06e7dc0da03cf2ebf687d443f40d43910954c07b/crates/strop-engine/src/config.rs"
+clean_origin = "Verbatim contents of the module's first TOML documentation fence, minus Rust doc-comment markers. This release-supplied example is not an owner's config; no strop config.toml was installed in the user's config directory."
+
+[observations]
+clean = "No warning; theme vellum/user and mouse false/user."
+control = "No warning; tab_size 7/user, mouse false/user."
+typo-key = "Unknown field tab_siz; tab_size 4/default, mouse false/user."
+wrong-type = "Invalid type, expected usize; tab_size 4/default, mouse false/user."
+bad-choice = "Unknown variant paper_dark; theme hone/default."
+unknown-section = "Unknown field provenance (internal, serde-skipped)."
+language-map = "No warning for either user-chosen name or tab width endpoint. Per-language values are not printed by strop config."
+language-range = "Warned language.custom.lang.tab_size must be 1–16, got 17; entire top-level language value dropped, mouse false/user."
+serde-shapes = "No warning; theme paper-dark/user, indent_style tabs/user, completion.enabled false (mislabelled default for the positional form)."
+parse-error = "TOML parse error at line 2, column 12; mouse true/default despite the valid first line."
+exit = "All these strop config invocations exited 0. Use warnings, effective values and winning layers, not exit status."
+
+[scope]
+free_form = "Language names are arbitrary literal map keys, but each entry has a closed, typed schema. No arbitrary settings subtree. languages.toml is a different file."
+limitations = "Serde also accepts positional structs and table-tagged unit variants. Format 1 has no tuple, array length or exact key count: item kinds/tag names are checked but some malformed alternative representations may go undiagnosed."
+versions = "Only 0.80.0 is verified; older/newer fixtures exercise deburr coverage standing, not claims about other strop binaries."

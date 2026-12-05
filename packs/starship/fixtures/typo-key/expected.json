@@ -1,0 +1,60 @@
+{
+  "diagnostics": [
+    {
+      "code": "DBR-K001",
+      "column": 1,
+      "end": 10,
+      "end_column": 11,
+      "end_line": 1,
+      "file": "home/.config/starship.toml",
+      "fix": {
+        "applicability": "maybe-incorrect",
+        "edits": [
+          {
+            "end": 10,
+            "start": 0,
+            "text": "add_newline"
+          }
+        ]
+      },
+      "help": "did you mean `add_newline`?",
+      "labels": [],
+      "line": 1,
+      "message": "unknown key `add_newlin`",
+      "notes": [
+        "starship 1.27.0 (caller)"
+      ],
+      "rule": "unknown-key",
+      "severity": "error",
+      "standing": "verified",
+      "start": 0
+    }
+  ],
+  "engine": "0.1.0",
+  "files": [
+    {
+      "pack_revision": 1,
+      "path": "home/.config/starship.toml",
+      "standing": "verified",
+      "tool": "starship",
+      "tool_version": "1.27.0",
+      "version_source": "caller"
+    }
+  ],
+  "packs": [
+    {
+      "id": "starship",
+      "revision": 1,
+      "sha256": "a1ca61bfc4bc2280a95aac1d552dcce713ae3e061804adeb20f74734036a991d",
+      "source": "embedded"
+    }
+  ],
+  "schema": "deburr.diagnostics/v1",
+  "skipped": 0,
+  "summary": {
+    "errors": 1,
+    "files_checked": 1,
+    "infos": 0,
+    "warnings": 0
+  }
+}

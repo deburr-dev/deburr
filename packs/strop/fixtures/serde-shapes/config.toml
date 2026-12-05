@@ -1,0 +1,5 @@
+theme = { paper-dark = [] }
+indent_style = { tabs = {} }
+completion = [false, true]
+[language]
+"dotted.name" = [3, "spaces"]

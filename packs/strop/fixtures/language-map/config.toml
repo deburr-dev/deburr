@@ -1,0 +1,5 @@
+[language."custom.lang"]
+tab_size = 16
+indent_style = "tabs"
+[language."another language"]
+tab_size = 1

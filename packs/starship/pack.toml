@@ -1,0 +1,2303 @@
+# The JSON Schema supplies named fields; the release's Deserialize structs also
+# accept positional arrays (e.g. character = ["$symbol", "positional-success"]).
+# Format 1 cannot check heterogeneous tuple positions/lengths, so only the
+# array kind is checked for these structs. A failed table branch of such a union
+# reports a bad value, not individual branch errors. Plain maps are not structs.
+# ValueDeserializer converts a TOML date/time to an owned String but not &str.
+# env_var accepts both scalar options and named modules, even one named `format`.
+# Format 1 cannot require substitution `from`/`to`, or validate style/format text.
+# D-0009: `starship module character` warns on a typo and renders the default.
+# Legacy `bad-choice` actually supplies a string where an integer is required.
+# Legacy case inputs (not expected outputs):
+# gripsack-dev/gripsack@c005e52ef26642fae8b5289609fffca5291b7ea7:crates/griplint/fixtures/starship.
+# The s6-* cases replay the three starship controls in docs/spec/decisions.md (D-0009).
+pack = 1
+id = "starship"
+revision = 1
+engine_min = "0.1.0"
+
+[tool]
+upstream = "starship/starship"
+versioning = "semver"
+on-unknown = "warns"
+probe = { bin = "starship", args = "--version" }
+
+[coverage]
+verified = ["1.27.0", "1.27.0"]
+evidence = "reviewed"
+
+[source.schema]
+kind = "schema"
+rev = "v1.27.0"
+watch = [
+    ".github/config-schema.json",
+]
+
+[source.module]
+kind = "source"
+rev = "v1.27.0"
+watch = [
+    "src/configs/aws.rs",
+    "src/configs/azure.rs",
+    "src/configs/battery.rs",
+    "src/configs/buf.rs",
+    "src/configs/bun.rs",
+    "src/configs/cc.rs",
+    "src/configs/character.rs",
+    "src/configs/claude_context.rs",
+    "src/configs/claude_cost.rs",
+    "src/configs/claude_model.rs",
+    "src/configs/cmake.rs",
+    "src/configs/cmd_duration.rs",
+    "src/configs/cobol.rs",
+    "src/configs/conda.rs",
+    "src/configs/container.rs",
+    "src/configs/crystal.rs",
+    "src/configs/custom.rs",
+    "src/configs/daml.rs",
+    "src/configs/dart.rs",
+    "src/configs/deno.rs",
+    "src/configs/directory.rs",
+    "src/configs/direnv.rs",
+    "src/configs/docker_context.rs",
+    "src/configs/dotnet.rs",
+    "src/configs/elixir.rs",
+    "src/configs/elm.rs",
+    "src/configs/env_var.rs",
+    "src/configs/erlang.rs",
+    "src/configs/fennel.rs",
+    "src/configs/fill.rs",
+    "src/configs/fortran.rs",
+    "src/configs/fossil_branch.rs",
+    "src/configs/fossil_metrics.rs",
+    "src/configs/gcloud.rs",
+    "src/configs/git_branch.rs",
+    "src/configs/git_commit.rs",
+    "src/configs/git_metrics.rs",
+    "src/configs/git_state.rs",
+    "src/configs/git_status.rs",
+    "src/configs/gleam.rs",
+    "src/configs/go.rs",
+    "src/configs/gradle.rs",
+    "src/configs/guix_shell.rs",
+    "src/configs/haskell.rs",
+    "src/configs/haxe.rs",
+    "src/configs/helm.rs",
+    "src/configs/hg_branch.rs",
+    "src/configs/hg_state.rs",
+    "src/configs/hostname.rs",
+    "src/configs/java.rs",
+    "src/configs/jj_bookmark.rs",
+    "src/configs/jj_change.rs",
+    "src/configs/jj_metrics.rs",
+    "src/configs/jj_status.rs",
+    "src/configs/jobs.rs",
+    "src/configs/julia.rs",
+    "src/configs/kotlin.rs",
+    "src/configs/kubernetes.rs",
+    "src/configs/line_break.rs",
+    "src/configs/localip.rs",
+    "src/configs/lua.rs",
+    "src/configs/maven.rs",
+    "src/configs/memory_usage.rs",
+    "src/configs/meson.rs",
+    "src/configs/mise.rs",
+    "src/configs/mojo.rs",
+    "src/configs/nats.rs",
+    "src/configs/netns.rs",
+    "src/configs/nim.rs",
+    "src/configs/nix_shell.rs",
+    "src/configs/nodejs.rs",
+    "src/configs/ocaml.rs",
+    "src/configs/odin.rs",
+    "src/configs/opa.rs",
+    "src/configs/openstack.rs",
+    "src/configs/os.rs",
+    "src/configs/package.rs",
+    "src/configs/perl.rs",
+    "src/configs/php.rs",
+    "src/configs/pijul_channel.rs",
+    "src/configs/pixi.rs",
+    "src/configs/pulumi.rs",
+    "src/configs/purescript.rs",
+    "src/configs/python.rs",
+    "src/configs/quarto.rs",
+    "src/configs/raku.rs",
+    "src/configs/red.rs",
+    "src/configs/rlang.rs",
+    "src/configs/ruby.rs",
+    "src/configs/rust.rs",
+    "src/configs/scala.rs",
+    "src/configs/shell.rs",
+    "src/configs/shlvl.rs",
+    "src/configs/singularity.rs",
+    "src/configs/solidity.rs",
+    "src/configs/spack.rs",
+    "src/configs/starship_root.rs",
+    "src/configs/status.rs",
+    "src/configs/sudo.rs",
+    "src/configs/swift.rs",
+    "src/configs/terraform.rs",
+    "src/configs/time.rs",
+    "src/configs/typst.rs",
+    "src/configs/username.rs",
+    "src/configs/v.rs",
+    "src/configs/vagrant.rs",
+    "src/configs/vcs.rs",
+    "src/configs/vcsh.rs",
+    "src/configs/xmake.rs",
+    "src/configs/zig.rs",
+    "src/context/mod.rs",
+    "src/modules/env_var.rs",
+    "src/utils/serde.rs",
+]
+
+[file.config]
+format = "toml"
+# Without an explicit STARSHIP_CONFIG override the source uses HOME/.config,
+# not XDG_CONFIG_HOME. Don't claim arbitrary files selected by the environment.
+match = ["{home}/.config/starship.toml"]
+
+[file.config.root]
+src = "schema:.github/config-schema.json"
+key."$schema" = { src = "module:src/configs/starship_root.rs#StarshipRootConfig", any = ["string", "datetime"] }
+key.format = { src = "module:src/configs/starship_root.rs#StarshipRootConfig", any = ["string", "datetime"] }
+key.right_format = { src = "module:src/configs/starship_root.rs#StarshipRootConfig", any = ["string", "datetime"] }
+key.continuation_prompt = { src = "module:src/configs/starship_root.rs#StarshipRootConfig", any = ["string", "datetime"] }
+key.scan_timeout = { type = "int", min = 0 }
+key.command_timeout = { type = "int", min = 0 }
+key.add_newline = "bool"
+key.follow_symlinks = "bool"
+key.palette = { src = "module:src/configs/starship_root.rs#StarshipRootConfig", any = ["string", "datetime"] }
+
+[file.config.root.key.palettes]
+src = "schema:.github/config-schema.json#/properties/palettes"
+
+[file.config.root.key.palettes.each]
+src = "schema:.github/config-schema.json#/properties/palettes/additionalProperties"
+each = { src = "module:src/configs/starship_root.rs#StarshipRootConfig", any = ["string", "datetime"] }
+
+[file.config.root.key.profiles]
+src = "schema:.github/config-schema.json#/properties/profiles"
+each = { src = "module:src/configs/starship_root.rs#StarshipRootConfig", any = ["string", "datetime"] }
+
+[file.config.root.key.aws]
+src = "module:src/configs/aws.rs#AwsConfig"
+
+[[file.config.root.key.aws.any]]
+src = "schema:.github/config-schema.json#/$defs/AwsConfig"
+key.format = "string"
+key.symbol = "string"
+key.style = "string"
+key.disabled = "bool"
+key.expiration_symbol = "string"
+key.force_display = "bool"
+
+[file.config.root.key.aws.any.key.region_aliases]
+src = "schema:.github/config-schema.json#/$defs/AwsConfig/properties/region_aliases"
+each = "string"
+
+[file.config.root.key.aws.any.key.profile_aliases]
+src = "schema:.github/config-schema.json#/$defs/AwsConfig/properties/profile_aliases"
+each = "string"
+
+[[file.config.root.key.aws.any]]
+item = "free"
+
+[file.config.root.key.azure]
+src = "module:src/configs/azure.rs#AzureConfig"
+
+[[file.config.root.key.azure.any]]
+src = "schema:.github/config-schema.json#/$defs/AzureConfig"
+key.format = "string"
+key.symbol = "string"
+key.style = "string"
+key.disabled = "bool"
+
+[file.config.root.key.azure.any.key.subscription_aliases]
+src = "schema:.github/config-schema.json#/$defs/AzureConfig/properties/subscription_aliases"
+each = "string"
+
+[[file.config.root.key.azure.any]]
+item = "free"
+
+[file.config.root.key.battery]
+src = "module:src/configs/battery.rs#BatteryConfig"
+
+[[file.config.root.key.battery.any]]
+src = "schema:.github/config-schema.json#/$defs/BatteryConfig"
+key.full_symbol = "string"
+key.charging_symbol = "string"
+key.discharging_symbol = "string"
+key.unknown_symbol = "string"
+key.empty_symbol = "string"
+key.disabled = "bool"
+key.format = "string"
+
+[file.config.root.key.battery.any.key.display]
+
+[file.config.root.key.battery.any.key.display.item]
+src = "module:src/configs/battery.rs#BatteryDisplayConfig"
+
+[[file.config.root.key.battery.any.key.display.item.any]]
+src = "schema:.github/config-schema.json#/$defs/BatteryDisplayConfig"
+key.threshold = "int"
+key.style = "string"
+key.charging_symbol = "string"
+key.discharging_symbol = "string"
+
+[[file.config.root.key.battery.any.key.display.item.any]]
+item = "free"
+
+[[file.config.root.key.battery.any]]
+item = "free"
+
+[file.config.root.key.buf]
+src = "module:src/configs/buf.rs#BufConfig"
+
+[[file.config.root.key.buf.any]]
+src = "schema:.github/config-schema.json#/$defs/BufConfig"
+key.format = "string"
+key.version_format = "string"
+key.symbol = "string"
+key.style = "string"
+key.disabled = "bool"
+key.detect_extensions = "[string]"
+key.detect_files = "[string]"
+key.detect_folders = "[string]"
+
+[[file.config.root.key.buf.any]]
+item = "free"
+
+[file.config.root.key.bun]
+src = "module:src/configs/bun.rs#BunConfig"
+
+[[file.config.root.key.bun.any]]
+src = "schema:.github/config-schema.json#/$defs/BunConfig"
+key.format = "string"
+key.version_format = "string"
+key.symbol = "string"
+key.style = "string"
+key.disabled = "bool"
+key.detect_extensions = "[string]"
+key.detect_files = "[string]"
+key.detect_folders = "[string]"
+
+[[file.config.root.key.bun.any]]
+item = "free"
+
+[file.config.root.key.c]
+src = "module:src/configs/cc.rs#CcConfig"
+
+[[file.config.root.key.c.any]]
+src = "schema:.github/config-schema.json#/$defs/CcConfig"
+key.format = "string"
+key.version_format = "string"
+key.style = "string"
+key.symbol = "string"
+key.disabled = "bool"
+key.detect_extensions = "[string]"
+key.detect_files = "[string]"
+key.detect_folders = "[string]"
+key.commands = "[[string]]"
+
+[[file.config.root.key.c.any]]
+item = "free"
+
+[file.config.root.key.character]
+src = "module:src/configs/character.rs#CharacterConfig"
+
+[[file.config.root.key.character.any]]
+src = "schema:.github/config-schema.json#/$defs/CharacterConfig"
+key.format = "string"
+key.success_symbol = "string"
+key.error_symbol = "string"
+key.vimcmd_symbol = "string"
+key.vimcmd_visual_symbol = "string"
+key.vimcmd_replace_symbol = "string"
+key.vimcmd_replace_one_symbol = "string"
+key.disabled = "bool"
+key.vicmd_symbol = { type = "string", src = "module:src/configs/character.rs#CharacterConfig" }
+
+[[file.config.root.key.character.any]]
+item = "free"
+
+[file.config.root.key.claude_context]
+src = "module:src/configs/claude_context.rs#ClaudeContextConfig"
+
+[[file.config.root.key.claude_context.any]]
+src = "schema:.github/config-schema.json#/$defs/ClaudeContextConfig"
+key.format = "string"
+key.symbol = "string"
+key.gauge_width = { type = "int", min = 0, max = 255 }
+key.gauge_full_symbol = "string"
+key.gauge_partial_symbol = "string"
+key.gauge_empty_symbol = "string"
+key.disabled = "bool"
+
+[file.config.root.key.claude_context.any.key.display]
+
+[file.config.root.key.claude_context.any.key.display.item]
+src = "module:src/configs/claude_context.rs#ClaudeDisplayConfig"
+
+[[file.config.root.key.claude_context.any.key.display.item.any]]
+src = "schema:.github/config-schema.json#/$defs/ClaudeDisplayConfig"
+key.threshold = { any = ["int", "float"] }
+key.style = "string"
+key.hidden = "bool"
+
+[[file.config.root.key.claude_context.any.key.display.item.any]]
+item = "free"
+
+[[file.config.root.key.claude_context.any]]
+item = "free"
+
+[file.config.root.key.claude_cost]
+src = "module:src/configs/claude_cost.rs#ClaudeCostConfig"
+
+[[file.config.root.key.claude_cost.any]]
+src = "schema:.github/config-schema.json#/$defs/ClaudeCostConfig"
+key.format = "string"
+key.symbol = "string"
+key.disabled = "bool"
+
+[file.config.root.key.claude_cost.any.key.display]
+
+[file.config.root.key.claude_cost.any.key.display.item]
+src = "module:src/configs/claude_context.rs#ClaudeDisplayConfig"
+
+[[file.config.root.key.claude_cost.any.key.display.item.any]]
+src = "schema:.github/config-schema.json#/$defs/ClaudeDisplayConfig"
+key.threshold = { any = ["int", "float"] }
+key.style = "string"
+key.hidden = "bool"
+
+[[file.config.root.key.claude_cost.any.key.display.item.any]]
+item = "free"
+
+[[file.config.root.key.claude_cost.any]]
+item = "free"
+
+[file.config.root.key.claude_model]
+src = "module:src/configs/claude_model.rs#ClaudeModelConfig"
+
+[[file.config.root.key.claude_model.any]]
+src = "schema:.github/config-schema.json#/$defs/ClaudeModelConfig"
+key.format = "string"
+key.symbol = "string"
+key.style = "string"
+key.disabled = "bool"
+
+[file.config.root.key.claude_model.any.key.model_aliases]
+src = "schema:.github/config-schema.json#/$defs/ClaudeModelConfig/properties/model_aliases"
+each = "string"
+
+[[file.config.root.key.claude_model.any]]
+item = "free"
+
+[file.config.root.key.cmake]
+src = "module:src/configs/cmake.rs#CMakeConfig"
+
+[[file.config.root.key.cmake.any]]
+src = "schema:.github/config-schema.json#/$defs/CMakeConfig"
+key.format = "string"
+key.version_format = "string"
+key.symbol = "string"
+key.style = "string"
+key.disabled = "bool"
+key.detect_extensions = "[string]"
+key.detect_files = "[string]"
+key.detect_folders = "[string]"
+
+[[file.config.root.key.cmake.any]]
+item = "free"
+
+[file.config.root.key.cmd_duration]
+src = "module:src/configs/cmd_duration.rs#CmdDurationConfig"
+
+[[file.config.root.key.cmd_duration.any]]
+src = "schema:.github/config-schema.json#/$defs/CmdDurationConfig"
+key.min_time = "int"
+key.format = "string"
+key.style = "string"
+key.show_milliseconds = "bool"
+key.disabled = "bool"
+key.show_notifications = "bool"
+key.min_time_to_notify = "int"
+key.notification_timeout = { type = "int", min = 0, max = 4294967295 }
+
+[[file.config.root.key.cmd_duration.any]]
+item = "free"
+
+[file.config.root.key.cobol]
+src = "module:src/configs/cobol.rs#CobolConfig"
+
+[[file.config.root.key.cobol.any]]
+src = "schema:.github/config-schema.json#/$defs/CobolConfig"
+key.format = "string"
+key.version_format = "string"
+key.symbol = "string"
+key.style = "string"
+key.disabled = "bool"
+key.detect_extensions = "[string]"
+key.detect_files = "[string]"
+key.detect_folders = "[string]"
+
+[[file.config.root.key.cobol.any]]
+item = "free"
+
+[file.config.root.key.conda]
+src = "module:src/configs/conda.rs#CondaConfig"
+
+[[file.config.root.key.conda.any]]
+src = "schema:.github/config-schema.json#/$defs/CondaConfig"
+key.truncation_length = { type = "int", min = 0 }
+key.format = "string"
+key.symbol = "string"
+key.style = "string"
+key.ignore_base = "bool"
+key.detect_env_vars = "[string]"
+key.disabled = "bool"
+
+[[file.config.root.key.conda.any]]
+item = "free"
+
+[file.config.root.key.container]
+src = "module:src/configs/container.rs#ContainerConfig"
+
+[[file.config.root.key.container.any]]
+src = "schema:.github/config-schema.json#/$defs/ContainerConfig"
+key.format = "string"
+key.symbol = "string"
+key.style = "string"
+key.disabled = "bool"
+
+[[file.config.root.key.container.any]]
+item = "free"
+
+[file.config.root.key.cpp]
+src = "module:src/configs/cc.rs#CcConfig"
+
+[[file.config.root.key.cpp.any]]
+src = "schema:.github/config-schema.json#/$defs/CcConfig"
+key.format = "string"
+key.version_format = "string"
+key.style = "string"
+key.symbol = "string"
+key.disabled = "bool"
+key.detect_extensions = "[string]"
+key.detect_files = "[string]"
+key.detect_folders = "[string]"
+key.commands = "[[string]]"
+
+[[file.config.root.key.cpp.any]]
+item = "free"
+
+[file.config.root.key.crystal]
+src = "module:src/configs/crystal.rs#CrystalConfig"
+
+[[file.config.root.key.crystal.any]]
+src = "schema:.github/config-schema.json#/$defs/CrystalConfig"
+key.format = "string"
+key.version_format = "string"
+key.symbol = "string"
+key.style = "string"
+key.disabled = "bool"
+key.detect_extensions = "[string]"
+key.detect_files = "[string]"
+key.detect_folders = "[string]"
+
+[[file.config.root.key.crystal.any]]
+item = "free"
+
+[file.config.root.key.daml]
+src = "module:src/configs/daml.rs#DamlConfig"
+
+[[file.config.root.key.daml.any]]
+src = "schema:.github/config-schema.json#/$defs/DamlConfig"
+key.symbol = "string"
+key.format = "string"
+key.version_format = "string"
+key.style = "string"
+key.disabled = "bool"
+key.detect_extensions = "[string]"
+key.detect_files = "[string]"
+key.detect_folders = "[string]"
+
+[[file.config.root.key.daml.any]]
+item = "free"
+
+[file.config.root.key.dart]
+src = "module:src/configs/dart.rs#DartConfig"
+
+[[file.config.root.key.dart.any]]
+src = "schema:.github/config-schema.json#/$defs/DartConfig"
+key.format = "string"
+key.version_format = "string"
+key.symbol = "string"
+key.style = "string"
+key.disabled = "bool"
+key.detect_extensions = "[string]"
+key.detect_files = "[string]"
+key.detect_folders = "[string]"
+
+[[file.config.root.key.dart.any]]
+item = "free"
+
+[file.config.root.key.deno]
+src = "module:src/configs/deno.rs#DenoConfig"
+
+[[file.config.root.key.deno.any]]
+src = "schema:.github/config-schema.json#/$defs/DenoConfig"
+key.format = "string"
+key.version_format = "string"
+key.symbol = "string"
+key.style = "string"
+key.disabled = "bool"
+key.detect_extensions = "[string]"
+key.detect_files = "[string]"
+key.detect_folders = "[string]"
+
+[[file.config.root.key.deno.any]]
+item = "free"
+
+[file.config.root.key.directory]
+src = "module:src/configs/directory.rs#DirectoryConfig"
+
+[[file.config.root.key.directory.any]]
+src = "schema:.github/config-schema.json#/$defs/DirectoryConfig"
+key.truncation_length = "int"
+key.truncate_to_repo = "bool"
+key.fish_style_pwd_dir_length = "int"
+key.use_logical_path = "bool"
+key.format = "string"
+key.repo_root_format = "string"
+key.style = "string"
+key.repo_root_style = "string"
+key.before_repo_root_style = "string"
+key.disabled = "bool"
+key.read_only = "string"
+key.read_only_style = "string"
+key.truncation_symbol = "string"
+key.home_symbol = "string"
+key.use_os_path_sep = "bool"
+
+[file.config.root.key.directory.any.key.substitutions]
+
+[[file.config.root.key.directory.any.key.substitutions.any]]
+
+[file.config.root.key.directory.any.key.substitutions.any.item]
+src = "module:src/configs/directory.rs#SubstitutionConfig"
+
+[[file.config.root.key.directory.any.key.substitutions.any.item.any]]
+src = "schema:.github/config-schema.json#/$defs/SubstitutionConfig"
+key.from = { any = ["string", "datetime"] }
+key.to = "string"
+key.regex = "bool"
+
+[[file.config.root.key.directory.any.key.substitutions.any.item.any]]
+item = "free"
+
+[[file.config.root.key.directory.any.key.substitutions.any]]
+src = "schema:.github/config-schema.json#/$defs/Either/anyOf/1"
+each = "string"
+
+[[file.config.root.key.directory.any]]
+item = "free"
+
+[file.config.root.key.direnv]
+src = "module:src/configs/direnv.rs#DirenvConfig"
+
+[[file.config.root.key.direnv.any]]
+src = "schema:.github/config-schema.json#/$defs/DirenvConfig"
+key.format = "string"
+key.symbol = "string"
+key.style = "string"
+key.disabled = "bool"
+key.detect_extensions = "[string]"
+key.detect_env_vars = "[string]"
+key.detect_files = "[string]"
+key.detect_folders = "[string]"
+key.allowed_msg = "string"
+key.not_allowed_msg = "string"
+key.denied_msg = "string"
+key.loaded_msg = "string"
+key.unloaded_msg = "string"
+
+[[file.config.root.key.direnv.any]]
+item = "free"
+
+[file.config.root.key.docker_context]
+src = "module:src/configs/docker_context.rs#DockerContextConfig"
+
+[[file.config.root.key.docker_context.any]]
+src = "schema:.github/config-schema.json#/$defs/DockerContextConfig"
+key.symbol = "string"
+key.style = "string"
+key.format = "string"
+key.only_with_files = "bool"
+key.disabled = "bool"
+key.detect_extensions = "[string]"
+key.detect_files = "[string]"
+key.detect_folders = "[string]"
+
+[[file.config.root.key.docker_context.any]]
+item = "free"
+
+[file.config.root.key.dotnet]
+src = "module:src/configs/dotnet.rs#DotnetConfig"
+
+[[file.config.root.key.dotnet.any]]
+src = "schema:.github/config-schema.json#/$defs/DotnetConfig"
+key.format = "string"
+key.version_format = "string"
+key.symbol = "string"
+key.style = "string"
+key.heuristic = "bool"
+key.disabled = "bool"
+key.detect_extensions = "[string]"
+key.detect_files = "[string]"
+key.detect_folders = "[string]"
+
+[[file.config.root.key.dotnet.any]]
+item = "free"
+
+[file.config.root.key.elixir]
+src = "module:src/configs/elixir.rs#ElixirConfig"
+
+[[file.config.root.key.elixir.any]]
+src = "schema:.github/config-schema.json#/$defs/ElixirConfig"
+key.format = "string"
+key.version_format = "string"
+key.symbol = "string"
+key.style = "string"
+key.disabled = "bool"
+key.detect_extensions = "[string]"
+key.detect_files = "[string]"
+key.detect_folders = "[string]"
+
+[[file.config.root.key.elixir.any]]
+item = "free"
+
+[file.config.root.key.elm]
+src = "module:src/configs/elm.rs#ElmConfig"
+
+[[file.config.root.key.elm.any]]
+src = "schema:.github/config-schema.json#/$defs/ElmConfig"
+key.format = "string"
+key.version_format = "string"
+key.symbol = "string"
+key.style = "string"
+key.disabled = "bool"
+key.detect_extensions = "[string]"
+key.detect_files = "[string]"
+key.detect_folders = "[string]"
+
+[[file.config.root.key.elm.any]]
+item = "free"
+
+[file.config.root.key.env_var]
+src = "module:src/modules/env_var.rs#filter_config"
+
+[file.config.root.key.env_var.each]
+src = "module:src/configs/env_var.rs#EnvVarConfig"
+
+[[file.config.root.key.env_var.each.any]]
+src = "schema:.github/config-schema.json#/$defs/EnvVarConfig"
+key.symbol = "string"
+key.style = "string"
+key.variable = "string"
+key.default = "string"
+key.format = "string"
+key.disabled = "bool"
+key.description = "string"
+
+[[file.config.root.key.env_var.each.any]]
+item = "free"
+
+[file.config.root.key.env_var.key.symbol]
+
+[[file.config.root.key.env_var.key.symbol.any]]
+type = "string"
+
+[[file.config.root.key.env_var.key.symbol.any]]
+src = "module:src/configs/env_var.rs#EnvVarConfig"
+
+[[file.config.root.key.env_var.key.symbol.any.any]]
+src = "schema:.github/config-schema.json#/$defs/EnvVarConfig"
+key.symbol = "string"
+key.style = "string"
+key.variable = "string"
+key.default = "string"
+key.format = "string"
+key.disabled = "bool"
+key.description = "string"
+
+[[file.config.root.key.env_var.key.symbol.any.any]]
+item = "free"
+
+[file.config.root.key.env_var.key.style]
+
+[[file.config.root.key.env_var.key.style.any]]
+type = "string"
+
+[[file.config.root.key.env_var.key.style.any]]
+src = "module:src/configs/env_var.rs#EnvVarConfig"
+
+[[file.config.root.key.env_var.key.style.any.any]]
+src = "schema:.github/config-schema.json#/$defs/EnvVarConfig"
+key.symbol = "string"
+key.style = "string"
+key.variable = "string"
+key.default = "string"
+key.format = "string"
+key.disabled = "bool"
+key.description = "string"
+
+[[file.config.root.key.env_var.key.style.any.any]]
+item = "free"
+
+[file.config.root.key.env_var.key.variable]
+
+[[file.config.root.key.env_var.key.variable.any]]
+type = "string"
+
+[[file.config.root.key.env_var.key.variable.any]]
+src = "module:src/configs/env_var.rs#EnvVarConfig"
+
+[[file.config.root.key.env_var.key.variable.any.any]]
+src = "schema:.github/config-schema.json#/$defs/EnvVarConfig"
+key.symbol = "string"
+key.style = "string"
+key.variable = "string"
+key.default = "string"
+key.format = "string"
+key.disabled = "bool"
+key.description = "string"
+
+[[file.config.root.key.env_var.key.variable.any.any]]
+item = "free"
+
+[file.config.root.key.env_var.key.default]
+
+[[file.config.root.key.env_var.key.default.any]]
+type = "string"
+
+[[file.config.root.key.env_var.key.default.any]]
+src = "module:src/configs/env_var.rs#EnvVarConfig"
+
+[[file.config.root.key.env_var.key.default.any.any]]
+src = "schema:.github/config-schema.json#/$defs/EnvVarConfig"
+key.symbol = "string"
+key.style = "string"
+key.variable = "string"
+key.default = "string"
+key.format = "string"
+key.disabled = "bool"
+key.description = "string"
+
+[[file.config.root.key.env_var.key.default.any.any]]
+item = "free"
+
+[file.config.root.key.env_var.key.format]
+
+[[file.config.root.key.env_var.key.format.any]]
+type = "string"
+
+[[file.config.root.key.env_var.key.format.any]]
+src = "module:src/configs/env_var.rs#EnvVarConfig"
+
+[[file.config.root.key.env_var.key.format.any.any]]
+src = "schema:.github/config-schema.json#/$defs/EnvVarConfig"
+key.symbol = "string"
+key.style = "string"
+key.variable = "string"
+key.default = "string"
+key.format = "string"
+key.disabled = "bool"
+key.description = "string"
+
+[[file.config.root.key.env_var.key.format.any.any]]
+item = "free"
+
+[file.config.root.key.env_var.key.disabled]
+
+[[file.config.root.key.env_var.key.disabled.any]]
+type = "bool"
+
+[[file.config.root.key.env_var.key.disabled.any]]
+src = "module:src/configs/env_var.rs#EnvVarConfig"
+
+[[file.config.root.key.env_var.key.disabled.any.any]]
+src = "schema:.github/config-schema.json#/$defs/EnvVarConfig"
+key.symbol = "string"
+key.style = "string"
+key.variable = "string"
+key.default = "string"
+key.format = "string"
+key.disabled = "bool"
+key.description = "string"
+
+[[file.config.root.key.env_var.key.disabled.any.any]]
+item = "free"
+
+[file.config.root.key.env_var.key.description]
+
+[[file.config.root.key.env_var.key.description.any]]
+type = "string"
+
+[[file.config.root.key.env_var.key.description.any]]
+src = "module:src/configs/env_var.rs#EnvVarConfig"
+
+[[file.config.root.key.env_var.key.description.any.any]]
+src = "schema:.github/config-schema.json#/$defs/EnvVarConfig"
+key.symbol = "string"
+key.style = "string"
+key.variable = "string"
+key.default = "string"
+key.format = "string"
+key.disabled = "bool"
+key.description = "string"
+
+[[file.config.root.key.env_var.key.description.any.any]]
+item = "free"
+
+[file.config.root.key.erlang]
+src = "module:src/configs/erlang.rs#ErlangConfig"
+
+[[file.config.root.key.erlang.any]]
+src = "schema:.github/config-schema.json#/$defs/ErlangConfig"
+key.format = "string"
+key.version_format = "string"
+key.symbol = "string"
+key.style = "string"
+key.disabled = "bool"
+key.detect_extensions = "[string]"
+key.detect_files = "[string]"
+key.detect_folders = "[string]"
+
+[[file.config.root.key.erlang.any]]
+item = "free"
+
+[file.config.root.key.fennel]
+src = "module:src/configs/fennel.rs#FennelConfig"
+
+[[file.config.root.key.fennel.any]]
+src = "schema:.github/config-schema.json#/$defs/FennelConfig"
+key.format = "string"
+key.version_format = "string"
+key.symbol = "string"
+key.style = "string"
+key.disabled = "bool"
+key.detect_extensions = "[string]"
+key.detect_files = "[string]"
+key.detect_folders = "[string]"
+key.detect_extentions = { item = "string", src = "module:src/configs/fennel.rs#FennelConfig" }
+
+[[file.config.root.key.fennel.any]]
+item = "free"
+
+[file.config.root.key.fill]
+src = "module:src/configs/fill.rs#FillConfig"
+any = [{ src = "schema:.github/config-schema.json#/$defs/FillConfig", key = { style = "string", symbol = "string", disabled = "bool" } }, "[free]"]
+
+[file.config.root.key.fortran]
+src = "module:src/configs/fortran.rs#FortranConfig"
+
+[[file.config.root.key.fortran.any]]
+src = "schema:.github/config-schema.json#/$defs/FortranConfig"
+key.format = "string"
+key.version_format = "string"
+key.symbol = "string"
+key.style = "string"
+key.disabled = "bool"
+key.detect_extensions = "[string]"
+key.detect_files = "[string]"
+key.detect_folders = "[string]"
+key.commands = "[[string]]"
+
+[[file.config.root.key.fortran.any]]
+item = "free"
+
+[file.config.root.key.fossil_branch]
+src = "module:src/configs/fossil_branch.rs#FossilBranchConfig"
+
+[[file.config.root.key.fossil_branch.any]]
+src = "schema:.github/config-schema.json#/$defs/FossilBranchConfig"
+key.format = "string"
+key.symbol = "string"
+key.style = "string"
+key.truncation_length = "int"
+key.truncation_symbol = "string"
+key.disabled = "bool"
+
+[[file.config.root.key.fossil_branch.any]]
+item = "free"
+
+[file.config.root.key.fossil_metrics]
+src = "module:src/configs/fossil_metrics.rs#FossilMetricsConfig"
+
+[[file.config.root.key.fossil_metrics.any]]
+src = "schema:.github/config-schema.json#/$defs/FossilMetricsConfig"
+key.format = "string"
+key.added_style = "string"
+key.deleted_style = "string"
+key.only_nonzero_diffs = "bool"
+key.disabled = "bool"
+
+[[file.config.root.key.fossil_metrics.any]]
+item = "free"
+
+[file.config.root.key.gcloud]
+src = "module:src/configs/gcloud.rs#GcloudConfig"
+
+[[file.config.root.key.gcloud.any]]
+src = "schema:.github/config-schema.json#/$defs/GcloudConfig"
+key.format = "string"
+key.symbol = "string"
+key.style = "string"
+key.disabled = "bool"
+key.detect_env_vars = "[string]"
+
+[file.config.root.key.gcloud.any.key.region_aliases]
+src = "schema:.github/config-schema.json#/$defs/GcloudConfig/properties/region_aliases"
+each = "string"
+
+[file.config.root.key.gcloud.any.key.project_aliases]
+src = "schema:.github/config-schema.json#/$defs/GcloudConfig/properties/project_aliases"
+each = "string"
+
+[[file.config.root.key.gcloud.any]]
+item = "free"
+
+[file.config.root.key.git_branch]
+src = "module:src/configs/git_branch.rs#GitBranchConfig"
+
+[[file.config.root.key.git_branch.any]]
+src = "schema:.github/config-schema.json#/$defs/GitBranchConfig"
+key.format = "string"
+key.symbol = "string"
+key.style = "string"
+key.truncation_length = "int"
+key.truncation_symbol = "string"
+key.only_attached = "bool"
+key.always_show_remote = "bool"
+key.ignore_branches = "[string]"
+key.ignore_remotes = "[string]"
+key.ignore_bare_repo = "bool"
+key.disabled = "bool"
+
+[[file.config.root.key.git_branch.any]]
+item = "free"
+
+[file.config.root.key.git_commit]
+src = "module:src/configs/git_commit.rs#GitCommitConfig"
+
+[[file.config.root.key.git_commit.any]]
+src = "schema:.github/config-schema.json#/$defs/GitCommitConfig"
+key.commit_hash_length = { type = "int", min = 0 }
+key.format = "string"
+key.style = "string"
+key.only_detached = "bool"
+key.disabled = "bool"
+key.tag_symbol = "string"
+key.tag_disabled = "bool"
+key.tag_max_candidates = { type = "int", min = 0 }
+
+[[file.config.root.key.git_commit.any]]
+item = "free"
+
+[file.config.root.key.git_metrics]
+src = "module:src/configs/git_metrics.rs#GitMetricsConfig"
+
+[[file.config.root.key.git_metrics.any]]
+src = "schema:.github/config-schema.json#/$defs/GitMetricsConfig"
+key.added_style = "string"
+key.deleted_style = "string"
+key.only_nonzero_diffs = "bool"
+key.format = "string"
+key.disabled = "bool"
+key.ignore_submodules = "bool"
+
+[[file.config.root.key.git_metrics.any]]
+item = "free"
+
+[file.config.root.key.git_state]
+src = "module:src/configs/git_state.rs#GitStateConfig"
+
+[[file.config.root.key.git_state.any]]
+src = "schema:.github/config-schema.json#/$defs/GitStateConfig"
+key.rebase = "string"
+key.merge = "string"
+key.revert = "string"
+key.cherry_pick = "string"
+key.bisect = "string"
+key.am = "string"
+key.am_or_rebase = "string"
+key.style = "string"
+key.format = "string"
+key.disabled = "bool"
+
+[[file.config.root.key.git_state.any]]
+item = "free"
+
+[file.config.root.key.git_status]
+src = "module:src/configs/git_status.rs#GitStatusConfig"
+
+[[file.config.root.key.git_status.any]]
+src = "schema:.github/config-schema.json#/$defs/GitStatusConfig"
+key.format = "string"
+key.style = "string"
+key.stashed = "string"
+key.ahead = "string"
+key.behind = "string"
+key.up_to_date = "string"
+key.diverged = "string"
+key.conflicted = "string"
+key.deleted = "string"
+key.renamed = "string"
+key.modified = "string"
+key.staged = "string"
+key.untracked = "string"
+key.typechanged = "string"
+key.worktree_added = "string"
+key.worktree_deleted = "string"
+key.worktree_modified = "string"
+key.worktree_typechanged = "string"
+key.index_added = "string"
+key.index_deleted = "string"
+key.index_modified = "string"
+key.index_typechanged = "string"
+key.ignore_submodules = "bool"
+key.disabled = "bool"
+key.use_git_executable = "bool"
+key.windows_starship = "string"
+
+[[file.config.root.key.git_status.any]]
+item = "free"
+
+[file.config.root.key.gleam]
+src = "module:src/configs/gleam.rs#GleamConfig"
+
+[[file.config.root.key.gleam.any]]
+src = "schema:.github/config-schema.json#/$defs/GleamConfig"
+key.format = "string"
+key.version_format = "string"
+key.symbol = "string"
+key.style = "string"
+key.disabled = "bool"
+key.detect_extensions = "[string]"
+key.detect_files = "[string]"
+key.detect_folders = "[string]"
+
+[[file.config.root.key.gleam.any]]
+item = "free"
+
+[file.config.root.key.golang]
+src = "module:src/configs/go.rs#GoConfig"
+
+[[file.config.root.key.golang.any]]
+src = "schema:.github/config-schema.json#/$defs/GoConfig"
+key.format = "string"
+key.version_format = "string"
+key.symbol = "string"
+key.style = "string"
+key.disabled = "bool"
+key.not_capable_style = "string"
+key.detect_extensions = "[string]"
+key.detect_files = "[string]"
+key.detect_folders = "[string]"
+
+[[file.config.root.key.golang.any]]
+item = "free"
+
+[file.config.root.key.gradle]
+src = "module:src/configs/gradle.rs#GradleConfig"
+
+[[file.config.root.key.gradle.any]]
+src = "schema:.github/config-schema.json#/$defs/GradleConfig"
+key.format = "string"
+key.version_format = "string"
+key.symbol = "string"
+key.style = "string"
+key.disabled = "bool"
+key.recursive = "bool"
+key.detect_extensions = "[string]"
+key.detect_files = "[string]"
+key.detect_folders = "[string]"
+
+[[file.config.root.key.gradle.any]]
+item = "free"
+
+[file.config.root.key.guix_shell]
+src = "module:src/configs/guix_shell.rs#GuixShellConfig"
+
+[[file.config.root.key.guix_shell.any]]
+src = "schema:.github/config-schema.json#/$defs/GuixShellConfig"
+key.format = "string"
+key.symbol = "string"
+key.style = "string"
+key.disabled = "bool"
+
+[[file.config.root.key.guix_shell.any]]
+item = "free"
+
+[file.config.root.key.haskell]
+src = "module:src/configs/haskell.rs#HaskellConfig"
+
+[[file.config.root.key.haskell.any]]
+src = "schema:.github/config-schema.json#/$defs/HaskellConfig"
+key.format = "string"
+key.version_format = "string"
+key.symbol = "string"
+key.style = "string"
+key.disabled = "bool"
+key.detect_extensions = "[string]"
+key.detect_files = "[string]"
+key.detect_folders = "[string]"
+
+[[file.config.root.key.haskell.any]]
+item = "free"
+
+[file.config.root.key.haxe]
+src = "module:src/configs/haxe.rs#HaxeConfig"
+
+[[file.config.root.key.haxe.any]]
+src = "schema:.github/config-schema.json#/$defs/HaxeConfig"
+key.format = "string"
+key.version_format = "string"
+key.symbol = "string"
+key.style = "string"
+key.disabled = "bool"
+key.detect_extensions = "[string]"
+key.detect_files = "[string]"
+key.detect_folders = "[string]"
+
+[[file.config.root.key.haxe.any]]
+item = "free"
+
+[file.config.root.key.helm]
+src = "module:src/configs/helm.rs#HelmConfig"
+
+[[file.config.root.key.helm.any]]
+src = "schema:.github/config-schema.json#/$defs/HelmConfig"
+key.format = "string"
+key.version_format = "string"
+key.symbol = "string"
+key.style = "string"
+key.disabled = "bool"
+key.detect_extensions = "[string]"
+key.detect_files = "[string]"
+key.detect_folders = "[string]"
+
+[[file.config.root.key.helm.any]]
+item = "free"
+
+[file.config.root.key.hg_branch]
+src = "module:src/configs/hg_branch.rs#HgBranchConfig"
+
+[[file.config.root.key.hg_branch.any]]
+src = "schema:.github/config-schema.json#/$defs/HgBranchConfig"
+key.symbol = "string"
+key.style = "string"
+key.format = "string"
+key.truncation_length = "int"
+key.truncation_symbol = "string"
+key.disabled = "bool"
+
+[[file.config.root.key.hg_branch.any]]
+item = "free"
+
+[file.config.root.key.hg_state]
+src = "module:src/configs/hg_state.rs#HgStateConfig"
+
+[[file.config.root.key.hg_state.any]]
+src = "schema:.github/config-schema.json#/$defs/HgStateConfig"
+key.merge = "string"
+key.rebase = "string"
+key.update = "string"
+key.bisect = "string"
+key.shelve = "string"
+key.graft = "string"
+key.transplant = "string"
+key.histedit = "string"
+key.style = "string"
+key.format = "string"
+key.disabled = "bool"
+
+[[file.config.root.key.hg_state.any]]
+item = "free"
+
+[file.config.root.key.hostname]
+src = "module:src/configs/hostname.rs#HostnameConfig"
+
+[[file.config.root.key.hostname.any]]
+src = "schema:.github/config-schema.json#/$defs/HostnameConfig"
+key.ssh_only = "bool"
+key.ssh_symbol = "string"
+key.trim_at = "string"
+key.detect_env_vars = "[string]"
+key.format = "string"
+key.style = "string"
+key.disabled = "bool"
+
+[file.config.root.key.hostname.any.key.aliases]
+src = "schema:.github/config-schema.json#/$defs/HostnameConfig/properties/aliases"
+each = "string"
+
+[[file.config.root.key.hostname.any]]
+item = "free"
+
+[file.config.root.key.java]
+src = "module:src/configs/java.rs#JavaConfig"
+
+[[file.config.root.key.java.any]]
+src = "schema:.github/config-schema.json#/$defs/JavaConfig"
+key.disabled = "bool"
+key.format = "string"
+key.version_format = "string"
+key.style = "string"
+key.symbol = "string"
+key.detect_extensions = "[string]"
+key.detect_files = "[string]"
+key.detect_folders = "[string]"
+
+[[file.config.root.key.java.any]]
+item = "free"
+
+[file.config.root.key.jj_bookmark]
+src = "module:src/configs/jj_bookmark.rs#JJBookmarkConfig"
+
+[[file.config.root.key.jj_bookmark.any]]
+src = "schema:.github/config-schema.json#/$defs/JJBookmarkConfig"
+key.format = "string"
+key.symbol = "string"
+key.style = "string"
+key.truncation_length = { type = "int", min = 0, max = 65535 }
+key.truncation_symbol = "string"
+key.diverged_symbol = "string"
+key.ignore_names = "[string]"
+key.ignore_remotes = "[string]"
+key.disabled = "bool"
+
+[[file.config.root.key.jj_bookmark.any]]
+item = "free"
+
+[file.config.root.key.jj_change]
+src = "module:src/configs/jj_change.rs#JJChangeConfig"
+
+[[file.config.root.key.jj_change.any]]
+src = "schema:.github/config-schema.json#/$defs/JJChangeConfig"
+key.format = "string"
+key.prefix_style = "string"
+key.suffix_style = "string"
+key.change_offset_style = "string"
+key.change_hash_length = { type = "int", min = 0, max = 255 }
+key.commit_hash_length = { type = "int", min = 0, max = 255 }
+key.disabled = "bool"
+
+[[file.config.root.key.jj_change.any]]
+item = "free"
+
+[file.config.root.key.jj_metrics]
+src = "module:src/configs/jj_metrics.rs#JJMetricsConfig"
+
+[[file.config.root.key.jj_metrics.any]]
+src = "schema:.github/config-schema.json#/$defs/JJMetricsConfig"
+key.added_style = "string"
+key.deleted_style = "string"
+key.only_nonzero_diffs = "bool"
+key.format = "string"
+key.disabled = "bool"
+
+[[file.config.root.key.jj_metrics.any]]
+item = "free"
+
+[file.config.root.key.jj_status]
+src = "module:src/configs/jj_status.rs#JJStatusConfig"
+
+[[file.config.root.key.jj_status.any]]
+src = "schema:.github/config-schema.json#/$defs/JJStatusConfig"
+key.format = "string"
+key.style = "string"
+key.conflicted = "string"
+key.description_empty = "string"
+key.description_present = "string"
+key.hidden = "string"
+key.immutable = "string"
+key.added = "string"
+key.copied = "string"
+key.deleted = "string"
+key.modified = "string"
+key.renamed = "string"
+key.disabled = "bool"
+
+[[file.config.root.key.jj_status.any]]
+item = "free"
+
+[file.config.root.key.jobs]
+src = "module:src/configs/jobs.rs#JobsConfig"
+
+[[file.config.root.key.jobs.any]]
+src = "schema:.github/config-schema.json#/$defs/JobsConfig"
+key.threshold = "int"
+key.symbol_threshold = "int"
+key.number_threshold = "int"
+key.format = "string"
+key.symbol = "string"
+key.style = "string"
+key.disabled = "bool"
+
+[[file.config.root.key.jobs.any]]
+item = "free"
+
+[file.config.root.key.julia]
+src = "module:src/configs/julia.rs#JuliaConfig"
+
+[[file.config.root.key.julia.any]]
+src = "schema:.github/config-schema.json#/$defs/JuliaConfig"
+key.format = "string"
+key.version_format = "string"
+key.symbol = "string"
+key.style = "string"
+key.disabled = "bool"
+key.detect_extensions = "[string]"
+key.detect_files = "[string]"
+key.detect_folders = "[string]"
+
+[[file.config.root.key.julia.any]]
+item = "free"
+
+[file.config.root.key.kotlin]
+src = "module:src/configs/kotlin.rs#KotlinConfig"
+
+[[file.config.root.key.kotlin.any]]
+src = "schema:.github/config-schema.json#/$defs/KotlinConfig"
+key.format = "string"
+key.version_format = "string"
+key.symbol = "string"
+key.style = "string"
+key.kotlin_binary = "string"
+key.disabled = "bool"
+key.detect_extensions = "[string]"
+key.detect_files = "[string]"
+key.detect_folders = "[string]"
+
+[[file.config.root.key.kotlin.any]]
+item = "free"
+
+[file.config.root.key.kubernetes]
+src = "module:src/configs/kubernetes.rs#KubernetesConfig"
+
+[[file.config.root.key.kubernetes.any]]
+src = "schema:.github/config-schema.json#/$defs/KubernetesConfig"
+key.symbol = "string"
+key.format = "string"
+key.style = "string"
+key.disabled = "bool"
+key.detect_extensions = "[string]"
+key.detect_files = "[string]"
+key.detect_folders = "[string]"
+key.detect_env_vars = "[string]"
+
+[file.config.root.key.kubernetes.any.key.context_aliases]
+src = "schema:.github/config-schema.json#/$defs/KubernetesConfig/properties/context_aliases"
+each = "string"
+
+[file.config.root.key.kubernetes.any.key.user_aliases]
+src = "schema:.github/config-schema.json#/$defs/KubernetesConfig/properties/user_aliases"
+each = "string"
+
+[file.config.root.key.kubernetes.any.key.contexts]
+
+[file.config.root.key.kubernetes.any.key.contexts.item]
+src = "module:src/configs/kubernetes.rs#KubernetesContextConfig"
+
+[[file.config.root.key.kubernetes.any.key.contexts.item.any]]
+src = "schema:.github/config-schema.json#/$defs/KubernetesContextConfig"
+key.context_pattern = "string"
+key.user_pattern = "string"
+key.symbol = "string"
+key.style = "string"
+key.context_alias = "string"
+key.user_alias = "string"
+
+[[file.config.root.key.kubernetes.any.key.contexts.item.any]]
+item = "free"
+
+[[file.config.root.key.kubernetes.any]]
+item = "free"
+
+[file.config.root.key.line_break]
+src = "module:src/configs/line_break.rs#LineBreakConfig"
+any = [{ src = "schema:.github/config-schema.json#/$defs/LineBreakConfig", key = { disabled = "bool" } }, "[free]"]
+
+[file.config.root.key.localip]
+src = "module:src/configs/localip.rs#LocalipConfig"
+
+[[file.config.root.key.localip.any]]
+src = "schema:.github/config-schema.json#/$defs/LocalipConfig"
+key.ssh_only = "bool"
+key.format = "string"
+key.style = "string"
+key.disabled = "bool"
+
+[[file.config.root.key.localip.any]]
+item = "free"
+
+[file.config.root.key.lua]
+src = "module:src/configs/lua.rs#LuaConfig"
+
+[[file.config.root.key.lua.any]]
+src = "schema:.github/config-schema.json#/$defs/LuaConfig"
+key.format = "string"
+key.version_format = "string"
+key.symbol = "string"
+key.style = "string"
+key.lua_binary = "string"
+key.disabled = "bool"
+key.detect_extensions = "[string]"
+key.detect_files = "[string]"
+key.detect_folders = "[string]"
+
+[[file.config.root.key.lua.any]]
+item = "free"
+
+[file.config.root.key.maven]
+src = "module:src/configs/maven.rs#MavenConfig"
+
+[[file.config.root.key.maven.any]]
+src = "schema:.github/config-schema.json#/$defs/MavenConfig"
+key.format = "string"
+key.version_format = "string"
+key.symbol = "string"
+key.style = "string"
+key.disabled = "bool"
+key.recursive = "bool"
+key.detect_extensions = "[string]"
+key.detect_files = "[string]"
+key.detect_folders = "[string]"
+
+[[file.config.root.key.maven.any]]
+item = "free"
+
+[file.config.root.key.memory_usage]
+src = "module:src/configs/memory_usage.rs#MemoryConfig"
+
+[[file.config.root.key.memory_usage.any]]
+src = "schema:.github/config-schema.json#/$defs/MemoryConfig"
+key.threshold = "int"
+key.format = "string"
+key.style = "string"
+key.symbol = "string"
+key.disabled = "bool"
+
+[[file.config.root.key.memory_usage.any]]
+item = "free"
+
+[file.config.root.key.meson]
+src = "module:src/configs/meson.rs#MesonConfig"
+
+[[file.config.root.key.meson.any]]
+src = "schema:.github/config-schema.json#/$defs/MesonConfig"
+key.truncation_length = { type = "int", min = 0, max = 4294967295 }
+key.truncation_symbol = "string"
+key.format = "string"
+key.symbol = "string"
+key.style = "string"
+key.disabled = "bool"
+
+[[file.config.root.key.meson.any]]
+item = "free"
+
+[file.config.root.key.mise]
+src = "module:src/configs/mise.rs#MiseConfig"
+
+[[file.config.root.key.mise.any]]
+src = "schema:.github/config-schema.json#/$defs/MiseConfig"
+key.format = "string"
+key.symbol = "string"
+key.style = "string"
+key.disabled = "bool"
+key.detect_extensions = "[string]"
+key.detect_files = "[string]"
+key.detect_folders = "[string]"
+key.healthy_symbol = "string"
+key.unhealthy_symbol = "string"
+
+[[file.config.root.key.mise.any]]
+item = "free"
+
+[file.config.root.key.mojo]
+src = "module:src/configs/mojo.rs#MojoConfig"
+
+[[file.config.root.key.mojo.any]]
+src = "schema:.github/config-schema.json#/$defs/MojoConfig"
+key.format = "string"
+key.symbol = "string"
+key.style = "string"
+key.disabled = "bool"
+key.detect_extensions = "[string]"
+key.detect_files = "[string]"
+key.detect_folders = "[string]"
+
+[[file.config.root.key.mojo.any]]
+item = "free"
+
+[file.config.root.key.nats]
+src = "module:src/configs/nats.rs#NatsConfig"
+
+[[file.config.root.key.nats.any]]
+src = "schema:.github/config-schema.json#/$defs/NatsConfig"
+key.format = "string"
+key.symbol = "string"
+key.style = "string"
+key.disabled = "bool"
+
+[[file.config.root.key.nats.any]]
+item = "free"
+
+[file.config.root.key.netns]
+src = "module:src/configs/netns.rs#NetnsConfig"
+
+[[file.config.root.key.netns.any]]
+src = "schema:.github/config-schema.json#/$defs/NetnsConfig"
+key.format = "string"
+key.symbol = "string"
+key.style = "string"
+key.disabled = "bool"
+
+[[file.config.root.key.netns.any]]
+item = "free"
+
+[file.config.root.key.nim]
+src = "module:src/configs/nim.rs#NimConfig"
+
+[[file.config.root.key.nim.any]]
+src = "schema:.github/config-schema.json#/$defs/NimConfig"
+key.format = "string"
+key.version_format = "string"
+key.symbol = "string"
+key.style = "string"
+key.disabled = "bool"
+key.detect_extensions = "[string]"
+key.detect_files = "[string]"
+key.detect_folders = "[string]"
+
+[[file.config.root.key.nim.any]]
+item = "free"
+
+[file.config.root.key.nix_shell]
+src = "module:src/configs/nix_shell.rs#NixShellConfig"
+
+[[file.config.root.key.nix_shell.any]]
+src = "schema:.github/config-schema.json#/$defs/NixShellConfig"
+key.format = "string"
+key.symbol = "string"
+key.style = "string"
+key.impure_msg = "string"
+key.pure_msg = "string"
+key.unknown_msg = "string"
+key.disabled = "bool"
+key.heuristic = "bool"
+
+[[file.config.root.key.nix_shell.any]]
+item = "free"
+
+[file.config.root.key.nodejs]
+src = "module:src/configs/nodejs.rs#NodejsConfig"
+
+[[file.config.root.key.nodejs.any]]
+src = "schema:.github/config-schema.json#/$defs/NodejsConfig"
+key.format = "string"
+key.version_format = "string"
+key.symbol = "string"
+key.style = "string"
+key.disabled = "bool"
+key.not_capable_style = "string"
+key.detect_extensions = "[string]"
+key.detect_files = "[string]"
+key.detect_folders = "[string]"
+
+[[file.config.root.key.nodejs.any]]
+item = "free"
+
+[file.config.root.key.ocaml]
+src = "module:src/configs/ocaml.rs#OCamlConfig"
+
+[[file.config.root.key.ocaml.any]]
+src = "schema:.github/config-schema.json#/$defs/OCamlConfig"
+key.format = "string"
+key.version_format = "string"
+key.global_switch_indicator = "string"
+key.local_switch_indicator = "string"
+key.symbol = "string"
+key.style = "string"
+key.disabled = "bool"
+key.detect_extensions = "[string]"
+key.detect_files = "[string]"
+key.detect_folders = "[string]"
+
+[[file.config.root.key.ocaml.any]]
+item = "free"
+
+[file.config.root.key.odin]
+src = "module:src/configs/odin.rs#OdinConfig"
+
+[[file.config.root.key.odin.any]]
+src = "schema:.github/config-schema.json#/$defs/OdinConfig"
+key.format = "string"
+key.show_commit = "bool"
+key.symbol = "string"
+key.style = "string"
+key.disabled = "bool"
+key.detect_extensions = "[string]"
+key.detect_files = "[string]"
+key.detect_folders = "[string]"
+
+[[file.config.root.key.odin.any]]
+item = "free"
+
+[file.config.root.key.opa]
+src = "module:src/configs/opa.rs#OpaConfig"
+
+[[file.config.root.key.opa.any]]
+src = "schema:.github/config-schema.json#/$defs/OpaConfig"
+key.format = "string"
+key.version_format = "string"
+key.symbol = "string"
+key.style = "string"
+key.disabled = "bool"
+key.detect_extensions = "[string]"
+key.detect_files = "[string]"
+key.detect_folders = "[string]"
+
+[[file.config.root.key.opa.any]]
+item = "free"
+
+[file.config.root.key.openstack]
+src = "module:src/configs/openstack.rs#OspConfig"
+
+[[file.config.root.key.openstack.any]]
+src = "schema:.github/config-schema.json#/$defs/OspConfig"
+key.format = "string"
+key.symbol = "string"
+key.style = "string"
+key.disabled = "bool"
+
+[[file.config.root.key.openstack.any]]
+item = "free"
+
+[file.config.root.key.os]
+src = "module:src/configs/os.rs#OSConfig"
+
+[[file.config.root.key.os.any]]
+src = "schema:.github/config-schema.json#/$defs/OSConfig"
+key.format = "string"
+key.style = "string"
+key.disabled = "bool"
+
+[file.config.root.key.os.any.key.symbols]
+src = "schema:.github/config-schema.json#/$defs/OSConfig/properties/symbols"
+each = "string"
+
+[[file.config.root.key.os.any]]
+item = "free"
+
+[file.config.root.key.package]
+src = "module:src/configs/package.rs#PackageConfig"
+
+[[file.config.root.key.package.any]]
+src = "schema:.github/config-schema.json#/$defs/PackageConfig"
+key.format = "string"
+key.symbol = "string"
+key.style = "string"
+key.display_private = "bool"
+key.disabled = "bool"
+key.version_format = "string"
+
+[[file.config.root.key.package.any]]
+item = "free"
+
+[file.config.root.key.perl]
+src = "module:src/configs/perl.rs#PerlConfig"
+
+[[file.config.root.key.perl.any]]
+src = "schema:.github/config-schema.json#/$defs/PerlConfig"
+key.format = "string"
+key.version_format = "string"
+key.symbol = "string"
+key.style = "string"
+key.disabled = "bool"
+key.detect_extensions = "[string]"
+key.detect_files = "[string]"
+key.detect_folders = "[string]"
+
+[[file.config.root.key.perl.any]]
+item = "free"
+
+[file.config.root.key.php]
+src = "module:src/configs/php.rs#PhpConfig"
+
+[[file.config.root.key.php.any]]
+src = "schema:.github/config-schema.json#/$defs/PhpConfig"
+key.format = "string"
+key.version_format = "string"
+key.symbol = "string"
+key.style = "string"
+key.disabled = "bool"
+key.detect_extensions = "[string]"
+key.detect_files = "[string]"
+key.detect_folders = "[string]"
+
+[[file.config.root.key.php.any]]
+item = "free"
+
+[file.config.root.key.pijul_channel]
+src = "module:src/configs/pijul_channel.rs#PijulConfig"
+
+[[file.config.root.key.pijul_channel.any]]
+src = "schema:.github/config-schema.json#/$defs/PijulConfig"
+key.symbol = "string"
+key.style = "string"
+key.format = "string"
+key.truncation_length = "int"
+key.truncation_symbol = "string"
+key.disabled = "bool"
+
+[[file.config.root.key.pijul_channel.any]]
+item = "free"
+
+[file.config.root.key.pixi]
+src = "module:src/configs/pixi.rs#PixiConfig"
+
+[[file.config.root.key.pixi.any]]
+src = "schema:.github/config-schema.json#/$defs/PixiConfig"
+key.pixi_binary = { any = ["string", "[string]"] }
+key.show_default_environment = "bool"
+key.format = "string"
+key.version_format = "string"
+key.symbol = "string"
+key.style = "string"
+key.disabled = "bool"
+key.detect_extensions = "[string]"
+key.detect_files = "[string]"
+key.detect_folders = "[string]"
+
+[[file.config.root.key.pixi.any]]
+item = "free"
+
+[file.config.root.key.pulumi]
+src = "module:src/configs/pulumi.rs#PulumiConfig"
+
+[[file.config.root.key.pulumi.any]]
+src = "schema:.github/config-schema.json#/$defs/PulumiConfig"
+key.format = "string"
+key.version_format = "string"
+key.symbol = "string"
+key.style = "string"
+key.disabled = "bool"
+key.search_upwards = "bool"
+
+[[file.config.root.key.pulumi.any]]
+item = "free"
+
+[file.config.root.key.purescript]
+src = "module:src/configs/purescript.rs#PureScriptConfig"
+
+[[file.config.root.key.purescript.any]]
+src = "schema:.github/config-schema.json#/$defs/PureScriptConfig"
+key.format = "string"
+key.version_format = "string"
+key.symbol = "string"
+key.style = "string"
+key.disabled = "bool"
+key.detect_extensions = "[string]"
+key.detect_files = "[string]"
+key.detect_folders = "[string]"
+
+[[file.config.root.key.purescript.any]]
+item = "free"
+
+[file.config.root.key.python]
+src = "module:src/configs/python.rs#PythonConfig"
+
+[[file.config.root.key.python.any]]
+src = "schema:.github/config-schema.json#/$defs/PythonConfig"
+key.pyenv_version_name = "bool"
+key.pyenv_prefix = "string"
+key.python_binary = { any = [{ any = ["string", "[string]"] }, { item = { any = ["string", "[string]"] } }] }
+key.format = "string"
+key.version_format = "string"
+key.style = "string"
+key.symbol = "string"
+key.disabled = "bool"
+key.detect_extensions = "[string]"
+key.detect_files = "[string]"
+key.detect_folders = "[string]"
+key.detect_env_vars = "[string]"
+key.generic_venv_names = "[string]"
+
+[[file.config.root.key.python.any]]
+item = "free"
+
+[file.config.root.key.quarto]
+src = "module:src/configs/quarto.rs#QuartoConfig"
+
+[[file.config.root.key.quarto.any]]
+src = "schema:.github/config-schema.json#/$defs/QuartoConfig"
+key.format = "string"
+key.version_format = "string"
+key.symbol = "string"
+key.style = "string"
+key.disabled = "bool"
+key.detect_extensions = "[string]"
+key.detect_files = "[string]"
+key.detect_folders = "[string]"
+
+[[file.config.root.key.quarto.any]]
+item = "free"
+
+[file.config.root.key.raku]
+src = "module:src/configs/raku.rs#RakuConfig"
+
+[[file.config.root.key.raku.any]]
+src = "schema:.github/config-schema.json#/$defs/RakuConfig"
+key.format = "string"
+key.version_format = "string"
+key.symbol = "string"
+key.style = "string"
+key.disabled = "bool"
+key.detect_extensions = "[string]"
+key.detect_files = "[string]"
+key.detect_folders = "[string]"
+
+[[file.config.root.key.raku.any]]
+item = "free"
+
+[file.config.root.key.red]
+src = "module:src/configs/red.rs#RedConfig"
+
+[[file.config.root.key.red.any]]
+src = "schema:.github/config-schema.json#/$defs/RedConfig"
+key.format = "string"
+key.version_format = "string"
+key.symbol = "string"
+key.style = "string"
+key.disabled = "bool"
+key.detect_extensions = "[string]"
+key.detect_files = "[string]"
+key.detect_folders = "[string]"
+
+[[file.config.root.key.red.any]]
+item = "free"
+
+[file.config.root.key.rlang]
+src = "module:src/configs/rlang.rs#RLangConfig"
+
+[[file.config.root.key.rlang.any]]
+src = "schema:.github/config-schema.json#/$defs/RLangConfig"
+key.format = "string"
+key.version_format = "string"
+key.style = "string"
+key.symbol = "string"
+key.disabled = "bool"
+key.detect_extensions = "[string]"
+key.detect_files = "[string]"
+key.detect_folders = "[string]"
+
+[[file.config.root.key.rlang.any]]
+item = "free"
+
+[file.config.root.key.ruby]
+src = "module:src/configs/ruby.rs#RubyConfig"
+
+[[file.config.root.key.ruby.any]]
+src = "schema:.github/config-schema.json#/$defs/RubyConfig"
+key.format = "string"
+key.version_format = "string"
+key.symbol = "string"
+key.style = "string"
+key.disabled = "bool"
+key.detect_extensions = "[string]"
+key.detect_files = "[string]"
+key.detect_folders = "[string]"
+key.detect_variables = "[string]"
+
+[[file.config.root.key.ruby.any]]
+item = "free"
+
+[file.config.root.key.rust]
+src = "module:src/configs/rust.rs#RustConfig"
+
+[[file.config.root.key.rust.any]]
+src = "schema:.github/config-schema.json#/$defs/RustConfig"
+key.format = "string"
+key.version_format = "string"
+key.symbol = "string"
+key.style = "string"
+key.disabled = "bool"
+key.detect_extensions = "[string]"
+key.detect_files = "[string]"
+key.detect_folders = "[string]"
+
+[[file.config.root.key.rust.any]]
+item = "free"
+
+[file.config.root.key.scala]
+src = "module:src/configs/scala.rs#ScalaConfig"
+
+[[file.config.root.key.scala.any]]
+src = "schema:.github/config-schema.json#/$defs/ScalaConfig"
+key.format = "string"
+key.version_format = "string"
+key.disabled = "bool"
+key.style = "string"
+key.symbol = "string"
+key.detect_extensions = "[string]"
+key.detect_files = "[string]"
+key.detect_folders = "[string]"
+
+[[file.config.root.key.scala.any]]
+item = "free"
+
+[file.config.root.key.shell]
+src = "module:src/configs/shell.rs#ShellConfig"
+
+[[file.config.root.key.shell.any]]
+src = "schema:.github/config-schema.json#/$defs/ShellConfig"
+key.format = "string"
+key.bash_indicator = "string"
+key.fish_indicator = "string"
+key.zsh_indicator = "string"
+key.powershell_indicator = "string"
+key.pwsh_indicator = "string"
+key.ion_indicator = "string"
+key.elvish_indicator = "string"
+key.tcsh_indicator = "string"
+key.nu_indicator = "string"
+key.xonsh_indicator = "string"
+key.cmd_indicator = "string"
+key.unknown_indicator = "string"
+key.style = "string"
+key.disabled = "bool"
+
+[[file.config.root.key.shell.any]]
+item = "free"
+
+[file.config.root.key.shlvl]
+src = "module:src/configs/shlvl.rs#ShLvlConfig"
+
+[[file.config.root.key.shlvl.any]]
+src = "schema:.github/config-schema.json#/$defs/ShLvlConfig"
+key.threshold = "int"
+key.format = "string"
+key.symbol = "string"
+key.repeat = "bool"
+key.repeat_offset = { type = "int", min = 0 }
+key.style = "string"
+key.disabled = "bool"
+
+[[file.config.root.key.shlvl.any]]
+item = "free"
+
+[file.config.root.key.singularity]
+src = "module:src/configs/singularity.rs#SingularityConfig"
+
+[[file.config.root.key.singularity.any]]
+src = "schema:.github/config-schema.json#/$defs/SingularityConfig"
+key.symbol = "string"
+key.format = "string"
+key.style = "string"
+key.disabled = "bool"
+
+[[file.config.root.key.singularity.any]]
+item = "free"
+
+[file.config.root.key.solidity]
+src = "module:src/configs/solidity.rs#SolidityConfig"
+
+[[file.config.root.key.solidity.any]]
+src = "schema:.github/config-schema.json#/$defs/SolidityConfig"
+key.format = "string"
+key.version_format = "string"
+key.disabled = "bool"
+key.style = "string"
+key.symbol = "string"
+key.compiler = { any = ["string", "[string]"] }
+key.detect_extensions = "[string]"
+key.detect_files = "[string]"
+key.detect_folders = "[string]"
+
+[[file.config.root.key.solidity.any]]
+item = "free"
+
+[file.config.root.key.spack]
+src = "module:src/configs/spack.rs#SpackConfig"
+
+[[file.config.root.key.spack.any]]
+src = "schema:.github/config-schema.json#/$defs/SpackConfig"
+key.truncation_length = { type = "int", min = 0 }
+key.format = "string"
+key.symbol = "string"
+key.style = "string"
+key.disabled = "bool"
+
+[[file.config.root.key.spack.any]]
+item = "free"
+
+[file.config.root.key.status]
+src = "module:src/configs/status.rs#StatusConfig"
+
+[[file.config.root.key.status.any]]
+src = "schema:.github/config-schema.json#/$defs/StatusConfig"
+key.format = "string"
+key.symbol = "string"
+key.success_symbol = "string"
+key.not_executable_symbol = "string"
+key.not_found_symbol = "string"
+key.sigint_symbol = "string"
+key.signal_symbol = "string"
+key.style = "string"
+key.success_style = "string"
+key.failure_style = "string"
+key.map_symbol = "bool"
+key.recognize_signal_code = "bool"
+key.pipestatus = "bool"
+key.pipestatus_separator = "string"
+key.pipestatus_format = "string"
+key.pipestatus_segment_format = "string"
+key.disabled = "bool"
+
+[[file.config.root.key.status.any]]
+item = "free"
+
+[file.config.root.key.sudo]
+src = "module:src/configs/sudo.rs#SudoConfig"
+
+[[file.config.root.key.sudo.any]]
+src = "schema:.github/config-schema.json#/$defs/SudoConfig"
+key.format = "string"
+key.symbol = "string"
+key.style = "string"
+key.allow_windows = "bool"
+key.disabled = "bool"
+key.use_legacy_check = "bool"
+
+[[file.config.root.key.sudo.any]]
+item = "free"
+
+[file.config.root.key.swift]
+src = "module:src/configs/swift.rs#SwiftConfig"
+
+[[file.config.root.key.swift.any]]
+src = "schema:.github/config-schema.json#/$defs/SwiftConfig"
+key.format = "string"
+key.version_format = "string"
+key.symbol = "string"
+key.style = "string"
+key.disabled = "bool"
+key.detect_extensions = "[string]"
+key.detect_files = "[string]"
+key.detect_folders = "[string]"
+
+[[file.config.root.key.swift.any]]
+item = "free"
+
+[file.config.root.key.terraform]
+src = "module:src/configs/terraform.rs#TerraformConfig"
+
+[[file.config.root.key.terraform.any]]
+src = "schema:.github/config-schema.json#/$defs/TerraformConfig"
+key.format = "string"
+key.version_format = "string"
+key.symbol = "string"
+key.style = "string"
+key.disabled = "bool"
+key.detect_extensions = "[string]"
+key.detect_files = "[string]"
+key.detect_folders = "[string]"
+key.commands = "[[string]]"
+
+[[file.config.root.key.terraform.any]]
+item = "free"
+
+[file.config.root.key.time]
+src = "module:src/configs/time.rs#TimeConfig"
+
+[[file.config.root.key.time.any]]
+src = "schema:.github/config-schema.json#/$defs/TimeConfig"
+key.format = "string"
+key.style = "string"
+key.use_12hr = "bool"
+key.time_format = "string"
+key.disabled = "bool"
+key.utc_time_offset = "string"
+key.time_range = "string"
+
+[[file.config.root.key.time.any]]
+item = "free"
+
+[file.config.root.key.typst]
+src = "module:src/configs/typst.rs#TypstConfig"
+
+[[file.config.root.key.typst.any]]
+src = "schema:.github/config-schema.json#/$defs/TypstConfig"
+key.format = "string"
+key.version_format = "string"
+key.symbol = "string"
+key.style = "string"
+key.disabled = "bool"
+key.detect_extensions = "[string]"
+key.detect_files = "[string]"
+key.detect_folders = "[string]"
+
+[[file.config.root.key.typst.any]]
+item = "free"
+
+[file.config.root.key.username]
+src = "module:src/configs/username.rs#UsernameConfig"
+
+[[file.config.root.key.username.any]]
+src = "schema:.github/config-schema.json#/$defs/UsernameConfig"
+key.detect_env_vars = "[string]"
+key.format = "string"
+key.style_root = "string"
+key.style_user = "string"
+key.show_always = "bool"
+key.disabled = "bool"
+
+[file.config.root.key.username.any.key.aliases]
+src = "schema:.github/config-schema.json#/$defs/UsernameConfig/properties/aliases"
+each = "string"
+
+[[file.config.root.key.username.any]]
+item = "free"
+
+[file.config.root.key.vagrant]
+src = "module:src/configs/vagrant.rs#VagrantConfig"
+
+[[file.config.root.key.vagrant.any]]
+src = "schema:.github/config-schema.json#/$defs/VagrantConfig"
+key.format = "string"
+key.version_format = "string"
+key.symbol = "string"
+key.style = "string"
+key.disabled = "bool"
+key.detect_extensions = "[string]"
+key.detect_files = "[string]"
+key.detect_folders = "[string]"
+
+[[file.config.root.key.vagrant.any]]
+item = "free"
+
+[file.config.root.key.vcs]
+src = "module:src/configs/vcs.rs#VcsConfig"
+
+[[file.config.root.key.vcs.any]]
+src = "schema:.github/config-schema.json#/$defs/VcsConfig"
+key.order = "[string]"
+key.disabled = "bool"
+key.fossil_modules = "string"
+key.git_modules = "string"
+key.hg_modules = "string"
+key.jj_modules = "string"
+key.pijul_modules = "string"
+
+[[file.config.root.key.vcs.any]]
+item = "free"
+
+[file.config.root.key.vcsh]
+src = "module:src/configs/vcsh.rs#VcshConfig"
+
+[[file.config.root.key.vcsh.any]]
+src = "schema:.github/config-schema.json#/$defs/VcshConfig"
+key.symbol = "string"
+key.style = "string"
+key.format = "string"
+key.disabled = "bool"
+
+[[file.config.root.key.vcsh.any]]
+item = "free"
+
+[file.config.root.key.vlang]
+src = "module:src/configs/v.rs#VConfig"
+
+[[file.config.root.key.vlang.any]]
+src = "schema:.github/config-schema.json#/$defs/VConfig"
+key.format = "string"
+key.version_format = "string"
+key.symbol = "string"
+key.style = "string"
+key.disabled = "bool"
+key.detect_extensions = "[string]"
+key.detect_files = "[string]"
+key.detect_folders = "[string]"
+
+[[file.config.root.key.vlang.any]]
+item = "free"
+
+[file.config.root.key.xmake]
+src = "module:src/configs/xmake.rs#XMakeConfig"
+
+[[file.config.root.key.xmake.any]]
+src = "schema:.github/config-schema.json#/$defs/XMakeConfig"
+key.format = "string"
+key.version_format = "string"
+key.symbol = "string"
+key.style = "string"
+key.disabled = "bool"
+key.detect_extensions = "[string]"
+key.detect_files = "[string]"
+key.detect_folders = "[string]"
+
+[[file.config.root.key.xmake.any]]
+item = "free"
+
+[file.config.root.key.zig]
+src = "module:src/configs/zig.rs#ZigConfig"
+
+[[file.config.root.key.zig.any]]
+src = "schema:.github/config-schema.json#/$defs/ZigConfig"
+key.format = "string"
+key.version_format = "string"
+key.symbol = "string"
+key.style = "string"
+key.disabled = "bool"
+key.detect_extensions = "[string]"
+key.detect_files = "[string]"
+key.detect_folders = "[string]"
+
+[[file.config.root.key.zig.any]]
+item = "free"
+
+[file.config.root.key.custom]
+src = "schema:.github/config-schema.json#/properties/custom"
+
+[file.config.root.key.custom.each]
+src = "module:src/configs/custom.rs#CustomConfig"
+
+[[file.config.root.key.custom.each.any]]
+src = "schema:.github/config-schema.json#/$defs/CustomConfig"
+key.format = "string"
+key.symbol = "string"
+key.command = "string"
+key.when = { any = ["bool", "string"] }
+key.require_repo = "bool"
+key.shell = { any = ["string", "[string]"] }
+key.description = "string"
+key.style = "string"
+key.disabled = "bool"
+key.detect_files = "[string]"
+key.detect_extensions = "[string]"
+key.detect_folders = "[string]"
+key.os = "string"
+key.use_stdin = "bool"
+key.ignore_timeout = "bool"
+key.unsafe_no_escape = "bool"
+key.files = { item = "string", src = "module:src/configs/custom.rs#CustomConfig" }
+key.extensions = { item = "string", src = "module:src/configs/custom.rs#CustomConfig" }
+key.directories = { item = "string", src = "module:src/configs/custom.rs#CustomConfig" }
+
+[[file.config.root.key.custom.each.any]]
+item = "free"

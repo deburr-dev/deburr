@@ -1,0 +1,14 @@
+[[language]]
+name = "python"
+language-servers = ["ruff", { name = "my.server", only-features = ["hover"] }]
+
+[language-server."my.server"]
+command = "pyright-langserver"
+args = ["--stdio"]
+required-root-patterns = ["pyproject.toml"]
+config.python.analysis.typeCheckingMode = "basic"
+environment.SERVER_MODE = "test"
+
+[language-server.ruff]
+command = "ruff"
+args = ["server"]

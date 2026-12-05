@@ -1,0 +1,30 @@
+{
+  "diagnostics": [],
+  "engine": "0.1.0",
+  "files": [
+    {
+      "pack_revision": 1,
+      "path": "home/.config/helix/config.toml",
+      "standing": "unverified-version",
+      "tool": "helix",
+      "tool_version": "24.3",
+      "version_source": "caller"
+    }
+  ],
+  "packs": [
+    {
+      "id": "helix",
+      "revision": 1,
+      "sha256": "d5ec4e85f5e463bcce68efb9a0cbf656a64f407f534d37eeb1425f73eee9d79e",
+      "source": "embedded"
+    }
+  ],
+  "schema": "deburr.diagnostics/v1",
+  "skipped": 0,
+  "summary": {
+    "errors": 0,
+    "files_checked": 1,
+    "infos": 0,
+    "warnings": 0
+  }
+}

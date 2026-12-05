@@ -1,0 +1,51 @@
+{
+  "diagnostics": [
+    {
+      "code": "DBR-S001",
+      "column": 5,
+      "end": 4,
+      "end_column": 5,
+      "end_line": 1,
+      "file": "home/.config/helix/languages.toml",
+      "fix": null,
+      "help": null,
+      "labels": [],
+      "line": 1,
+      "message": "invalid TOML syntax",
+      "notes": [
+        "helix 25.07.1 (caller)"
+      ],
+      "rule": "syntax-error",
+      "severity": "error",
+      "standing": "verified",
+      "start": 4
+    }
+  ],
+  "engine": "0.1.0",
+  "files": [
+    {
+      "pack_revision": 1,
+      "path": "home/.config/helix/languages.toml",
+      "standing": "verified",
+      "tool": "helix",
+      "tool_version": "25.07.1",
+      "version_source": "caller"
+    }
+  ],
+  "packs": [
+    {
+      "id": "helix",
+      "revision": 1,
+      "sha256": "d5ec4e85f5e463bcce68efb9a0cbf656a64f407f534d37eeb1425f73eee9d79e",
+      "source": "embedded"
+    }
+  ],
+  "schema": "deburr.diagnostics/v1",
+  "skipped": 0,
+  "summary": {
+    "errors": 1,
+    "files_checked": 1,
+    "infos": 0,
+    "warnings": 0
+  }
+}

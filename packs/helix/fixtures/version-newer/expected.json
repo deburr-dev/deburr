@@ -1,0 +1,60 @@
+{
+  "diagnostics": [
+    {
+      "code": "DBR-K001",
+      "column": 1,
+      "end": 17,
+      "end_column": 9,
+      "end_line": 2,
+      "file": "home/.config/helix/config.toml",
+      "fix": {
+        "applicability": "maybe-incorrect",
+        "edits": [
+          {
+            "end": 17,
+            "start": 9,
+            "text": "scrolloff"
+          }
+        ]
+      },
+      "help": "did you mean `scrolloff`?",
+      "labels": [],
+      "line": 2,
+      "message": "unknown key `scrollof` in [editor]",
+      "notes": [
+        "helix 26.1 (caller)"
+      ],
+      "rule": "unknown-key",
+      "severity": "warning",
+      "standing": "unverified-version",
+      "start": 9
+    }
+  ],
+  "engine": "0.1.0",
+  "files": [
+    {
+      "pack_revision": 1,
+      "path": "home/.config/helix/config.toml",
+      "standing": "unverified-version",
+      "tool": "helix",
+      "tool_version": "26.1",
+      "version_source": "caller"
+    }
+  ],
+  "packs": [
+    {
+      "id": "helix",
+      "revision": 1,
+      "sha256": "d5ec4e85f5e463bcce68efb9a0cbf656a64f407f534d37eeb1425f73eee9d79e",
+      "source": "embedded"
+    }
+  ],
+  "schema": "deburr.diagnostics/v1",
+  "skipped": 0,
+  "summary": {
+    "errors": 0,
+    "files_checked": 1,
+    "infos": 0,
+    "warnings": 1
+  }
+}

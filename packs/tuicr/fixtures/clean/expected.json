@@ -1,0 +1,30 @@
+{
+  "diagnostics": [],
+  "engine": "0.1.0",
+  "files": [
+    {
+      "pack_revision": 1,
+      "path": "home/.config/tuicr/config.toml",
+      "standing": "unverified-version",
+      "tool": "tuicr",
+      "tool_version": "v0.22.0",
+      "version_source": "caller"
+    }
+  ],
+  "packs": [
+    {
+      "id": "tuicr",
+      "revision": 1,
+      "sha256": "e1dad1dab8c1d6140d921bf739db234c0321fabd8c2cfd9dd6c384dae5268676",
+      "source": "embedded"
+    }
+  ],
+  "schema": "deburr.diagnostics/v1",
+  "skipped": 0,
+  "summary": {
+    "errors": 0,
+    "files_checked": 1,
+    "infos": 0,
+    "warnings": 0
+  }
+}

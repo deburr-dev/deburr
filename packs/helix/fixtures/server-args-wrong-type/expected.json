@@ -1,0 +1,51 @@
+{
+  "diagnostics": [
+    {
+      "code": "DBR-T001",
+      "column": 20,
+      "end": 74,
+      "end_column": 22,
+      "end_line": 3,
+      "file": "home/.config/helix/languages.toml",
+      "fix": null,
+      "help": null,
+      "labels": [],
+      "line": 3,
+      "message": "expected a string",
+      "notes": [
+        "helix 25.07.1 (caller)"
+      ],
+      "rule": "wrong-type",
+      "severity": "error",
+      "standing": "verified",
+      "start": 72
+    }
+  ],
+  "engine": "0.1.0",
+  "files": [
+    {
+      "pack_revision": 1,
+      "path": "home/.config/helix/languages.toml",
+      "standing": "verified",
+      "tool": "helix",
+      "tool_version": "25.07.1",
+      "version_source": "caller"
+    }
+  ],
+  "packs": [
+    {
+      "id": "helix",
+      "revision": 1,
+      "sha256": "d5ec4e85f5e463bcce68efb9a0cbf656a64f407f534d37eeb1425f73eee9d79e",
+      "source": "embedded"
+    }
+  ],
+  "schema": "deburr.diagnostics/v1",
+  "skipped": 0,
+  "summary": {
+    "errors": 1,
+    "files_checked": 1,
+    "infos": 0,
+    "warnings": 0
+  }
+}

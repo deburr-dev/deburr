@@ -1,0 +1,51 @@
+{
+  "diagnostics": [
+    {
+      "code": "DBR-T001",
+      "column": 20,
+      "end": 65,
+      "end_column": 50,
+      "end_line": 2,
+      "file": "home/.config/atuin/config.toml",
+      "fix": null,
+      "help": null,
+      "labels": [],
+      "line": 2,
+      "message": "expected one of the declared types",
+      "notes": [
+        "atuin 18.25.1 (caller)"
+      ],
+      "rule": "wrong-type",
+      "severity": "error",
+      "standing": "verified",
+      "start": 35
+    }
+  ],
+  "engine": "0.1.0",
+  "files": [
+    {
+      "pack_revision": 1,
+      "path": "home/.config/atuin/config.toml",
+      "standing": "verified",
+      "tool": "atuin",
+      "tool_version": "18.25.1",
+      "version_source": "caller"
+    }
+  ],
+  "packs": [
+    {
+      "id": "atuin",
+      "revision": 1,
+      "sha256": "75c19aacaf99587e435f69b758f5e5190cd4134cacfc6d8b5aadf6b54282a2d1",
+      "source": "embedded"
+    }
+  ],
+  "schema": "deburr.diagnostics/v1",
+  "skipped": 0,
+  "summary": {
+    "errors": 1,
+    "files_checked": 1,
+    "infos": 0,
+    "warnings": 0
+  }
+}

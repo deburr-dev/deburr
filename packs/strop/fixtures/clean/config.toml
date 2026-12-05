@@ -1,0 +1,10 @@
+tab_size = 4
+indent_style = "spaces"   # or "tabs"
+indent_detect = true      # infer a document's indent from its content
+auto_format = true        # LSP format before :w (helix parity)
+theme = "vellum"          # built-in palette (default "hone"; :theme lists choices)
+mouse = false             # leave the mouse to the terminal (`:set mouse=`)
+
+[language.go]              # per language; beats the built-in language row
+tab_size = 8
+indent_style = "tabs"
