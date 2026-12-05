@@ -1,6 +1,6 @@
 [package]
 name = "deburr-model"
-description = "Packs, diagnostics and the rule table as data (stub)."
+description = "Typed pack compiler, canonical identity and admitted definitions."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -13,4 +13,10 @@ layer = "model"
 
 [dependencies]
 deburr-kernel.workspace = true
+deburr-syntax.workspace = true
+itoa = "1"
+serde_json.workspace = true
+sha2 = { version = "0.11.3", default-features = false }
+
+[build-dependencies]
 deburr-syntax.workspace = true

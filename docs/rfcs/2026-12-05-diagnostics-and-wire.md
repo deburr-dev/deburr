@@ -2,7 +2,7 @@
 rfc: "2026-12-05-diagnostics-and-wire"
 title: "Diagnostics and the wire contract"
 status: accepted
-implementation: not-started
+implementation: complete
 authors:
   - codex
 created: 2026-12-05
@@ -158,3 +158,8 @@ None blocking implementation.
 - 2026-12-05: drafted for #12 after the TOML span work; no implementation or owner decision.
 - 2026-12-05: [groomed](2026-12-05-diagnostics-and-wire-grooming.md); clarified failure framing, version standing, redaction during parser recovery and the #55 choice. Still a draft.
 - 2026-12-05: **accepted by the owner**, including `DBR-S001` for TOML duplicates and no second scanner. The request decoder and renderers are not yet implemented ([#17](https://github.com/deburr-dev/deburr/issues/17)).
+- 2026-12-05: `check` implements the request decoder, human and v1 JSON reports and
+  exit thresholds. The [request](../../schema/request-v1.json) and
+  [report](../../schema/diagnostics-v1.json) schemas ship with binary tests and
+  [persisted type locks](../../tauten-persisted.lock). Probe, local-pack, later layout and
+  fix adapters are not implied by the presence of fields in a versioned frame.

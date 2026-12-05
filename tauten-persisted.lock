@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "generated_by": "cargo tauten persisted",
+  "entries": [
+    {
+      "name": "deburr.request/v1",
+      "inputs": {
+        "codec:serde": "1.0.229",
+        "codec:serde_json": "1.0.154",
+        "item:crates/deburr-cli/src/request.rs::Home": "d2ff11004715fb19",
+        "item:crates/deburr-cli/src/request.rs::RequestV1": "780cc9608cd85ede"
+      },
+      "history": [
+        {
+          "disposition": "initial",
+          "to": "236b1de7ddc8ab5d"
+        }
+      ]
+    },
+    {
+      "name": "deburr.diagnostics/v1",
+      "inputs": {
+        "codec:serde_json": "1.0.154",
+        "item:crates/deburr-model/src/report.rs": "35eb715e343ca0fb"
+      },
+      "history": [
+        {
+          "disposition": "initial",
+          "to": "5f79a34e369f716f"
+        },
+        {
+          "disposition": "identical",
+          "to": "ff8c97e6a2e4be70",
+          "moved": [
+            "item:crates/deburr-model/src/report.rs"
+          ],
+          "reason": "Rule rank generation moved to the catalogue build script; diagnostics/v1 fields, enum meanings, encoding and output bytes are unchanged.",
+          "evidence": [
+            "e2e/pack_fixtures.py",
+            "crates/deburr/tests/command.rs"
+          ]
+        }
+      ]
+    }
+  ]
+}

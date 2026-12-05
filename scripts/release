@@ -66,7 +66,7 @@ PY
         { echo "release: deburr is not a static x86_64 ELF executable" >&2; exit 1; }
     chmod 700 "$bin"
     out="$("$bin" --version)"
-    [ "$out" = "deburr $version" ] || { echo "release: --version printed '$out', want 'deburr $version'" >&2; exit 1; }
+    [ "$(printf '%s\n' "$out" | head -n 1)" = "deburr $version" ] || { echo "release: unexpected --version: $out" >&2; exit 1; }
     echo "release: verified $name ($out)"
 }
 

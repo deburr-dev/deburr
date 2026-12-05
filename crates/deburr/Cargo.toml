@@ -16,3 +16,6 @@ tauten.workspace = true
 deburr-cli.workspace = true
 deburr-host.workspace = true
 deburr-engine.workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true

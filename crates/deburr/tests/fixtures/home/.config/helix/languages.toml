@@ -1,0 +1,3 @@
+x = 1
+# deburr: allow S001 duplicate intentional
+x = 2

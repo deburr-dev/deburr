@@ -1,0 +1,40 @@
+# The stable diagnostic catalogue used by the checker and `deburr explain`.
+[D001]
+slug = "deprecated-key"
+description = "The selected definition marks this key deprecated at the checked version. A suggested replacement is advice, not an automatic migration."
+
+[D002]
+slug = "needs-newer"
+description = "This key was introduced after the checked version. Upgrade the tool or remove the key."
+
+[D003]
+slug = "removed-key"
+description = "This key has already been removed at the checked version. Remove it or consult the tool's migration guide."
+
+[I001]
+slug = "internal-error"
+description = "The checker could not produce a complete report. Do not treat a missing or partial report as clean."
+
+[K001]
+slug = "unknown-key"
+description = "The selected definition has no such key in this closed table. Check the spelling or the version of the tool. Free-form tables are not checked."
+
+[K002]
+slug = "unknown-section"
+description = "The selected definition has no such section in this closed table. Check the section path and spelling. Its contents are not checked against another table."
+
+[S001]
+slug = "syntax-error"
+description = "The file is not valid TOML, including a duplicate key or table. Correct its syntax before relying on key and type checks."
+
+[S003]
+slug = "invalid-encoding"
+description = "This TOML file is not valid UTF-8. No text location or source excerpt is available."
+
+[T001]
+slug = "wrong-type"
+description = "The value has the wrong kind for this field or array item. Integers, floats, strings and booleans are distinct; values are not coerced."
+
+[T002]
+slug = "bad-value"
+description = "The value has an admitted kind but violates a declared constraint: an enum, an integer bound, or every alternative in a union."

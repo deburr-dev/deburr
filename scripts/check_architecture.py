@@ -19,12 +19,12 @@ REGISTRY = "registry+https://github.com/rust-lang/crates.io-index"
 DIRECT = {
     "deburr-kernel": set(),
     "deburr-syntax": {"toml"},
-    "deburr-model": set(),
+    "deburr-model": {"itoa", "serde_json", "sha2"},
     "deburr-engine": {"tauten"},
     "deburr-lsp": set(),
-    "deburr-cli": {"tauten"},
-    "deburr-host": {"tauten"},
-    "deburr": {"tauten"},
+    "deburr-cli": {"annotate-snippets", "serde", "serde_json", "tauten"},
+    "deburr-host": {"rustix", "tauten"},
+    "deburr": {"serde_json", "tauten"},
 }
 
 # Positive list: a new network client under ANY name must fail. Review changes, don't
@@ -35,6 +35,19 @@ REVIEWED = {
     "toml@0.9.12+spec-1.1.0", "toml_datetime@0.7.5+spec-1.1.0", "toml_parser@1.1.7+spec-1.1.0",
     "serde_core@1.0.229", "serde_derive@1.0.229", "serde_spanned@1.1.3",
     "winnow@0.7.15", "winnow@1.0.5",
+    # SHA-256 compression, fixed-size blocks and hardware feature selection (libc on
+    # non-x86 targets). No RNG, filesystem, TLS or network feature.
+    "sha2@0.11.3", "digest@0.11.3", "block-buffer@0.12.1", "crypto-common@0.2.2",
+    "hybrid-array@0.4.15", "typenum@1.20.1", "cfg-if@1.0.5", "cpufeatures@0.3.1",
+    "libc@0.2.191",
+    # Compiled JSON decoding: serde core, byte search and numeric conversion.
+    "serde_json@1.0.154", "serde@1.0.229", "memchr@2.8.3", "itoa@1.0.19", "zmij@1.0.23",
+    # Diagnostic formatting: styles and display width; no terminal I/O backend.
+    "annotate-snippets@0.12.18", "anstyle@1.0.15", "unicode-width@0.2.3",
+    # Read-only filesystem adapter uses rustix/fs. Target-specific raw OS bindings
+    # are locked even on Linux x86_64; no socket client or rustix/net feature.
+    "rustix@1.1.6", "bitflags@2.13.2", "errno@0.3.15", "linux-raw-sys@0.12.1",
+    "windows-link@0.2.1", "windows-sys@0.61.2",
 }
 
 

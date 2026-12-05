@@ -54,7 +54,7 @@ overflow-checks = true        # TAU-H001
 |---|---|---|---|---|
 | `deburr-kernel` | `kernel`, `kernel` | Decisions mirrored from Lean: positions, spans, suggestions, versions, verdicts, suppression, pack trust, finding order and exit status | none; `no_std` + `alloc` | none |
 | `deburr-syntax` | `core`, `syntax` | One parser per format producing the common spanned `Tree`; syntax errors as data. No capability parameters | kernel | `toml`; `saphyr-parser` planned for YAML. Other parser dependencies require their own RFC; no KDL dependency through 1.0 |
-| `deburr-model` | `core`, `model` | Pack reader and compiler, canonical pack bytes and digest, JSON Schema importer (later), `Diagnostic`/`Code`/`Report` as data, the rule table. No capability parameters. The trust decision itself is the kernel's `admit` | syntax, kernel | `sha2`, `serde`, `serde_json` (compiled-pack and wire frames only) |
+| `deburr-model` | `core`, `model` | Typed pack compiler, canonical bytes and digest, JSON Schema importer (later), diagnostics and rule catalogue. Admission is the kernel's `admit` | syntax, kernel | `sha2`, `serde_json`, `itoa` (stack-buffer decimal encoding for canonical bytes) |
 | `deburr-engine` | `core`, `engine` | Ports (traits) with in-memory fakes; drivers: discover, resolve tool and version, check, fix; semantic rules | model, syntax, kernel | `thiserror`, `globset` (or hand-written matcher; M0 decides) |
 | `deburr-lsp` | `core`, `lsp` | The language server as a sans-IO `tauten::machine::Machine`: `step(state, message) -> (state, commands)`. No transport | engine, model, syntax, kernel | `lsp-types`, `serde`, `serde_json` |
 | `deburr-cli` | `core`, `cli` | clap types, one function per command, renderers (human, JSON, SARIF, GitHub annotations), exit mapping. Effects arrive as ports | lsp, engine, model, syntax, kernel | `clap`, `annotate-snippets`, `owo-colors`, `serde`, `serde_json` |
@@ -247,9 +247,9 @@ pub enum Standing { Verified, UnverifiedVersion, AssumedVersion }
 Field names and meaning follow gripsack 1.0's `Diagnostic` (`docs/spec/cli.md`): stable code,
 severity, message, primary byte span, labels, notes, at most one help.
 
-Rule families (one table, `rules.toml`, from which `deburr explain` and the site's rule
-reference are generated, as Tauten does with `docs/RULES.md`). Each rule states what decides it
-and what it does not see.
+The [rule catalogue](../../rules.toml) is the source for `deburr explain`. The family
+table below includes planned codes as well as implemented ones; only codes in the
+catalogue are available from the binary.
 
 | Family | Examples | Decided by |
 |---|---|---|
