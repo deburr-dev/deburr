@@ -7,6 +7,7 @@ import json
 import os
 import re
 import sys
+import subprocess
 import tomllib
 import urllib.error
 import urllib.request
@@ -74,7 +75,7 @@ class GitHub:
         require(self.requests_left > 0, '64-request limit reached')
         self.requests_left -= 1
         headers = {'Accept': 'application/vnd.github+json', 'User-Agent': 'deburr-packs-watch',
-                   'X-GitHub-Api-Version': '2022-11-28'}
+                   'X-GitHub-Api-Version': '2022-11-28', 'Cache-Control': 'no-cache'}
         if token := os.environ.get('GITHUB_TOKEN'):
             headers['Authorization'] = 'Bearer ' + token
         req = urllib.request.Request('https://api.github.com' + path, headers=headers)
@@ -199,6 +200,8 @@ def scan(manifest, get, report):
         for path in pin['watch']:
             require(path in pinned and pinned[path]['type'] == 'blob',
                     f'source.{name}: cited file absent or not a blob at {commit}:{path}')
+            if pinned[path]['mode'] == '120000':
+                pin.setdefault('symlinks', []).append(path)
             if pinned[path] != baseline.get(path):
                 pin.setdefault('pin_to_baseline', {})[path] = {
                     'cited': pinned[path], 'verified': baseline.get(path)}
@@ -226,7 +229,24 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('manifests', type=Path, nargs='*', help='pack.toml files (default: all bundled packs)')
     parser.add_argument('--replay', type=Path, help='use only saved GitHub API responses keyed by request path')
+    actions = parser.add_mutually_exclusive_group()
+    actions.add_argument('--plan', metavar='PACK', help='preview the action for a bundled pack on public main (GET only)')
+    actions.add_argument('--notify', metavar='PACK', help='explicitly notify maintainers of changed watched files')
+    actions.add_argument('--propose-range', metavar='PACK', help='explicitly propose an unchanged verified range extension')
     args = parser.parse_args()
+    for mode in ('plan', 'notify', 'propose_range'):
+        pack = getattr(args, mode)
+        if pack is not None:
+            if args.replay or args.manifests:
+                parser.error('maintainer actions use fresh public main and live evidence only; no manifests or replay')
+            sys.dont_write_bytecode = True
+            from packs_watch_actions import maintain
+            try:
+                print(json.dumps(maintain(mode, pack, GitHub, scan), sort_keys=True))
+                return 0
+            except (ValueError, OSError, RecursionError, KeyError, TypeError, subprocess.TimeoutExpired) as exc:
+                print(json.dumps({'pack': pack, 'error': str(exc), 'status': 'incomplete'}))
+                return 2
     paths = args.manifests or sorted((Path(__file__).resolve().parents[1] / 'packs').glob('*/pack.toml'))
     if not paths:
         parser.error('no manifests found')

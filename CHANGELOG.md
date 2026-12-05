@@ -6,6 +6,9 @@ pre-1.0 and Linux x86_64 only.
 ## [Unreleased]
 
 ### Added
+- Maintainers can preview pack refresh notifications and explicitly request one reusable tracker
+  or a range-only proposal with regenerated fixture provenance. Scanning still defaults to
+  read-only ([#28](https://github.com/deburr-dev/deburr/issues/28)).
 - Maintainers can [scan watched upstream paths](CONTRIBUTING.md#check-pack-drift-weekly-maintainer-only)
   across release tags without updating packs or opening issues
   ([#83](https://github.com/deburr-dev/deburr/issues/83)).

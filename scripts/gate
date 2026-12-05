@@ -26,6 +26,7 @@ binary="${CARGO_TARGET_DIR:-target}/debug/deburr"
 python3 e2e/pack_fixtures.py "$binary"
 python3 laws/pack_laws.py "$binary"
 step "pack drift scan (offline)"; python3 scripts/test_packs_watch.py
+python3 scripts/test_packs_watch_actions.py
 step "tauten check (baseline must stay empty)"
 cargo tauten check
 python3 - <<'PY'
