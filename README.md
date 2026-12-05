@@ -7,9 +7,24 @@ version lets deburr distinguish a typo from a setting that belongs to another re
 
 [Website](https://deburr-dev.github.io/) · [Roadmap](https://github.com/deburr-dev/deburr/milestones) · [Design](docs/design/00-vision.md) · [Contributing](CONTRIBUTING.md)
 
+## Installation
+
+The [curl installer](https://raw.githubusercontent.com/deburr-dev/deburr-dev.github.io/main/install.sh)
+installs a checksum-verified Linux x86_64 release into `~/.local/bin` without sudo or shell
+profile changes. **No binary release is published yet**; the installer deliberately refuses
+a default installation until one is qualified. You can inspect its options now:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/deburr-dev/deburr-dev.github.io/main/install.sh | sh -s -- --help
+```
+
+If Gripsack manages your binaries, use a pinned release as described in the
+[consumer check](docs/RELEASING.md#gripsack-10-consumer-check-once-010-is-published)
+rather than replacing a managed link.
+
 ## Try it from source
 
-There is no published binary release yet. From a checkout:
+From a checkout:
 
 ```sh
 cargo build --locked --release -p deburr
