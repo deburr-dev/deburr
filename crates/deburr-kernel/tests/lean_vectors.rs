@@ -435,7 +435,7 @@ fn version_prefix_consumes_one_byte_before_the_lean_parse_cases() {
         } else {
             expected
         };
-        for prefix in [b'v', b'V'] {
+        for prefix in *b"vV" {
             let prefixed = [&[prefix], input.as_slice()].concat();
             let got = show_version(&Version::parse(&prefixed));
             assert_eq!(got, expected, "{prefixed:?}");
