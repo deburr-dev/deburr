@@ -20,7 +20,7 @@ MUTANTS = [
     ("pos-offset-past-end", "position.rs", "None => text_len,", "None => 0,"),
     ("span-hull-first", "span.rs", "let end = if self.end >= other.end {", "let end = if self.end <= other.end {"),
     ("span-contains-strict", "span.rs", "self.start <= inner.start && inner.end <= self.end", "self.start < inner.start && inner.end <= self.end"),
-    ("ver-prefix-case", "version.rs", "Some((b'v' | b'V', rest))", "Some((b'v', rest))"),
+    ("ver-prefix-case", "version.rs", "Some(b'v' | b'V')", "Some(b'v')"),
     ("ver-no-zero-pad", "version.rs", "let y = other.0.get(i).copied().unwrap_or(0);", "let y = other.0.get(i).copied().unwrap_or(u64::MAX);"),
     ("ver-le-flipped", "version.rs", "if x < y {\n                return true;", "if x > y {\n                return true;"),
     ("ver-standing-swap", "version.rs", "Standing::Older\n            } else {\n                Standing::Newer", "Standing::Newer\n            } else {\n                Standing::Older"),
@@ -41,7 +41,7 @@ MUTANTS = [
     ("sug-exclusive-limit", "suggest.rs", "(cost <= limit).then_some(cost)", "(cost < limit).then_some(cost)"),
     ("sug-discount-diagonal", "suggest.rs", "let diagonal = prev.cost(before, outside);", "let diagonal = prev.cost(before, outside).saturating_sub(1);"),
     ("sug-no-insertion", "suggest.rs", "left.min(prev.cost(j, outside))", "prev.cost(j, outside)"),
-    ("sug-reverse-tie", "suggest.rs", "Some(candidate) < best", "Some(candidate) > best"),
+    ("sug-reverse-tie", "suggest.rs", "candidate < previous", "candidate > previous"),
 ]
 
 

@@ -6,6 +6,9 @@ pre-1.0 and Linux x86_64 only.
 ## [Unreleased]
 
 ### Added
+- An optional offline proof gate checks the Rust span, verdict, severity and exit decisions
+  against Lean, including that an out-of-range table warning alone cannot fail a default run
+  ([#24](https://github.com/deburr-dev/deburr/issues/24), partial).
 - `deburr check`, `deburr explain` and `deburr packs list` work from source on Linux x86_64.
   The checker reads live paths or a `home=DIR` mirror, reports byte-spanned human or
   diagnostics/v1 output, and accepts explicit tool versions or a request/v1 document.

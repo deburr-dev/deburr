@@ -17,9 +17,10 @@ is trusted, which pack wins, which key to suggest. No IO, no panics, no dependen
 
 ## Claims
 
-Kind: `lean` = a theorem about the Lean definition, no `sorry`, axiom-audited; the Rust mirror is
-`tested` against vectors generated from that definition. (Nothing here is "proved about the Rust
-code" yet; see `proofs/README.md`.)
+Each row has an axiom-audited theorem about the Lean specification and vector tests of its Rust
+mirror. SPAN-1..3, VRD-1..4, SEV-1..2, EXIT-1..4 and end-to-end L3 also have proofs over the
+Charon/Aeneas translation of the corresponding Rust functions (`proofs/Proofs/`). Other rows
+do **not** yet have that link. See [the proof boundary and commands](../../proofs/README.md).
 
 | ID | Claim | Lean theorem(s) (`proofs/Deburr/`) | Rust |
 |---|---|---|---|
@@ -80,5 +81,5 @@ the end; a line past the last is the end of the document).
   one. No case folding, normalization, transposition discount or implicit length cutoff. The
   caller sets the maximum distance. Rust evaluates only a diagonal band of the recurrence and
   reuses its two rows across candidates.
-- Known gaps, tracked as issues: no Aeneas extraction of the Rust yet; message ordering and digest
-  ordering are modelled as `Nat` in Lean.
+- Extraction covers selected decision functions, not the whole kernel ([#24](https://github.com/deburr-dev/deburr/issues/24)).
+  Message ordering and digest ordering are modelled as `Nat` in Lean.

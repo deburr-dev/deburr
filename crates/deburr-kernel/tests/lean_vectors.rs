@@ -422,3 +422,23 @@ fn rust_kernel_agrees_with_lean_on_every_vector() {
         );
     }
 }
+
+#[test]
+fn version_prefix_consumes_one_byte_before_the_lean_parse_cases() {
+    let text = vectors();
+    for case in text.lines().filter_map(|line| line.strip_prefix("parse ")) {
+        let (input, expected) = case.split_once(" => ").expect("parse vector");
+        let input = vstr(input);
+        // The specification removes exactly one prefix, not every leading v/V.
+        let expected = if matches!(input.first(), Some(b'v' | b'V')) {
+            "none"
+        } else {
+            expected
+        };
+        for prefix in [b'v', b'V'] {
+            let prefixed = [&[prefix], input.as_slice()].concat();
+            let got = show_version(&Version::parse(&prefixed));
+            assert_eq!(got, expected, "{prefixed:?}");
+        }
+    }
+}

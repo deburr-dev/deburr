@@ -24,15 +24,14 @@ impl Version {
     /// components, each below 2^64. Anything else is not a version (`None`).
     #[must_use]
     pub fn parse(text: &[u8]) -> Option<Self> {
-        let body = match text.split_first() {
-            Some((b'v' | b'V', rest)) => rest,
-            Some(_) | None => text,
+        let mut i: usize = match text.first().copied() {
+            Some(b'v' | b'V') => 1,
+            Some(_) | None => 0,
         };
         let mut parts = Vec::new();
         let mut current: Option<u64> = None;
-        let mut i: usize = 0;
         loop {
-            match body.get(i) {
+            match text.get(i).copied() {
                 Some(b'.') => {
                     parts.push(current.take()?);
                 }

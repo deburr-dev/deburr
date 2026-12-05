@@ -122,7 +122,10 @@ impl LineIndex {
     /// of the document; the column is not clamped to the line.
     #[must_use]
     pub fn offset(&self, text_len: u32, line: u32, column: u32) -> u32 {
-        match usize::try_from(line).ok().and_then(|l| self.starts.get(l)) {
+        let Ok(i) = usize::try_from(line) else {
+            return text_len;
+        };
+        match self.starts.get(i) {
             Some(start) => start.saturating_add(column),
             None => text_len,
         }

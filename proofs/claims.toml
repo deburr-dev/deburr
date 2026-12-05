@@ -1,0 +1,125 @@
+version = 1
+
+[gate]
+command = ["sh", "proofs/run.sh"]
+extract = ["sh", "proofs/run.sh", "--whole-kernel"]
+try = ["sh", "proofs/run.sh", "--only-mutants"]
+crates = ["crates/deburr-kernel"]
+mutant_roots = ["Proofs.lean"]
+
+[[claim]]
+crate = "deburr-kernel"
+file = "crates/deburr-kernel/src/span.rs"
+function = "Span::contains"
+lean = "deburr_kernel.span.Span.impl.contains"
+theorems = ["Proofs.Span.contains_spec"]
+total = "Proofs.Span.contains_spec"
+mutants = ["contains-start-strict"]
+
+[[claim]]
+crate = "deburr-kernel"
+file = "crates/deburr-kernel/src/span.rs"
+function = "Span::hull"
+lean = "deburr_kernel.span.Span.impl.hull"
+theorems = ["Proofs.Span.hull_spec"]
+total = "Proofs.Span.hull_spec"
+mutants = ["hull-lower-end"]
+
+[[claim]]
+crate = "deburr-kernel"
+file = "crates/deburr-kernel/src/span.rs"
+function = "Span::disjoint"
+lean = "deburr_kernel.span.Span.impl.disjoint"
+theorems = ["Proofs.Span.disjoint_spec"]
+total = "Proofs.Span.disjoint_spec"
+mutants = ["disjoint-touching"]
+
+[[claim]]
+crate = "deburr-kernel"
+file = "crates/deburr-kernel/src/verdict.rs"
+function = "verdict"
+lean = "deburr_kernel.verdict.verdict"
+theorems = ["Proofs.Verdict.verdict_spec"]
+total = "Proofs.Verdict.verdict_spec"
+mutants = ["outside-no-cap"]
+
+[[claim]]
+crate = "deburr-kernel"
+file = "crates/deburr-kernel/src/verdict.rs"
+function = "judge"
+lean = "deburr_kernel.verdict.judge"
+theorems = ["Proofs.Verdict.judge_spec"]
+total = "Proofs.Verdict.judge_spec"
+mutants = ["free-reports"]
+
+[[claim]]
+crate = "deburr-kernel"
+file = "crates/deburr-kernel/src/verdict.rs"
+function = "resolve"
+lean = "deburr_kernel.verdict.resolve"
+theorems = ["Proofs.Verdict.resolve_spec"]
+total = "Proofs.Verdict.resolve_spec"
+mutants = ["inline-outranks-cli", "suppressible-syntax"]
+
+[[claim]]
+crate = "deburr-kernel"
+file = "crates/deburr-kernel/src/exit.rs"
+function = "exit_status"
+lean = "deburr_kernel.exit.exit_status"
+theorems = ["Proofs.Exit.exit_spec", "Proofs.Exit.outside_range_never_fails"]
+total = "Proofs.Exit.exit_spec"
+mutants = ["exit-inverted-threshold", "exit-incomplete-one"]
+
+[[mutant]]
+name = "contains-start-strict"
+file = "crates/deburr-kernel/src/span.rs"
+before = "self.start <= inner.start"
+after = "self.start < inner.start"
+
+[[mutant]]
+name = "hull-lower-end"
+file = "crates/deburr-kernel/src/span.rs"
+before = "self.end >= other.end"
+after = "self.end <= other.end"
+
+[[mutant]]
+name = "disjoint-touching"
+file = "crates/deburr-kernel/src/span.rs"
+before = "self.end <= other.start"
+after = "self.end < other.start"
+
+[[mutant]]
+name = "outside-no-cap"
+file = "crates/deburr-kernel/src/verdict.rs"
+before = "base.min(Sev::Warning)"
+after = "base.min(Sev::Error)"
+
+[[mutant]]
+name = "free-reports"
+file = "crates/deburr-kernel/src/verdict.rs"
+before = "if free {"
+after = "if !free {"
+
+[[mutant]]
+name = "inline-outranks-cli"
+file = "crates/deburr-kernel/src/verdict.rs"
+before = "(Some(level), _, _) | (None, Some(level), _)"
+after = "(_, Some(level), _) | (Some(level), None, _)"
+
+[[mutant]]
+name = "suppressible-syntax"
+file = "crates/deburr-kernel/src/verdict.rs"
+before = "if is_syntax {"
+after = "if false {"
+
+[[mutant]]
+name = "exit-inverted-threshold"
+file = "crates/deburr-kernel/src/exit.rs"
+before = "*sev >= fail_on"
+after = "fail_on >= *sev"
+
+[[mutant]]
+name = "exit-incomplete-one"
+file = "crates/deburr-kernel/src/exit.rs"
+before = "return 2;"
+after = "return 1;"

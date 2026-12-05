@@ -24,6 +24,11 @@ publish = false
 [workspace.metadata.tauten]
 layers = ["kernel", "syntax", "model", "engine", "lsp", "cli", "host", "main"]
 
+[[workspace.metadata.tauten.generated]]
+name = "translation"
+command = ["sh", "proofs/refresh.sh"]
+outputs = ["proofs/Extracted"]
+
 [[workspace.metadata.tauten.persisted]]
 name = "deburr.request/v1"
 items = ["crates/deburr-cli/src/request.rs::RequestV1", "crates/deburr-cli/src/request.rs::Home"]

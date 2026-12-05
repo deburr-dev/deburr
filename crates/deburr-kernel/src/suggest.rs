@@ -107,23 +107,28 @@ pub fn bounded_distance(a: &str, b: &str, limit: usize) -> Option<usize> {
 
 /// Closest key within the inclusive limit, breaking ties by smallest UTF-8 byte sequence.
 #[must_use]
-pub fn suggest<'a, T: AsRef<str>>(key: &str, candidates: &'a [T], limit: usize) -> Option<&'a str> {
+pub fn suggest<'a>(key: &str, candidates: &[&'a str], limit: usize) -> Option<&'a str> {
     let mut scratch = Scratch::default();
-    let mut best = None;
+    // One past the last index represents no winner (also for an empty slice).
+    let mut best = candidates.len();
     let mut bound = limit;
     let mut i: usize = 0;
-    while let Some(item) = candidates.get(i) {
-        let candidate = item.as_ref();
+    while let Some(&candidate) = candidates.get(i) {
         if let Some(d) = scratch.distance(key, candidate, bound) {
             if d == 0 {
                 return Some(candidate);
             }
-            if d < bound || best.is_none() || Some(candidate) < best {
-                best = Some(candidate);
+            let improves = d < bound
+                || match candidates.get(best) {
+                    Some(&previous) => candidate < previous,
+                    None => true,
+                };
+            if improves {
+                best = i;
                 bound = d;
             }
         }
         i = i.saturating_add(1);
     }
-    best
+    candidates.get(best).copied()
 }
