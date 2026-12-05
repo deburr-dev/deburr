@@ -167,6 +167,10 @@ pub enum Seg<'a> { Key(&'a str), Index(u32) }               // a path is a slice
 pub fn parse(format: Format, text: &str) -> (Tree, Vec<SyntaxError>);   // total; recovers
 ```
 
+> **As built (#13, [D-0008](../spec/decisions.md)):** `Tree::node/children/get`, `TableOrigin` is
+> `Root | Header | ArrayHeader | Inline | Implicit`, `Entry.whole` excludes trivia, table spans are
+> the hull of header and entries, and `SyntaxError { code: "DBR-S001", message, span }`.
+
 - **Every node has both ends**, including array members and inline-table entries (the old engine
   had neither).
 - `parse` always returns a tree, possibly partial, plus errors: the LSP needs diagnostics on a

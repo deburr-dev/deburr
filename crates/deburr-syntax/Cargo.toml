@@ -1,6 +1,6 @@
 [package]
 name = "deburr-syntax"
-description = "One parser per format producing a common spanned tree (stub: TOML lands in M1)."
+description = "One parser per format producing a common spanned tree (TOML so far)."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -13,3 +13,5 @@ layer = "syntax"
 
 [dependencies]
 deburr-kernel.workspace = true
+# Closed list (docs/design/02-architecture.md §2): `toml` is the parser, no serde, no display.
+toml = { version = "0.9", default-features = false, features = ["parse"] }
