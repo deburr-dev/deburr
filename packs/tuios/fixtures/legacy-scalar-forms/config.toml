@@ -1,0 +1,4 @@
+[appearance]
+max_fps = "144"
+auto_enter_terminal_on_focus = false
+sidebar_enabled = true

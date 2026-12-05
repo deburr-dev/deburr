@@ -1,0 +1,51 @@
+{
+  "diagnostics": [
+    {
+      "code": "DBR-T001",
+      "column": 17,
+      "end": 52,
+      "end_column": 24,
+      "end_line": 3,
+      "file": "home/.config/herdr/config.toml",
+      "fix": null,
+      "help": null,
+      "labels": [],
+      "line": 3,
+      "message": "expected a boolean",
+      "notes": [
+        "herdr 0.9.5 (caller)"
+      ],
+      "rule": "wrong-type",
+      "severity": "error",
+      "standing": "verified",
+      "start": 45
+    }
+  ],
+  "engine": "0.2.0",
+  "files": [
+    {
+      "pack_revision": 1,
+      "path": "home/.config/herdr/config.toml",
+      "standing": "verified",
+      "tool": "herdr",
+      "tool_version": "0.9.5",
+      "version_source": "caller"
+    }
+  ],
+  "packs": [
+    {
+      "id": "herdr",
+      "revision": 1,
+      "sha256": "2a1fe7648cf100a9cf7a577ace9c580aabe35bacc30c29fac0f1e2f218493b02",
+      "source": "embedded"
+    }
+  ],
+  "schema": "deburr.diagnostics/v1",
+  "skipped": 0,
+  "summary": {
+    "errors": 1,
+    "files_checked": 1,
+    "infos": 0,
+    "warnings": 0
+  }
+}

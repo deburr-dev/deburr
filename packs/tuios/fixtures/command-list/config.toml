@@ -1,0 +1,9 @@
+[[keybindings.command]]
+name = "sample"
+key = "prefix+alt+g"
+type = " POPUP "
+command = "fixture-command-not-installed"
+
+[[keybindings.command]]
+name = "inherited"
+disabled = true

@@ -1,0 +1,30 @@
+{
+  "diagnostics": [],
+  "engine": "0.2.0",
+  "files": [
+    {
+      "pack_revision": 1,
+      "path": "home/.config/tuios/config.toml",
+      "standing": "verified",
+      "tool": "tuios",
+      "tool_version": "0.10.1",
+      "version_source": "caller"
+    }
+  ],
+  "packs": [
+    {
+      "id": "tuios",
+      "revision": 1,
+      "sha256": "d3cfabc6fe2b0fd776f47bca5037e33dfe7f0a3ccb7abb93ebbc8c53ef408d14",
+      "source": "embedded"
+    }
+  ],
+  "schema": "deburr.diagnostics/v1",
+  "skipped": 0,
+  "summary": {
+    "errors": 0,
+    "files_checked": 1,
+    "infos": 0,
+    "warnings": 0
+  }
+}

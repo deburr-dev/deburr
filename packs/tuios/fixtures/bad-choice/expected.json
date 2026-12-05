@@ -1,0 +1,51 @@
+{
+  "diagnostics": [
+    {
+      "code": "DBR-T002",
+      "column": 16,
+      "end": 39,
+      "end_column": 27,
+      "end_line": 2,
+      "file": "home/.config/tuios/config.toml",
+      "fix": null,
+      "help": null,
+      "labels": [],
+      "line": 2,
+      "message": "value is not in the allowed set",
+      "notes": [
+        "tuios 0.10.1 (caller)"
+      ],
+      "rule": "bad-value",
+      "severity": "error",
+      "standing": "verified",
+      "start": 28
+    }
+  ],
+  "engine": "0.2.0",
+  "files": [
+    {
+      "pack_revision": 1,
+      "path": "home/.config/tuios/config.toml",
+      "standing": "verified",
+      "tool": "tuios",
+      "tool_version": "0.10.1",
+      "version_source": "caller"
+    }
+  ],
+  "packs": [
+    {
+      "id": "tuios",
+      "revision": 1,
+      "sha256": "d3cfabc6fe2b0fd776f47bca5037e33dfe7f0a3ccb7abb93ebbc8c53ef408d14",
+      "source": "embedded"
+    }
+  ],
+  "schema": "deburr.diagnostics/v1",
+  "skipped": 0,
+  "summary": {
+    "errors": 1,
+    "files_checked": 1,
+    "infos": 0,
+    "warnings": 0
+  }
+}

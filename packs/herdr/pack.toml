@@ -1,0 +1,167 @@
+pack = 1
+id = "herdr"
+revision = 1
+engine_min = "0.1.0"
+
+# Linux 0.9.5 startup loader, disposable HOME and XDG_CONFIG_HOME, no server:
+# herdr --default-config > "$XDG_CONFIG_HOME/herdr/config.toml"
+# herdr config check -> "config: ok" (0); herdr channel show -> stable (0).
+# Replacing config.toml with clean/ gives ok (0), preview (0).
+# s6-typo/: "unknown config key update.version_chek; ignoring key" (1),
+# still preview (0). s6-wrong-type/: "invalid type: string \"false\", expected
+# a boolean" / "using defaults" (1), stable (0). Not a live-reload claim.
+# owner-config/ captures the local config's sole setting (onboarding = false),
+# not a complete hand-maintained dotfile. The other inputs are constructed.
+
+[tool]
+upstream = "github:herdrdev/herdr"
+versioning = "semver"
+on-unknown = "warns"
+probe = { bin = "herdr", args = "--version" }
+
+[coverage]
+verified = ["0.9.5", "0.9.5"]
+evidence = "reviewed"
+
+# v0.9.5 (peeled commit). --default-config prints the specimen from src/main.rs.
+[source.release]
+kind = "source"
+rev = "2ecf19a92fc3a7fff75b6ce3655ef04f4625ec01"
+watch = ["src/main.rs", "src/cli.rs", "src/config/io.rs", "src/config/model.rs", "src/config/keybinds.rs", "src/config/sidebar.rs", "src/config/theme.rs", "src/config/tab_bar.rs"]
+
+[file.config]
+format = "toml"
+match = ["{config}/herdr/config.toml"]
+
+[file.config.root]
+src = "release:src/config/model.rs#Config"
+key.onboarding = "bool"
+
+[file.config.root.key.update]
+src = "release:src/config/model.rs#UpdateConfig"
+key.channel = { enum = ["stable", "preview"] }
+key.version_check = "bool"
+key.manifest_check = "bool"
+
+[file.config.root.key.theme]
+src = "release:src/config/theme.rs#ThemeConfig"
+key.name = "string"
+key.dark_name = "string"
+key.light_name = "string"
+key.auto_switch = "bool"
+# Color token vocabulary and color expressions are not validated.
+key.custom = { type = "table", open = true }
+
+[file.config.root.key.terminal]
+src = "release:src/config/model.rs#TerminalConfig"
+key.default_shell = "string"
+key.shell_mode = { enum = ["auto", "login", "non_login"] }
+# Also accepts arbitrary paths, not just the built-in follow/home/current modes.
+key.new_cwd = "string"
+key.kitty_graphics = "bool"
+
+[file.config.root.key.server]
+src = "release:src/config/model.rs#ServerConfig"
+key.headless_cols = { type = "int", min = 0, max = 65535 }
+key.headless_rows = { type = "int", min = 0, max = 65535 }
+
+[file.config.root.key.session]
+src = "release:src/config/model.rs#SessionConfig"
+key.resume_agents_on_restore = "bool"
+key.startup_per_agent_delay_ms = { type = "int", min = 0, max = 4294967295 }
+
+[file.config.root.key.remote]
+src = "release:src/config/model.rs#RemoteConfig"
+key.manage_ssh_config = "bool"
+
+[file.config.root.key.advanced]
+src = "release:src/config/model.rs#AdvancedConfig"
+key.scrollback_limit_bytes = { type = "int", min = 0 }
+key.scrollback_lines = { type = "int", min = 0 }
+
+[file.config.root.key.worktrees]
+src = "release:src/config/model.rs#WorktreesConfig"
+key.directory = "string"
+
+[file.config.root.key.experimental]
+src = "release:src/config/model.rs#ExperimentalConfig"
+open = true
+key.allow_nested = "bool"
+key.pane_history = "bool"
+key.kitty_graphics = "bool"
+key.cjk_ime_agents = "[string]"
+
+[file.config.root.key.keys]
+src = "release:src/config/model.rs#KeysConfigOverlay"
+# Other action bindings and legacy spellings aren't enumerated.
+open = true
+key.prefix = { any = ["string", "[string]"] }
+key.help = { any = ["string", "[string]"] }
+
+[file.config.root.key.keys.key.command.item]
+src = "release:src/config/keybinds.rs#CommandKeybindConfig"
+key.key = { any = ["string", "[string]"] }
+key.command = "string"
+key.type = { enum = ["shell", "pane", "popup", "plugin_action"] }
+key.description = "string"
+key.width = "free"
+key.height = "free"
+
+[file.config.root.key.ui]
+src = "release:src/config/model.rs#UiConfig"
+open = true
+key.sidebar_width = { type = "int", min = 0, max = 65535 }
+key.sidebar_start_collapsed = "bool"
+key.mouse_capture = "bool"
+key.copy_on_select = "bool"
+key.mouse_scroll_lines = { type = "int", min = 1 }
+key.host_cursor = { enum = ["auto", "native", "drawn"] }
+key.agent_panel_sort = { enum = ["spaces", "workspaces", "priority"] }
+key.pane_borders = { any = ["bool", { enum = ["auto", "always", "off"] }] }
+key.tab_bar_position = { enum = ["top", "bottom"] }
+key.window_title = "string"
+key.sound = { type = "table", open = true }
+
+# Tagged variants have different required fields; validate shared vocabulary,
+# not presence or applicability. Command strings are never interpreted.
+[file.config.root.key.ui.key.tab_bar_right.item]
+src = "release:src/config/tab_bar.rs#TabBarRightEntryConfig"
+key.type = { enum = ["zoom", "hostname", "datetime", "text", "command"] }
+key.format = "string"
+key.text = "string"
+key.command = "string"
+key.interval_seconds = { type = "int", min = 0 }
+key.timeout_seconds = { type = "int", min = 0 }
+
+[file.config.root.key.ui.key.sidebar]
+src = "release:src/config/sidebar.rs#SidebarConfig"
+
+[file.config.root.key.ui.key.sidebar.key.agents]
+src = "release:src/config/sidebar.rs#AgentsSidebarConfig"
+key.rows = "[[free]]"
+key.row_gap = { type = "int", min = 0, max = 65535 }
+
+# Herdr checks canonical agent IDs and row tokens; leave that vocabulary to it.
+[file.config.root.key.ui.key.sidebar.key.agents.key.rows_by_agent]
+src = "release:src/config/sidebar.rs#deserialize_rows_by_agent"
+each = "[[free]]"
+
+[file.config.root.key.ui.key.sidebar.key.spaces]
+src = "release:src/config/sidebar.rs#SpacesSidebarConfig"
+key.rows = "[[free]]"
+key.row_gap = { type = "int", min = 0, max = 65535 }
+
+[file.config.root.key.ui.key.toast]
+src = "release:src/config/model.rs#RawToastConfig"
+key.enabled = "bool"
+key.delivery = { enum = ["off", "herdr", "terminal", "system"] }
+key.delay_seconds = { type = "int", min = 0, max = 3600 }
+
+[file.config.root.key.ui.key.toast.key.clipboard]
+src = "release:src/config/model.rs#ClipboardToastConfig"
+key.enabled = "bool"
+key.position = { enum = ["top-left", "top-center", "top-right", "bottom-left", "bottom-center", "bottom-right"] }
+
+[file.config.root.key.ui.key.toast.key.herdr]
+src = "release:src/config/model.rs#HerdrToastConfig"
+key.position = { enum = ["top-left", "top-right", "bottom-left", "bottom-right"] }

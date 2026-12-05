@@ -1,0 +1,10 @@
+[appearance.sidebar.agent_row]
+tokens = ["elapsed", "$build"]
+
+[appearance.sidebar.agent_row.elapsed.rule]
+gt = 30
+bold = true
+
+[[appearance.sidebar.agent_row."$build".rule]]
+contains = "ready"
+fg = "text"

@@ -1,0 +1,4 @@
+[[keys.command]]
+key = "prefix+F11"
+type = "shell"
+command = "herdr-fixture-not-an-executable"

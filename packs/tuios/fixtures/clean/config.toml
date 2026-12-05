@@ -1,0 +1,14 @@
+[startup]
+tiled = true
+daemon = true
+
+[appearance]
+border_style = "glyphs"
+gap = 2
+max_fps = 144
+
+[appearance.scrollbar]
+style = "track"
+
+[notifications]
+error_sticky = true

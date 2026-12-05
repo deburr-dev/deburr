@@ -1,0 +1,4 @@
+[keybindings.command]
+name = "sample"
+key = "prefix+alt+g"
+type = "scratch"

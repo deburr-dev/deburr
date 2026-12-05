@@ -1,0 +1,12 @@
+[ui]
+pane_borders = true
+agent_panel_sort = "workspaces"
+
+[ui.toast]
+enabled = true
+
+[advanced]
+scrollback_lines = 20000
+
+[terminal]
+new_cwd = "/example/work"
