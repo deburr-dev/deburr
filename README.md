@@ -41,8 +41,9 @@ end-to-end TOML checks; version probing and editor integration come later.
 
 ## Development
 
-Use the pinned Rust and Lean toolchains and `cargo-tauten` 0.6.0. Run `scripts/gate`
-for the project checks or `scripts/gate --fast` to omit mutant calibration.
+Prepare the pinned toolchains and dependency caches as described in
+[CONTRIBUTING.md](CONTRIBUTING.md). Run `scripts/gate` offline for the project checks
+or `scripts/gate --fast` to omit mutant calibration.
 See the [proof guide](proofs/README.md) for the boundary between proofs and tests, the
 [RFC index](docs/rfcs/README.md) for design decisions, and [CONTRIBUTING.md](CONTRIBUTING.md)
 to pick up an issue. [MIT license](LICENSE).

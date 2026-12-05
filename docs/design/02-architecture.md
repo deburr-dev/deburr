@@ -92,9 +92,11 @@ Tauten adoption, as writfold did it (`AGENTS.tauten.md`, `tauten-baseline.json`)
   effect row is an error.
 - Persisted shapes are declared (`[[workspace.metadata.tauten.persisted]]`, TAU-R005) when they
   land: the canonical pack bytes, the approvals file and the `diagnostics/v1` frame.
-- What Tauten does not see gets one script with a self-check, as gripsack's
-  `scripts/check_architecture.py` does (planned, M1): the exact third-party table above, no
-  network crate anywhere in the dependency graph.
+- `scripts/check_architecture.py` enforces the currently admitted subset of the third-party table
+  per crate (including `tauten` for effect declarations), and reviews the locked graph by exact
+  registry, package and version. New transitives fail closed even if the name is unfamiliar.
+  This checks dependency admission, not the behavior of arbitrary Rust source. `cargo deny`
+  separately checks advisories, licenses, bans and sources in the offline gate.
 
 ## 3. The kernel and its claims
 

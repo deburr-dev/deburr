@@ -1,17 +1,16 @@
-# Gates for local qualification (scripts/local_ci.py, .ci/pilot.json). One image, four services.
+# Offline gates for local qualification. Only bootstrap builds the image and fetches data.
 # Build output lives in named volumes, never in the bind-mounted checkout, except ./dist.
 x-gate: &gate
-  build:
-    context: .
-    dockerfile: docker/Dockerfile
   image: deburr-gate:local
+  pull_policy: never
+  network_mode: none
   working_dir: /work
   user: "${CI_UID:-1000}:${CI_GID:-1000}"
   environment:
     HOME: /tmp/home
     CARGO_HOME: /cargo
     CARGO_TARGET_DIR: /target
-    CARGO_NET_OFFLINE: "false"
+    CARGO_NET_OFFLINE: "true"
   volumes:
     - .:/work
     - deburr-cargo:/cargo
@@ -19,10 +18,21 @@ x-gate: &gate
     - deburr-lake:/work/proofs/.lake
 
 services:
+  bootstrap:
+    <<: *gate
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    network_mode: bridge
+    command: >
+      sh -ec "mkdir -p $$HOME && export CARGO_NET_OFFLINE=false &&
+              cargo fetch --locked && cargo deny fetch db"
   test:
     <<: *gate
     command: >
       sh -c "mkdir -p $$HOME &&
+             python3 scripts/check_architecture.py --self-test &&
+             python3 scripts/check_architecture.py && cargo deny --frozen check &&
              cargo fmt --all -- --check &&
              cargo clippy --workspace --all-targets --locked -- -D warnings &&
              cargo test --workspace --locked &&
@@ -44,5 +54,7 @@ services:
 
 volumes:
   deburr-cargo:
+    # Fresh candidate checkouts must see the prepared cache without sharing build outputs.
+    name: "${DEBURR_CARGO_VOLUME:-deburr-cargo}"
   deburr-target:
   deburr-lake:

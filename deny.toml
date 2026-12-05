@@ -1,0 +1,27 @@
+# Qualification uses cargo-deny 0.21.0 --frozen. See CONTRIBUTING.md for online bootstrap.
+[graph]
+all-features = true
+
+[advisories]
+db-urls = ["https://github.com/RustSec/advisory-db"]
+maximum-db-staleness = "P7D"
+yanked = "deny"
+unmaintained = "all"
+unsound = "all"
+
+[licenses]
+allow = ["MIT", "Apache-2.0", "Unicode-3.0"]
+
+[bans]
+wildcards = "deny"
+allow-wildcard-paths = true
+multiple-versions = "deny"
+# toml 0.9 consumes winnow 0.7; toml_parser 1.1 consumes winnow 1.
+skip = ["winnow@0.7.15"]
+# Explicit standing bans, not the offline boundary: check_architecture.py positively admits
+# the complete locked graph so a new or renamed client cannot evade this list.
+deny = ["openssl", "openssl-sys", "native-tls", "reqwest", "ureq", "curl", "curl-sys", "hyper"]
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"

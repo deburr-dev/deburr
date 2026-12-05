@@ -5,14 +5,18 @@
 #   scripts/gate            full gate
 #   scripts/gate --fast     skip the 24-mutant calibration of the Rust kernel against the vectors
 #
-# Needs: the pinned Rust toolchain (rust-toolchain.toml), cargo-tauten 0.6.0, elan with Lean
-# (proofs/lean-toolchain), python3. Nothing here publishes or touches the network after the
-# toolchains are installed.
+# Needs: pinned Rust and Lean toolchains, cargo-tauten 0.6.0, cargo-deny 0.21.0, Python 3.11+.
+# Populate the crate and advisory caches before qualification (CONTRIBUTING.md).
 set -eu
 cd "$(dirname "$0")/.."
+export CARGO_NET_OFFLINE=true
 fast=0; [ "${1:-}" = "--fast" ] && fast=1
 step() { printf '\n== %s\n' "$*"; }
 
+step "offline dependency policy"
+python3 scripts/check_architecture.py --self-test
+python3 scripts/check_architecture.py
+cargo deny --frozen check
 step "fmt";            cargo fmt --all -- --check
 step "clippy";         cargo clippy --workspace --all-targets --locked -- -D warnings
 step "tests";          cargo test --workspace --locked
