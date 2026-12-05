@@ -1,0 +1,7 @@
+bind_ai_resume = false
+
+[sync]
+mode = "off"
+
+[threads.resume]
+antigravity = "ag --resume {id}"

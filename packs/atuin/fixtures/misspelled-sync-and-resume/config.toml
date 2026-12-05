@@ -1,0 +1,4 @@
+bind_ai_resum = false
+
+[sync]
+mode = "download"

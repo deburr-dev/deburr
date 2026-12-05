@@ -1,5 +1,5 @@
-# D-0009: ordinary client configuration warns on unknown settings; explicit
-# `config check` exits 1. A wrong search_mode type fails deserialization.
+# `atuin config get --resolved` warns on an unknown setting, while `config
+# check` exits 1. Both reject a wrong search_mode type before returning a value.
 # The client uses config-rs 0.15.25 (Cargo.lock, config/src/{value,de}.rs):
 # ordinary scalars coerce, TOML dates become strings, unit enums also accept
 # one-key tables, and derived struct visitors accept positional arrays. Avoid
@@ -13,9 +13,28 @@
 # Legacy case inputs (not expected outputs):
 # gripsack-dev/gripsack@c005e52ef26642fae8b5289609fffca5291b7ea7:crates/griplint/fixtures/atuin.
 # The s6-* cases replay the three atuin controls in docs/spec/decisions.md (D-0009).
+#
+# #85: adjacent stable releases; compare the old pin to source.code.rev:
+# https://github.com/atuinsh/atuin/compare/a4c2ee46b4341872e7b74688b604cb065da91e40..c5604ebfc65f122de773fa708156844e8a44270b
+# `atuin gen-reference` now emits a schema, but Serde accepts more forms.
+# Daemon, kv, meta, output, scripts, security, shells and common LogLevel gained
+# schema/docs, not fields. Logs moved intact to settings/logs.rs. Built-in
+# Annotation colors and stopwatch display changed, not theme/duration input.
+# Timeout/daemon defaults now use unit strings; max_output_size defaults to
+# exactly 1 MB. None removes a formerly accepted input. No config key retired.
+#
+# Replayed D-0009 with the upstream x86_64-unknown-linux-musl archives in
+# network-disabled containers (empty tmpfs home, only the executable mounted).
+# v18.26.0 archive SHA-256 (release .sha256 checked):
+# 3a5dfc6c8d627c3e21721c68f4705c6c50c579b6df5ca7c833d22b72a0e41c1f
+# ELF: 83ed7eb65f810e2c51b439ede1b4e5f7cc438c7e943298bbe71574c03f6c18f1.
+# Both pins resolved prefix; search_mod warned, leaving fuzzy and a sibling
+# inline_height of 17 intact; search_mode = [1] failed to load. On 18.26.0
+# check accepted bind_ai_resume=false, all four sync modes and a custom
+# antigravity resume command; 18.25.1 named all three keys as unrecognized.
 pack = 1
 id = "atuin"
-revision = 1
+revision = 2
 engine_min = "0.1.0"
 
 [tool]
@@ -25,28 +44,36 @@ on-unknown = "warns"
 probe = { bin = "atuin", args = "--version" }
 
 [coverage]
-verified = ["18.25.1", "18.25.1"]
+verified = ["18.25.1", "18.26.0"]
 evidence = "reviewed"
 
 [source.code]
 kind = "source"
-rev = "a4c2ee46b4341872e7b74688b604cb065da91e40"
+rev = "c5604ebfc65f122de773fa708156844e8a44270b"
 watch = [
     "Cargo.lock",
+    "crates/atuin-client/config.toml",
     "crates/atuin-client/src/settings.rs",
     "crates/atuin-client/src/settings/daemon.rs",
     "crates/atuin-client/src/settings/kv.rs",
+    "crates/atuin-client/src/settings/logs.rs",
     "crates/atuin-client/src/settings/meta.rs",
     "crates/atuin-client/src/settings/output.rs",
     "crates/atuin-client/src/settings/scripts.rs",
     "crates/atuin-client/src/settings/security.rs",
     "crates/atuin-client/src/settings/shells.rs",
+    "crates/atuin-client/src/settings/sync.rs",
     "crates/atuin-client/src/settings/threads.rs",
     "crates/atuin-client/src/theme.rs",
     "crates/atuin-common/src/dirs.rs",
     "crates/atuin-common/src/logs.rs",
     "crates/atuin-common/src/time/duration.rs",
 ]
+
+[source.history]
+kind = "source"
+rev = "6245cc003a01380da6f62284e38cfcc5695e881d"
+watch = ["crates/atuin-client/src/settings.rs"]
 
 [file.config]
 format = "toml"
@@ -58,6 +85,7 @@ key.__debug__ = "free"
 key.ai = { type = "free", secret = true }
 key.auto_hide_height = { any = ["string", "bool", "float", { type = "int", min = 0, max = 65535 }] }
 key.auto_sync = { any = ["bool", "int", "float", "string"] }
+key.bind_ai_resume = { any = ["bool", "int", "float", "string"], since = "18.26.0" }
 key.bind_ctrl_r = { any = ["bool", "int", "float", "string"] }
 key.bind_up_arrow = { any = ["bool", "int", "float", "string"] }
 key.command_chaining = { any = ["bool", "int", "float", "string"] }
@@ -290,7 +318,7 @@ any = [{ src = "code:crates/atuin-client/src/settings/kv.rs", key = { db_path = 
 [file.config.root.key.logs]
 
 [[file.config.root.key.logs.any]]
-src = "code:crates/atuin-client/src/settings.rs#Logs"
+src = "code:crates/atuin-client/src/settings/logs.rs#Logs"
 key.enabled = { any = ["bool", "int", "float", "string"] }
 key.dir = { any = ["string", "bool", "int", "float", "datetime"] }
 key.level = { any = [{ enum = ["trace", "debug", "info", "warn", "error"] }, { open = true }], src = "code:crates/atuin-common/src/logs.rs#LogLevel" }
@@ -299,7 +327,7 @@ key.retention = { any = ["string", "float", { type = "int", min = 0 }] }
 [file.config.root.key.logs.any.key.search]
 
 [[file.config.root.key.logs.any.key.search.any]]
-src = "code:crates/atuin-client/src/settings.rs#LogConfig"
+src = "code:crates/atuin-client/src/settings/logs.rs#LogConfig"
 key.file = { any = ["string", "bool", "int", "float", "datetime"] }
 key.enabled = { any = ["bool", "int", "float", "string"] }
 key.level = { any = [{ enum = ["trace", "debug", "info", "warn", "error"] }, { open = true }], src = "code:crates/atuin-common/src/logs.rs#LogLevel" }
@@ -311,7 +339,7 @@ item = "free"
 [file.config.root.key.logs.any.key.daemon]
 
 [[file.config.root.key.logs.any.key.daemon.any]]
-src = "code:crates/atuin-client/src/settings.rs#LogConfig"
+src = "code:crates/atuin-client/src/settings/logs.rs#LogConfig"
 key.file = { any = ["string", "bool", "int", "float", "datetime"] }
 key.enabled = { any = ["bool", "int", "float", "string"] }
 key.level = { any = [{ enum = ["trace", "debug", "info", "warn", "error"] }, { open = true }], src = "code:crates/atuin-common/src/logs.rs#LogLevel" }
@@ -323,7 +351,7 @@ item = "free"
 [file.config.root.key.logs.any.key.ai]
 
 [[file.config.root.key.logs.any.key.ai.any]]
-src = "code:crates/atuin-client/src/settings.rs#LogConfig"
+src = "code:crates/atuin-client/src/settings/logs.rs#LogConfig"
 key.file = { any = ["string", "bool", "int", "float", "datetime"] }
 key.enabled = { any = ["bool", "int", "float", "string"] }
 key.level = { any = [{ enum = ["trace", "debug", "info", "warn", "error"] }, { open = true }], src = "code:crates/atuin-common/src/logs.rs#LogLevel" }
@@ -432,6 +460,42 @@ key.ignored_commands = { item = { any = ["string", "bool", "int", "float", "date
 [[file.config.root.key.stats.any]]
 item = "free"
 
+[file.config.root.key.sync]
+# This table has two lifetimes. v18.17.1 used `records`; atuinsh/atuin#3634
+# removed it in v18.18.0. v18.25.1 has no [sync]; v18.26.0 restored it for
+# `mode`. Dating the section itself would reject valid older configurations.
+# Both structs also accept positional arrays. Format 1 cannot version fields
+# inside a union: check each shape separately, but don't claim that `records`
+# alone is diagnosed after removal or that nested `mode` is dated.
+
+[[file.config.root.key.sync.any]]
+src = "code:crates/atuin-client/src/settings/sync.rs#Settings"
+key.mode = { any = [{ enum = ["full", "upload", "download", "off"] }, { open = true }], src = "code:crates/atuin-client/src/settings/sync.rs#SyncMode" }
+
+[[file.config.root.key.sync.any]]
+src = "history:crates/atuin-client/src/settings.rs#Sync"
+key.records = { any = ["bool", "int", "float", "string"] }
+
+[[file.config.root.key.sync.any]]
+item = "free"
+
+# config-rs also expands a quoted dotted key at the root (settings.rs,
+# quoted_dotted_root_key_warns). TOML itself treats it as one literal segment.
+[file.config.root.key."sync.mode"]
+since = "18.26.0"
+any = [{ enum = ["full", "upload", "download", "off"] }, { open = true }]
+src = "code:crates/atuin-client/src/settings/sync.rs#SyncMode"
+
+[file.config.root.key."sync.records"]
+removed = "18.18.0"
+any = ["bool", "int", "float", "string"]
+src = "history:crates/atuin-client/src/settings.rs#Sync"
+
+[file.config.root.key."threads.resume.antigravity"]
+since = "18.26.0"
+any = ["string", "bool", "int", "float", "datetime"]
+src = "code:crates/atuin-client/src/settings/threads.rs#AiSessionResume"
+
 [file.config.root.key.theme]
 any = [{ src = "code:crates/atuin-client/src/settings.rs#Theme", key = { name = { any = ["string", "bool", "int", "float", "datetime"] } } }, "[free]"]
 
@@ -453,7 +517,12 @@ src = "code:crates/atuin-client/src/settings/threads.rs"
 [file.config.root.key.threads.any.key.resume]
 
 [[file.config.root.key.threads.any.key.resume.any]]
-src = "code:crates/atuin-client/src/settings/threads.rs"
+src = "code:crates/atuin-client/src/settings/threads.rs#AiSessionResume"
+# Added in 18.26.0. Format 1 forbids `since` below an `any`. Both versions
+# accept positional arrays for threads and resume; keep them rather than
+# rejecting valid files to date this one field. The nested spelling therefore
+# won't warn when used with a string on 18.25.1.
+key.antigravity = { any = ["string", "bool", "int", "float", "datetime"] }
 key.claude = { any = ["string", "bool", "int", "float", "datetime"] }
 key.claude-code = { any = ["string", "bool", "int", "float", "datetime"] }
 key.claude_code = { any = ["string", "bool", "int", "float", "datetime"] }

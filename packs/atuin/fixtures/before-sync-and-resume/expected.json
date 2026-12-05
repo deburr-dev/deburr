@@ -1,0 +1,91 @@
+{
+  "diagnostics": [
+    {
+      "code": "DBR-D002",
+      "column": 1,
+      "end": 14,
+      "end_column": 15,
+      "end_line": 1,
+      "file": "home/.config/atuin/config.toml",
+      "fix": null,
+      "help": null,
+      "labels": [],
+      "line": 1,
+      "message": "`bind_ai_resume` needs version 18.26 or newer",
+      "notes": [
+        "atuin 18.25.1 (caller)"
+      ],
+      "rule": "needs-newer",
+      "severity": "error",
+      "standing": "verified",
+      "start": 0
+    },
+    {
+      "code": "DBR-D002",
+      "column": 1,
+      "end": 51,
+      "end_column": 29,
+      "end_line": 2,
+      "file": "home/.config/atuin/config.toml",
+      "fix": null,
+      "help": null,
+      "labels": [],
+      "line": 2,
+      "message": "`threads.resume.antigravity` needs version 18.26 or newer",
+      "notes": [
+        "atuin 18.25.1 (caller)"
+      ],
+      "rule": "needs-newer",
+      "severity": "error",
+      "standing": "verified",
+      "start": 23
+    },
+    {
+      "code": "DBR-D002",
+      "column": 1,
+      "end": 84,
+      "end_column": 12,
+      "end_line": 3,
+      "file": "home/.config/atuin/config.toml",
+      "fix": null,
+      "help": null,
+      "labels": [],
+      "line": 3,
+      "message": "`sync.mode` needs version 18.26 or newer",
+      "notes": [
+        "atuin 18.25.1 (caller)"
+      ],
+      "rule": "needs-newer",
+      "severity": "error",
+      "standing": "verified",
+      "start": 73
+    }
+  ],
+  "engine": "0.2.0",
+  "files": [
+    {
+      "pack_revision": 2,
+      "path": "home/.config/atuin/config.toml",
+      "standing": "verified",
+      "tool": "atuin",
+      "tool_version": "18.25.1",
+      "version_source": "caller"
+    }
+  ],
+  "packs": [
+    {
+      "id": "atuin",
+      "revision": 2,
+      "sha256": "3133ecbc0d7f3f74dc2f22e2a3ab03982f28acde50302cb726ef8a9c85896aa9",
+      "source": "embedded"
+    }
+  ],
+  "schema": "deburr.diagnostics/v1",
+  "skipped": 0,
+  "summary": {
+    "errors": 3,
+    "files_checked": 1,
+    "infos": 0,
+    "warnings": 0
+  }
+}

@@ -1,0 +1,2 @@
+"sync.mode" = { upload = {} }
+"threads.resume.antigravity" = "ag --resume {id}"

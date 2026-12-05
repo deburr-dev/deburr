@@ -1,0 +1,4 @@
+sync = ["download"]
+
+[threads]
+resume = []

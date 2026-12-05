@@ -33,7 +33,7 @@
   "engine": "0.2.0",
   "files": [
     {
-      "pack_revision": 1,
+      "pack_revision": 2,
       "path": "home/.config/atuin/config.toml",
       "standing": "verified",
       "tool": "atuin",
@@ -44,8 +44,8 @@
   "packs": [
     {
       "id": "atuin",
-      "revision": 1,
-      "sha256": "75c19aacaf99587e435f69b758f5e5190cd4134cacfc6d8b5aadf6b54282a2d1",
+      "revision": 2,
+      "sha256": "3133ecbc0d7f3f74dc2f22e2a3ab03982f28acde50302cb726ef8a9c85896aa9",
       "source": "embedded"
     }
   ],
