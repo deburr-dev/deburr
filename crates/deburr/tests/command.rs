@@ -97,6 +97,129 @@ impl Drop for Tree {
     }
 }
 
+fn deployment_row(destination: &str, mode: &str, source: &str) -> Value {
+    json!({"destination":destination, "action":"nothing", "mode":mode, "kind":"file",
+        "source":source, "tool":null, "takes_over":false, "unprobed":false})
+}
+
+fn work_plan(rows: &[Value]) -> Value {
+    json!({"diagnostics":[], "plan":{"format":1, "environment":"work", "new_generation":false,
+        "pending":false, "nothing":true, "hooks":[], "unprobed":[], "destinations":rows}})
+}
+
+#[test]
+fn saved_plan_uses_workspace_bytes_never_destinations_or_lock_versions() {
+    let tree = Tree::new();
+    let source = "repo/layer/override";
+    let typo = "# π\n[editor]\nscrollof = 5\n";
+    tree.put(source, typo);
+    // Different bytes at both plausible fallback locations must not change the answer.
+    tree.put(".config/helix/config.toml", "[editor]\nscrolloff = 5\n");
+    tree.put(
+        "repo/home/.config/helix/config.toml",
+        "[editor]\nscrolloff = 6\n",
+    );
+    tree.put("repo/gripsack.lock", "not a valid lock");
+    let rows = [
+        deployment_row("~/.profile", "block", "not-a-complete-config"),
+        deployment_row("~/.config/helix/config.toml", "link", "layer/override"),
+        deployment_row("~/unmatched.txt", "copy", "unmatched"),
+    ];
+    let plan = work_plan(&rows).to_string();
+    tree.put("saved.json", &plan);
+    let options = [
+        "check",
+        "--format",
+        "json",
+        "--layout",
+        "gripsack=work",
+        "--gripsack-plan",
+    ];
+    let from_file = run(
+        &tree.0,
+        &[options.as_slice(), &["saved.json", "repo"]].concat(),
+        b"",
+    );
+    let from_stdin = run(
+        &tree.0,
+        &[options.as_slice(), &["-", "repo"]].concat(),
+        plan.as_bytes(),
+    );
+    assert_eq!(from_file.stdout, from_stdin.stdout);
+    let report = frame(&from_stdin, 1);
+    assert_eq!(report["summary"]["files_checked"], 1);
+    assert_eq!(report["skipped"], 1);
+    assert_eq!(report["layout_skips"][0]["destination"], "~/.profile");
+    assert_eq!(report["files"][0]["path"], source);
+    assert_eq!(report["files"][0]["version_source"], "unknown");
+    let d = &report["diagnostics"][0];
+    assert_eq!(
+        (&d["file"], &d["code"]),
+        (&json!(source), &json!("DBR-K001"))
+    );
+    assert_eq!(d["start"], typo.find("scrollof").unwrap());
+    assert_eq!(d["end"], typo.find(" = 5").unwrap());
+    assert_eq!(d["line"], 3);
+    assert_eq!(d["fix"], Value::Null);
+    assert_eq!(fs::read(tree.0.join(source)).unwrap(), typo.as_bytes());
+    let human = run(
+        &tree.0,
+        &[
+            "check",
+            "--layout",
+            "gripsack",
+            "--gripsack-plan",
+            "saved.json",
+            "repo",
+        ],
+        b"",
+    );
+    assert_eq!(human.status.code(), Some(1));
+    let rendered = String::from_utf8(human.stderr).unwrap();
+    assert!(rendered.contains(source) && rendered.contains("~/.profile"));
+}
+
+#[test]
+fn refused_plan_never_returns_partial_success_or_falls_back_to_home() {
+    let tree = Tree::new();
+    tree.put("repo/checked", "[editor]\nscrollof = 5\n");
+    let helix = deployment_row("~/.config/helix/config.toml", "copy", "checked");
+    let args = [
+        "check",
+        "--layout",
+        "gripsack=work",
+        "--gripsack-plan",
+        "-",
+        "--format",
+        "json",
+        "repo",
+    ];
+    for other in [
+        deployment_row("~/.config/strop/config.toml", "copy", "checked"),
+        deployment_row("~/.config/helix/languages.toml", "copy", "missing"),
+        deployment_row("~/.config/helix/languages.toml", "copy", "../outside"),
+        helix.clone(),
+    ] {
+        let plan = work_plan(&[helix.clone(), other]);
+        failed(&run(&tree.0, &args, plan.to_string().as_bytes()));
+    }
+    let base = work_plan(&[helix]).to_string();
+    for invalid in [
+        base.replace("\"work\"", "\"laptop\""),
+        base.replace("\"format\":1", "\"format\":2"),
+        base.replace("\"format\":1", "\"format\":1,\"format\":1"),
+        format!("{base} null"),
+        "{}".to_owned(),
+    ] {
+        failed(&run(&tree.0, &args, invalid.as_bytes()));
+    }
+    failed(&run(
+        &tree.0,
+        &[args.as_slice(), &["--request", "-"]].concat(),
+        base.as_bytes(),
+    ));
+}
+
 #[test]
 fn strict_requests_refuse_malformed_or_ambiguous_inputs_before_checking() {
     let base = r#"{"schema":"deburr.request/v1","paths":["home"]"#;

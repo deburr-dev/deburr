@@ -22,6 +22,41 @@ def require(condition, message):
         raise ValueError(message)
 
 
+def verify_plans(project, saved, run):
+    """Use actual producer frames. No synthetic plan or installed home file can satisfy this check."""
+    default = 'home/.config/helix/config.toml'
+    override = 'home.work/.config/helix/config.toml'
+    mapped = 'inputs/history-settings'
+    fragment = 'home/.config/helix/languages.toml'
+    files = {default: b'[editor]\nscrolloff = 5\n',
+             override: '# π\n[editor]\nscrollof = 5\n'.encode(),
+             mapped: b'search_mode = "prefix"\n',
+             fragment: b'[[incomplete TOML fragment\n'}
+    for path, content in files.items():
+        (project/path).parent.mkdir(exist_ok=True, parents=True)
+        (project/path).write_bytes(content)
+    run(0, 'init', '--home')
+    run(0, '--home', 'lock', '--check')
+    for environment, selected, status in [('default', default, 0), ('work', override, 1)]:
+        saved.write_text(run(0, 'plan', environment, '--json', '--locked').stdout)
+        report = json.loads(run(status, 'run', '--', 'deburr', 'check', '--layout',
+                                'gripsack='+environment, '--gripsack-plan', str(saved),
+                                '--format', 'json', '.').stdout)
+        require({(f['tool'], f['path']) for f in report['files']} == {('helix', selected), ('atuin', mapped)},
+                'layout selected the wrong source or definition')
+        require(all(f['version_source'] == 'unknown' for f in report['files']), 'inferred a tool version')
+        require(any(s['destination'] == '~/.config/helix/languages.toml' for s in report['layout_skips']),
+                'block not identified as a skipped fragment')
+        if status:
+            finding, = report['diagnostics']
+            require(finding['file'] == override and finding['code'] == 'DBR-K001'
+                    and files[override][finding['start']:finding['end']] == b'scrollof'
+                    and finding['fix'] is None, 'layered check did not locate the workspace typo read-only')
+        else:
+            require(not report['diagnostics'], 'hidden work layer affected default environment')
+    require(all((project/p).read_bytes() == b for p, b in files.items()), 'plan check changed a source')
+
+
 def verify(grip, archive):
     name = archive.name
     match = re.fullmatch(r'deburr-([0-9]+\.[0-9]+\.[0-9]+)-x86_64-unknown-linux-musl\.tar\.gz', name)
@@ -44,7 +79,10 @@ def verify(grip, archive):
             require(result.returncode == status, f'grip {args}: expected {status}, got {result.returncode}: {result.stderr}')
             return result
 
-        (project/'gripsack.toml').write_text(f'[tools]\ndeburr = "github:deburr-dev/deburr@v{version}"\n')
+        (project/'gripsack.toml').write_text(
+            f'[tools]\ndeburr = "github:deburr-dev/deburr@v{version}"\n'
+            '[files]\n"~/.config/helix/languages.toml" = "block"\n'
+            '"~/.config/atuin/config.toml" = { copy = "inputs/history-settings" }\n[environments.work]\n')
         file = Path('mirror/.config/helix/config.toml')
         source = project / file
         source.parent.mkdir(parents=True)
@@ -77,13 +115,14 @@ def verify(grip, archive):
                     and typo[finding['start']:finding['end']] == b'scrollof', 'wrong typo or source span')
             incomplete = run(2, *args, 'missing.toml')
             require(not incomplete.stdout and incomplete.stderr, 'incomplete check emitted a successful frame')
+            verify_plans(project, root/'plan.json', run)
             require(lock.read_bytes() == initial and source.read_bytes() == typo, 'checking changed an input')
         finally:
             # Gripsack seals its store directories. Unseal only directories in this
             # disposable sandbox, without following links into other locations.
             for directory, _, _ in os.walk(root, followlinks=False):
                 os.chmod(directory, os.stat(directory).st_mode | stat.S_IWUSR | stat.S_IXUSR)
-    print(f'Gripsack verified {name}: SHA-256 {digest}; strip=1, one command, no glibc floor; exits 0/1/2')
+    print(f'Gripsack verified {name}: SHA-256 {digest}; one static command; exits 0/1/2; default/work plan v1 layouts')
 
 
 def main():

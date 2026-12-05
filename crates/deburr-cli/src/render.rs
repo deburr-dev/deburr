@@ -1,6 +1,6 @@
 use crate::CheckArgs;
 use annotate_snippets::{AnnotationKind, Group, Level, Origin, Renderer, Snippet};
-use deburr_engine::{FsRead, Layout, PackSource};
+use deburr_engine::{FsRead, Layout, LayoutSkip, PackSource, PlanRow, WorkspaceRead};
 use deburr_kernel::{verdict::Sev, version::Version};
 use deburr_model::report::{Diagnostic, Report, rule};
 use std::{
@@ -86,14 +86,75 @@ pub fn check(
 ) -> Result<u8, String> {
     let (report, status) =
         deburr_engine::check(fs, packs, layout, &args.paths, &args.versions, args.fail_on)?;
-    if args.json {
-        serde_json::to_writer(&mut *stdout, &report.json())
+    output(&report, None, args.json, stdout, stderr, color)?;
+    Ok(status)
+}
+
+/// Render a single completed read-only workspace projection, or emit no report.
+///
+/// # Errors
+/// Pack, projection and source refusals, or a write error on the chosen stream.
+pub fn check_plan(
+    fs: &impl WorkspaceRead,
+    packs: &impl PackSource,
+    rows: Vec<PlanRow>,
+    args: &CheckArgs,
+    stdout: &mut impl Write,
+    stderr: &mut impl Write,
+    color: bool,
+) -> Result<u8, String> {
+    let plan = deburr_engine::check_plan(fs, packs, rows, &args.versions, args.fail_on)?;
+    output(
+        &plan.report,
+        Some(&plan.layout_skips),
+        args.json,
+        stdout,
+        stderr,
+        color,
+    )?;
+    Ok(plan.status)
+}
+
+fn output(
+    report: &Report,
+    skips: Option<&[LayoutSkip]>,
+    json: bool,
+    stdout: &mut impl Write,
+    stderr: &mut impl Write,
+    color: bool,
+) -> Result<(), String> {
+    if json {
+        let mut frame = report.json();
+        if let Some(skips) = skips {
+            let object = frame
+                .as_object_mut()
+                .ok_or("diagnostics v1 requires an object")?;
+            object.insert(
+                "layout_skips".into(),
+                skips
+                    .iter()
+                    .map(|s| serde_json::json!({"destination":s.destination,"reason":s.reason}))
+                    .collect(),
+            );
+        }
+        serde_json::to_writer(&mut *stdout, &frame)
             .map_err(|e| format!("cannot write diagnostics: {e}"))?;
         stdout.write_all(b"\n").map_err(write_error)?;
     } else {
-        human(&report, stderr, color).map_err(write_error)?;
+        if let Some(skips) = skips {
+            for skip in skips {
+                writeln!(
+                    stderr,
+                    "skipping {}: {}",
+                    safe_text(&skip.destination),
+                    safe_text(skip.reason)
+                )
+                .map_err(write_error)?;
+            }
+        }
+        human(report, stderr, color).map_err(write_error)?;
     }
-    Ok(status)
+    Ok(())
 }
 
 fn scalar_offset(line: &str, column: usize) -> usize {

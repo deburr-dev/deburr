@@ -1,6 +1,8 @@
 //! The read-only adapters. Pack compilation is a build step, never a `check` effect.
 mod filesystem;
+mod workspace;
 pub use filesystem::Filesystem;
+pub use workspace::{Workspace, open_plan_file};
 
 use deburr_engine::PackSource;
 use deburr_kernel::version::Version;

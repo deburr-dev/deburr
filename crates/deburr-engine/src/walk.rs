@@ -156,6 +156,7 @@ fn version_text(v: &Version) -> String {
 pub(crate) struct Walk<'a> {
     tree: &'a Tree,
     version: &'a Version,
+    fixes: bool,
     path: Vec<&'a str>,
     pub finds: Vec<Finding>,
     pub protected: Vec<Span>,
@@ -169,10 +170,12 @@ impl<'a> Walk<'a> {
         tree: &'a Tree,
         schema: &Schema,
         version: &'a Version,
+        fixes: bool,
     ) -> Result<Self, String> {
         let mut state = Self {
             tree,
             version,
+            fixes,
             path: Vec::new(),
             finds: Vec::new(),
             protected: Vec::new(),
@@ -388,9 +391,11 @@ impl<'a> Walk<'a> {
                     .join(".");
                 finding.help = Some(format!("use `{full}` instead"));
                 // A leaf rename in the same table preserves the original TOML shape.
-                if self.path.split_last().is_some_and(|(_, parent)| {
-                    parent.iter().copied().eq(prefix.iter().map(String::as_str))
-                }) && !self.section(node)
+                if self.fixes
+                    && self.path.split_last().is_some_and(|(_, parent)| {
+                        parent.iter().copied().eq(prefix.iter().map(String::as_str))
+                    })
+                    && !self.section(node)
                     && !self.occupied(siblings, last)
                 {
                     finding.rename(entry.key_span, last);
@@ -481,7 +486,7 @@ impl<'a> Walk<'a> {
                 finding.help = Some(format!("did you mean `{replacement}`?"));
                 // One header spelling may have many occurrences; changing only the
                 // first would split a section. Nor should a fix create a duplicate.
-                if !section && !self.occupied(siblings, replacement) {
+                if self.fixes && !section && !self.occupied(siblings, replacement) {
                     finding.rename(entry.key_span, replacement);
                 }
                 if keys.get(replacement).is_some_and(|s| s.secret) {

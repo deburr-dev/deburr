@@ -21,7 +21,7 @@ enum Root {
     File(File),
 }
 
-fn utf8(path: &Path) -> Result<&str, String> {
+pub(super) fn utf8(path: &Path) -> Result<&str, String> {
     path.to_str()
         .ok_or_else(|| "input path is not valid UTF-8".into())
 }
@@ -32,7 +32,7 @@ fn failure(path: &Path, error: impl std::fmt::Display) -> String {
 
 // Preserve logical symlink names for matching. A real `..`, however, follows the preceding
 // component on the filesystem; blindly removing that component would change the user's path.
-fn absolute(project: &Path, path: &Path) -> Result<PathBuf, String> {
+pub(super) fn absolute(project: &Path, path: &Path) -> Result<PathBuf, String> {
     let joined = project.join(path);
     let mut out = PathBuf::new();
     for part in joined.components() {
@@ -90,7 +90,7 @@ const WITHIN: ResolveFlags = ResolveFlags::BENEATH.union(ResolveFlags::NO_MAGICL
 
 // Reopen only a pinned regular inode. A rename or symlink replacement cannot swap in a FIFO,
 // terminal or device between classification and open. /proc/self/fd is Linux's own fd view.
-fn regular_file(pin: &File) -> io::Result<File> {
+pub(super) fn regular_file(pin: &File) -> io::Result<File> {
     if !pin.metadata()?.is_file() {
         return Err(io::Error::other("not a regular file"));
     }
@@ -221,7 +221,7 @@ impl FsRead for Filesystem {
     }
 }
 
-fn contents(mut file: &File) -> io::Result<Vec<u8>> {
+pub(super) fn contents(mut file: &File) -> io::Result<Vec<u8>> {
     use std::io::Seek;
     file.rewind()?;
     let max = u64::from(u32::MAX);

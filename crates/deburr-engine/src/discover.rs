@@ -66,9 +66,11 @@ fn matches(pattern: &str, path: &Path, layout: &Layout) -> bool {
     } else {
         (&layout.project, pattern)
     };
-    let Ok(relative) = path.strip_prefix(root) else {
-        return false;
-    };
+    path.strip_prefix(root)
+        .is_ok_and(|relative| matches_relative(pattern, relative))
+}
+
+fn matches_relative(pattern: &str, relative: &Path) -> bool {
     let mut components = relative.components();
     for p in pattern.split('/') {
         let Some(Component::Normal(component)) = components.next() else {
@@ -87,10 +89,36 @@ pub(crate) fn match_file<'a>(
     packs: &BTreeMap<&str, &'a Pack>,
 ) -> Result<Option<(&'a Pack, &'a File)>, String> {
     let absolute = Path::new(&layout.project).join(path);
+    unique_match(path, packs, |pattern| matches(pattern, &absolute, layout))
+}
+
+/// A plan describes the target home, not the runner's project, HOME, or XDG roots.
+pub(crate) fn match_home<'a>(
+    relative: &str,
+    packs: &BTreeMap<&str, &'a Pack>,
+) -> Result<Option<(&'a Pack, &'a File)>, String> {
+    unique_match(relative, packs, |pattern| {
+        if let Some(p) = pattern.strip_prefix("{home}/") {
+            matches_relative(p, Path::new(relative))
+        } else if let Some(p) = pattern.strip_prefix("{config}/") {
+            relative
+                .strip_prefix(".config/")
+                .is_some_and(|r| matches_relative(p, Path::new(r)))
+        } else {
+            false
+        }
+    })
+}
+
+fn unique_match<'a>(
+    path: &str,
+    packs: &BTreeMap<&str, &'a Pack>,
+    matches: impl Fn(&str) -> bool,
+) -> Result<Option<(&'a Pack, &'a File)>, String> {
     let mut matched = None;
     for &pack in packs.values() {
         for file in pack.manifest().file.values() {
-            if file.patterns.iter().any(|p| matches(p, &absolute, layout)) {
+            if file.patterns.iter().any(|pattern| matches(pattern)) {
                 if matched.is_some() {
                     return Err(format!("ambiguous file definitions for {path}"));
                 }

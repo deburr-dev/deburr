@@ -52,6 +52,7 @@ fn removed_key_remains_a_located_error_at_the_exact_boundary() {
     };
     let mut args = CheckArgs {
         home: None,
+        plan: None,
         paths: vec!["example.toml".into()],
         versions: [("example".into(), "2".into())].into(),
         json: true,

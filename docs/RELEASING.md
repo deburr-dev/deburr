@@ -59,7 +59,9 @@ python3 scripts/verify_gripsack_release.py dist/deburr-0.1.0-x86_64-unknown-linu
 
 This **post-publication** check locks the named GitHub tag in a temporary home/project,
 checks asset/strip/command/libc inference, then verifies `grip run -- deburr check` on
-a clean input, a typo with a byte span, and an incomplete check. It never calls `apply`.
+a clean input, a typo with a byte span, and an incomplete check. Two real `plan --json --locked`
+frames exercise a winning environment layer, a `[files]` copy and an unsupported block.
+It never calls `apply`.
 Pass `--grip /path/to/grip` when the system default is not Gripsack 1.0. The first
 lock may download; this command is not an offline product qualification gate.
 
