@@ -11,11 +11,10 @@ version lets deburr distinguish a typo from a setting that belongs to another re
 
 The [curl installer](https://raw.githubusercontent.com/deburr-dev/deburr-dev.github.io/main/install.sh)
 installs a checksum-verified Linux x86_64 release into `~/.local/bin` without sudo or shell
-profile changes. **No binary release is published yet**; the installer deliberately refuses
-a default installation until one is qualified. You can inspect its options now:
+profile changes. To install the first release once its assets are available:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/deburr-dev/deburr-dev.github.io/main/install.sh | sh -s -- --help
+curl -fsSL https://raw.githubusercontent.com/deburr-dev/deburr-dev.github.io/main/install.sh | sh -s -- --version 0.1.0
 ```
 
 If Gripsack manages your binaries, use a pinned release as described in the
