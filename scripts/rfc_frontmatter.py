@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Every RFC's frontmatter uses the README's values (#223).
 
-Each file in docs/rfcs/ but the template and the README has a `status` and
+Each RFC (not the template, index or a linked grooming companion) has a `status` and
 an `implementation` from the lists in docs/rfcs/README.md ("Field rules"),
 and its row in the README's index, when it has one, says the same two
 values. Prints `RFC_FRONTMATTER ok: N files` or each fault, and exits 1 on
@@ -41,6 +41,10 @@ def faults(root: Path) -> tuple[list[str], int]:
     found: list[str] = []
     seen: dict[str, tuple[str, str]] = {}
     files = sorted(p for p in rfcs.glob("*.md") if p.name not in SKIP)
+    # Governance puts review notes next to their RFC; a note is not a second proposal.
+    # An orphan with this suffix is still checked rather than silently skipped.
+    files = [p for p in files if not (p.name.endswith("-grooming.md")
+             and p.with_name(p.name.removesuffix("-grooming.md") + ".md").is_file())]
     for path in files:
         meta = front(path.read_text(encoding="utf-8"))
         status, impl = meta.get("status"), meta.get("implementation")
@@ -69,6 +73,7 @@ def self_test() -> int:
         rfcs.mkdir(parents=True)
         (rfcs / "2026-01-01-a.md").write_text("---\nstatus: accepted\nimplementation: done\n---\n# A\n")
         (rfcs / "2026-01-02-b.md").write_text("---\nstatus: accepted\nimplementation: complete\n---\n# B\n")
+        (rfcs / "2026-01-02-b-grooming.md").write_text("# Review of B\n")
         (rfcs / "README.md").write_text(
             "| [2026-01-02](2026-01-02-b.md) | B | accepted | partial | [#1](x) |\n"
         )

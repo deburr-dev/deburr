@@ -1,0 +1,31 @@
+# Design grooming: Pack format 1 (2026-12-05)
+
+Review of the [draft](2026-12-05-pack-format-1.md) against [#11](https://github.com/deburr-dev/deburr/issues/11), [design §4](../design/01-definitions-freshness.md#4-the-definition-model-compatibility-data-not-one-table-per-version), the [kernel claims](../spec/kernel.md), the accepted [trust RFC](2026-12-04-local-packs-and-trust.md) and the predecessor pack inventory. Verdicts are about the proposal, not owner acceptance.
+
+| Claim or construct | Verdict | Evidence, consequence or edit to the draft |
+|---|---|---|
+| Use one `pack` format version and a separate data `revision`. | agree | A pack edit is not a format change. Bound revision to the kernel's `u32`; refuse incompatible format or engine before use. |
+| Index `[[file]]` by a string id in later TOML headers. | disagree | It is an array, not a map. Use `[file.<id>]` and one `root`, and supply a complete, parseable author example. |
+| Match the tool from the basename alone. | disagree | Many tools use `config.toml`. Anchor matchers at a symbolic or project root; an unrelated file is not an unknown section. |
+| Express primitive kinds and array item types directly. | agree | Distinguish `[free]` (array required) from `free` (any subtree). `int` is not `bool` or `float`. Check wrong item at its own span. |
+| Enums are choices; unions are lists of primitive names. | generalize | Exact, typed enum literals; alternatives can contain enums and typed arrays. Failed branches do not leak speculative findings; input order cannot pick the answer. |
+| A period or a star in a key spelling implies a pattern. | disagree | TOML allows literal `"a.b"` and `"*"`. Put exact children under `key` and the one-segment fallback under `each`; no splitting decoded names or backtracking from a bad exact match. |
+| A closed table and a table checked only for its outer type are equivalent. | disagree | An unelaborated table is closed; use `open = true` to allow unknown children. Explicitly port legacy type-only table rules this way. |
+| A declared free subtree yields no table findings. | agree | Stop there, including for descendants; do not use schema freedom to hide syntax errors. An open structured table can still check its known children. |
+| Mark introduction, removal and deprecation per key. | tweak | State inclusive introduction, exclusive removal and bounded deprecation; distinguish a suggested replacement path from a safe edit. An old undated rename is not a sourced date. |
+| Support calendar/semver ordering by implementing more comparators. | disagree | Labels describe upstream conventions; compile verified endpoints and key boundaries using the same numeric version domain as VER. A bad declaration is refused; an unknown installed version uses assumed standing. |
+| `secret` is a display hint on a scalar. | generalize | It protects the entire value subtree. Do not reinsert content via context lines, syntax recovery or a suggested edit; omit an unsafe excerpt. |
+| Comments are adequate table citations. | disagree | Require source id, watched path and pinned revision; carry citations in canonical bytes. A root citation cannot silently cover all the structured tables. |
+| A verified range is just a pair of sampled releases. | disagree | Coverage includes every release in the interval. The old `supported = ["25."]` is not a substitute for evidence, even for an existing first-party pack. |
+| Any imported table earns the pack a `derived` badge. | disagree | Report the weakest covered table. Distinguish reproducible derivation, real-tool fixtures and human review; a compiler or a pin grants none of them. |
+| `on-unknown` describes deburr policy. | tweak | It describes how the upstream tool responds, supported by observation or docs. S6 is empirical work; do not claim the sizing ports measured it. |
+| A pack may describe a version probe. | tweak | Basename and a single closed argument form only. The host controls whether/how to run it. The compiler, watcher metadata and engine do not acquire ambient authority. |
+| “Sorted JSON” alone defines SHA-256 identity. | disagree | Specify shorthand/default lowering, version normalization, set vs sequence arrays, duplicate handling, UTF-8 key vs element ordering, escaping, integer grammar, and the absence of a final newline. Give a complete 405-byte preimage and its hash. |
+| A canonical hash alone suffices both for reporting and for local-file pins. | disagree | A comment changes the bytes the user originally pinned without changing compiled data. Gate that exact read buffer with its file hash; report/select using its canonical pack hash. Spell out which value `sha256sum` produces. |
+| Reading an artifact or validating its digest constructs an admitted pack. | disagree | Model validation and compatibility are mandatory. Bytes of local origin also require the kernel trust decision; an admitted type is not an unchecked deserialization target. |
+| Pack format 1 needs a new kernel proof. | agree with #11: none | The kernel already consumes versions, standings, candidate digests and ranking keys. Serialization, hash plumbing, spanned refusals and redaction are tested obligations, not Lean theorems. |
+| The three sampled ports are at least as short as their predecessors. | disagree | Comparable mechanical ports used 123/1,182/117 lines versus 116/1,074/94. Two shrink in bytes; none shrinks in physical lines. Do not buy parity by omitting a required citation or packing many fields onto one line. |
+| The old corpus proves all 23 tools are supported and qualified. | disagree | The inventory establishes which tokens occur. It does not verify an upstream version, discover release dates, deliver non-TOML parsers or compare all fixture outcomes. Keep those claims apart. |
+| The RFC ships these rules or promotes the old alacritty pack. | disagree | Implementation is [#14](https://github.com/deburr-dev/deburr/issues/14) and its consumers. Alacritty is an S3 specimen; the owner's first-party list stands. |
+
+**Owner question:** Adopt this format despite the measured line overhead? To insist on parity, request a different author form and compare the same three whole inputs again. No owner decision is recorded here.
