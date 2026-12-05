@@ -1,0 +1,264 @@
+#!/usr/bin/env python3
+"""Report watched Git tree entry changes between successive numeric upstream tags."""
+
+import argparse
+import http.client
+import json
+import os
+import re
+import sys
+import tomllib
+import urllib.error
+import urllib.request
+from pathlib import Path
+
+
+class EvidenceError(ValueError):
+    pass
+
+
+def require(condition, message):
+    if not condition:
+        raise EvidenceError(message)
+
+
+def field(record, key, kind):
+    require(isinstance(record, dict) and type(record.get(key)) is kind,
+            f"missing or invalid {key!r} (expected {kind.__name__})")
+    return record[key]
+
+
+def version(label):
+    """Format 1 numeric dotted order, including CalVer and trailing-zero aliases."""
+    if not re.fullmatch(r"[vV]?[0-9]+(?:\.[0-9]+)*", label):
+        return None
+    parts = []
+    for part in label.lstrip('vV').split('.'):
+        digits = part.lstrip('0') or '0'
+        if len(digits) > 20 or (n := int(digits)) >= 2**64:
+            return None
+        parts.append(n)
+    while len(parts) > 1 and parts[-1] == 0:
+        parts.pop()
+    return tuple(parts)
+
+
+def sha(record):
+    oid = field(record, 'sha', str)
+    require(re.fullmatch('[0-9a-f]{40}', oid), f'invalid Git object ID: {oid!r}')
+    return oid
+
+
+def repo_name(upstream):
+    repo = upstream.removeprefix('github:')
+    require(re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9-]*/[A-Za-z0-9._-]+', repo)
+            and repo.split('/')[1] not in ('.', '..'),
+            f'expected GitHub owner/repo or github:owner/repo, got {upstream!r}')
+    return repo
+
+
+class NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None  # Moved repo: review the attribution; never forward a credential.
+
+
+class GitHub:
+    """GET only, fixed origin. Budget is per manifest, including tag enumeration."""
+
+    def __init__(self):
+        self.opener = urllib.request.build_opener(NoRedirect())
+        self.requests_left = 64
+        self.bytes_left = 64 << 20
+
+    def __call__(self, path):
+        require(self.requests_left > 0, '64-request limit reached')
+        self.requests_left -= 1
+        headers = {'Accept': 'application/vnd.github+json', 'User-Agent': 'deburr-packs-watch',
+                   'X-GitHub-Api-Version': '2022-11-28'}
+        if token := os.environ.get('GITHUB_TOKEN'):
+            headers['Authorization'] = 'Bearer ' + token
+        req = urllib.request.Request('https://api.github.com' + path, headers=headers)
+        limit = min(self.bytes_left, 16 << 20)
+        try:
+            with self.opener.open(req, timeout=10) as response:
+                body = response.read(limit + 1)
+                require(len(body) <= limit, f'{path}: response exceeds byte budget')
+                length = response.headers.get('Content-Length')
+                require(length is None or length == str(len(body)), f'{path}: incomplete response')
+        except (urllib.error.URLError, OSError, http.client.HTTPException) as exc:
+            raise EvidenceError(f'GET {path}: {exc}') from exc
+        self.bytes_left -= len(body)
+        try:
+            return json.loads(body)
+        except (ValueError, RecursionError) as exc:
+            raise EvidenceError(f'{path}: invalid JSON') from exc
+
+
+def tag_index(get, root):
+    tags = {}
+    # Do not rely on server order, first-page latest, or a short page as end of data.
+    for page in range(1, 65):
+        batch = get(f'{root}/tags?per_page=100&page={page}')
+        require(isinstance(batch, list) and len(batch) <= 100, f'invalid tags page {page}')
+        if not batch:
+            return tags
+        for tag in batch:
+            name = field(tag, 'name', str)
+            require(name and name not in tags, f'empty or repeated tag on page {page}: {name!r}')
+            tags[name] = sha(field(tag, 'commit', dict))
+    raise EvidenceError('incomplete tag enumeration after 64 pages')
+
+
+TYPES = {'100644': 'blob', '100755': 'blob', '120000': 'blob',
+         '040000': 'tree', '160000': 'commit'}
+
+
+def entries(get, root, oid, watched):
+    tree = get(f'{root}/git/trees/{oid}?recursive=1')
+    require(field(tree, 'truncated', bool) is False, f'truncated Git tree at {oid}')
+    require(sha(tree) == oid, f'tree response does not match {oid}')
+    found = {}
+    for entry in field(tree, 'tree', list):
+        path = field(entry, 'path', str)
+        require(path, f'{oid}: missing entry path')
+        mode, kind = field(entry, 'mode', str), field(entry, 'type', str)
+        require(TYPES.get(mode) == kind, f'{oid}:{path}: invalid Git entry {mode}/{kind}')
+        entry_id = sha(entry)
+        if path in watched:
+            require(path not in found, f'{oid}:{path}: duplicate Git entry')
+            found[path] = {'mode': mode, 'type': kind, 'sha': entry_id}
+    return found
+
+
+def sources(manifest):
+    pins = {}
+    watchers = {}
+    for name, source in field(manifest, 'source', dict).items():
+        rev, paths = field(source, 'rev', str), field(source, 'watch', list)
+        kind = field(source, 'kind', str)
+        require(name and rev and paths and kind in ('docs', 'schema', 'source'),
+                f'invalid source.{name}')
+        for path in paths:
+            require(isinstance(path, str) and ':' not in path and '#' not in path
+                    and not {'', '.', '..'}.intersection(path.split('/')),
+                    f'source.{name}: invalid watch path {path!r}')
+            owners = watchers.setdefault(path, [])
+            require(name not in owners, f'source.{name}: duplicate path {path!r}')
+            owners.append(name)
+        pins[name] = {'revision': rev, 'kind': kind, 'watch': paths}
+    require(watchers, 'no watched sources')
+    return pins, watchers
+
+
+def scan(manifest, get, report):
+    require(field(manifest, 'pack', int) == 1, 'expected pack format 1')
+    repo = repo_name(field(field(manifest, 'tool', dict), 'upstream', str))
+    bounds = field(field(manifest, 'coverage', dict), 'verified', list)
+    require(len(bounds) == 2 and all(isinstance(s, str) for s in bounds), 'invalid verified range')
+    lo, hi = map(version, bounds)
+    require(lo is not None and hi is not None and lo <= hi, 'invalid verified range')
+    pins, watchers = sources(manifest)
+    report.update(pack=field(manifest, 'id', str), upstream=repo, verified_upper=bounds[1])
+    root = f'/repos/{repo}'
+    tags = tag_index(get, root)
+    releases = {}
+    for tag in tags:
+        number = version(tag)
+        if number is not None and number >= hi:
+            require(number not in releases, f'ambiguous release tags: {releases.get(number)!r}, {tag!r}')
+            releases[number] = tag
+    require(hi in releases, f'no numeric tag matches verified upper bound {bounds[1]!r}')
+    base = tags[releases[hi]]
+    report['baseline'] = {'tag': releases[hi], 'commit': base}
+    roots, trees = {}, {}
+
+    def snapshot(commit):
+        if commit not in roots:
+            obj = get(f'{root}/git/commits/{commit}')
+            require(sha(obj) == commit, f'commit response does not match {commit}')
+            roots[commit] = sha(field(obj, 'tree', dict))
+        oid = roots[commit]
+        if oid not in trees:
+            trees[oid] = entries(get, root, oid, watchers)
+        return trees[oid]
+
+    baseline = snapshot(base)
+    report['sources'] = pins
+    for name, pin in pins.items():
+        rev = pin['revision']
+        if rev in tags:
+            commit = tags[rev]
+            require(not re.fullmatch('[0-9a-f]{40}', rev) or rev == commit,
+                    f'source.{name}: ambiguous tag and commit ID {rev}')
+        else:
+            require(re.fullmatch('[0-9a-f]{40}', rev), f'source.{name}: no tag {rev!r} or full commit ID')
+            commit = rev
+        pinned = snapshot(commit)
+        pin['commit'] = commit
+        pin['at_verified_tag'] = commit == base
+        for path in pin['watch']:
+            require(path in pinned and pinned[path]['type'] == 'blob',
+                    f'source.{name}: cited file absent or not a blob at {commit}:{path}')
+            if pinned[path] != baseline.get(path):
+                pin.setdefault('pin_to_baseline', {})[path] = {
+                    'cited': pinned[path], 'verified': baseline.get(path)}
+
+    previous, old_commit = baseline, base
+    paths = sorted(watchers)
+    steps = report['releases'] = []
+    for number in sorted(releases):
+        if number == hi:
+            continue
+        tag = releases[number]
+        commit = tags[tag]
+        current = snapshot(commit)
+        changes = [{'path': p, 'sources': watchers[p], 'before': previous.get(p), 'after': current.get(p)}
+                   for p in paths if previous.get(p) != current.get(p)]
+        steps.append({'tag': tag, 'commit': commit, 'changes': changes,
+                      'compare': f'https://github.com/{repo}/compare/{old_commit}..{commit}'})
+        previous, old_commit = current, commit
+    if not steps:
+        return 'no-new-release'
+    return 'changed' if any(step['changes'] for step in steps) else 'unchanged'
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('manifests', type=Path, nargs='*', help='pack.toml files (default: all bundled packs)')
+    parser.add_argument('--replay', type=Path, help='use only saved GitHub API responses keyed by request path')
+    args = parser.parse_args()
+    paths = args.manifests or sorted((Path(__file__).resolve().parents[1] / 'packs').glob('*/pack.toml'))
+    if not paths:
+        parser.error('no manifests found')
+    if args.replay:
+        try:
+            with args.replay.open('rb') as f:
+                body = f.read((64 << 20) + 1)
+            require(len(body) <= 64 << 20, 'replay exceeds 64 MiB')
+            responses = json.loads(body)
+            require(isinstance(responses, dict), 'expected an object of API responses')
+        except (OSError, ValueError, RecursionError) as exc:
+            parser.error(f'{args.replay}: {exc}')
+
+        def replay(path):
+            require(path in responses, f'no replay response for {path}')
+            return responses[path]
+
+    code = 0
+    for path in paths:
+        report = {'manifest': str(path)}
+        try:
+            with path.open('rb') as f:
+                manifest = tomllib.load(f)
+            status = scan(manifest, replay if args.replay else GitHub(), report)
+        except (ValueError, OSError, RecursionError) as exc:
+            status = 'unknown'
+            report['error'] = str(exc)
+        report['status'] = status
+        print(json.dumps(report, sort_keys=True), flush=True)
+        code = max(code, {'unknown': 2, 'changed': 1}.get(status, 0))
+    return code
+
+
+if __name__ == '__main__':
+    sys.exit(main())

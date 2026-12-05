@@ -39,6 +39,7 @@ services:
              cargo build --locked -p deburr &&
              python3 e2e/pack_fixtures.py /target/debug/deburr &&
              python3 laws/pack_laws.py /target/debug/deburr &&
+             python3 scripts/test_packs_watch.py &&
              python3 scripts/rfc_frontmatter.py --self-test && python3 scripts/rfc_frontmatter.py &&
              python3 scripts/check_docs.py --self-test && python3 scripts/check_docs.py"
   tauten:
