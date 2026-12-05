@@ -228,3 +228,115 @@ number in arbitrary output: parse an identified upstream version field, then han
 version token to the kernel parser. A failed, ambiguous, timed-out or over-limit probe leaves
 the version unknown. D-0005 still controls when a probe is allowed. This spike does not
 implement probing or authorize examining user configuration/history.
+
+## D-0012 (2026-12-05): YAML events locate values but do not suffice for L8 (S2, #58)
+
+**Decision: no marker-only YAML projection.** L8 requires not only an in-file span but
+the smallest source node the finding is about. In a valid flow map the end event can point
+at a comma instead of the closing brace. Even scalar ranges that decode correctly can
+include another token. Keep `saphyr-parser` as a candidate event reader, not an authority
+on exact byte ranges or an approved dependency. The projection in [#29](https://github.com/deburr-dev/deburr/issues/29)
+needs to distinguish semantic events from source occurrences.
+
+**Measurement.** Linux x86_64, rustc 1.98.0, [`saphyr-parser` 0.4.1](https://docs.rs/saphyr-parser/0.4.1/saphyr_parser/)
+(crate SHA-256 `8af5472a0fd13242ab1e30a2ae6290d5b875a095dd17b21c26d01d556cf766bd`),
+all 402 `in.yaml` files in the [yaml/yaml-test-suite data revision](https://github.com/yaml/yaml-test-suite/tree/6ad3d2c62885d82fc349026c136ef560838fdf3d).
+Classify by the sibling `error` file, not by our parser's answer. All **308 valid** inputs
+reached `StreamEnd` without error; all **94 invalid** inputs returned a `ScanError` with
+an in-bounds mapped marker. This checks acceptance, not full event-stream conformance.
+
+For the 308 valid inputs, **3,397/3,397 event ranges** sliced the original UTF-8 after
+mapping both character indices through `char_indices()` plus EOF. For every scalar event
+(keys included), parse that exact byte slice alone. Success means exactly one scalar node
+with the same decoded string and no parse error; it does not establish equal tag, anchor
+identity, numeric type or lexical minimality.
+
+| Scalar style | Same decoded value / events |
+|---|---:|
+| Plain (includes implicit empty scalars) | 917 / 982 |
+| Double quoted | 86 / 89 |
+| Single quoted | 24 / 24 |
+| Literal block | 54 / 55 |
+| Folded block | 32 / 32 |
+| **Total** | **1,113 / 1,182** (69 failures across 45 inputs) |
+
+**Occurrence checks.** The suite provides input bytes and expected events, not a span oracle.
+These half-open **byte** ranges were compared with the spelling in `in.yaml`; passing
+examples are as important as failures:
+
+| Cases | Expected source and observation |
+|---|---|
+| `R52L`, `7ZZ5` (nested and empty flow collections) | Pairing the start of the opening event with the end of its matching close gives `4..58`, `12..42`, `20..34` for `R52L`'s map, sequence and inner map. Each slice reparsed to the corresponding subtree. In `7ZZ5`, `28..30` and `37..39` select `[]` and `{}`. Block collection events can instead be empty. |
+| `4ABK` (omitted values in flow) | One implicit empty scalar selects `39..40` (`,`). `MappingEnd` selects `55..56` (another `,`); its hull `0..56` fails to reparse. The closing `}` is `57..58`; `0..58` reparses. Stacking events is necessary but not sufficient. |
+| `M29M`, `TS54`, `6FWR`, `D83L` (literal/folded, keep/strip, explicit indent) | `3..22`, `0..22`, `4..16`, and `2..34` / `36..68` respectively include the header and bodies and reproduce the decoded text. Counting characters in the *decoded* value would lose the header, folding and chomping. |
+| `4WA9` (nested explicit indentation) | The event for `aaa`'s value includes `7..20`, ending with the **next key's two indentation spaces**. `7..18` selects the header and body only. Both slices decode alone to `"  xxx\n"`; the value **in the document** is `"xxx\n"`. Trimming cannot restore the enclosing indentation context. A correct lexical span and standalone semantic replay are different obligations. |
+| `3GZX`, `X38W` (aliases, rebinding, annotated nodes) | In `3GZX`, `49..56` and `100..107` both spell `*anchor`, but refer to definition IDs 1 (`Foo`) and 2 (`Bar`). Each slice alone fails with unknown anchor. In `X38W`, `16..18`, `20..22`, `29..31` spell `*b`, `*a`, `*b`, referring to IDs 2, 1, 2. The scalar at `9..13` includes `&b b`; the value token is only `12..13`. Keep the alias occurrence, definition link, property and value-token ranges separately. |
+| `H3Z8`, `8XYN` (Unicode), plus four CRLF controls | `H3Z8`'s `love ♥ and peace ☮` is characters `12..30`, bytes `12..34`. With LF→CRLF it is `13..31` → `13..35`. In `8XYN` `&😁 unicode anchor` shifts from chars `6..23` → bytes `6..26` to `7..24` → `7..27` with CRLF. In CRLF `M29M` the literal selects original bytes `3..29`, decodes to the same LF text. CRLF `X38W` retains all three alias ranges. These four derived files are **not** counted in the 402. Do not normalize line endings before computing offsets. |
+| Invalid `4H7K`, `S4GJ`, `SR86` | First errors map to byte 16 (extra `]`), 12 (the `>` of a malformed block header), 24 (`*` after an anchor), respectively. A point is not the extent of an error token; the iterator need not emit every sound prefix node. No recovery precision claim. |
+
+Use an original-byte lexical source map for delimiters, omitted-node insertion points,
+tags/anchors, scalar tokens and block indentation, paired with document-scoped semantic
+events. No `trim`, next-event-start heuristic, clamping or alias expansion can supply that
+information in general. The crate's scanner module is private in 0.4.1. A supported token
+API, a lossless reader, or an independently tested source-token pass is needed. Bounds,
+standalone scalar replay and L8 are separate tests; POS/SPAN in Lean do not prove any
+parser produces the right intervals.
+
+**Replay** (Bash; Cargo, Python 3, curl, tar; run outside deburr). This bounded probe prints
+original slices; do not feed it private configs. No project dependency, corpus copy, gate
+or receipt is needed.
+
+```sh
+w=$(mktemp -d); cd "$w"
+rev=6ad3d2c62885d82fc349026c136ef560838fdf3d
+curl -fsSL "https://codeload.github.com/yaml/yaml-test-suite/tar.gz/$rev" | tar xz
+suite=yaml-test-suite-$rev
+cargo init --name s2 --vcs none -q
+printf 'saphyr-parser = "=0.4.1"\n' >> Cargo.toml
+cat > src/main.rs <<'RS'
+use saphyr_parser::{Event, Parser};
+fn main() {
+    for f in std::env::args().skip(1) {
+        let s = std::fs::read_to_string(&f).unwrap();
+        let b: Vec<_> = s.char_indices().map(|(i,_)| i).chain([s.len()]).collect();
+        println!("FILE {f}");
+        for item in Parser::new_from_str(&s) {
+            let (e,p) = match item { Ok(it) => it, Err(err) => {
+                println!("ERROR {:?} {}", b.get(err.marker().index()), err.info()); break;
+            }};
+            let (i,j) = (p.start.index(),p.end.index());
+            let r = b.get(i).zip(b.get(j)).map(|(&a,&z)| a..z);
+            let raw = r.clone().and_then(|r| s.get(r));
+            let mut rt = None;
+            if let Event::Scalar(v,_,_,_) = &e {
+                rt = Some(raw.is_some_and(|t| {
+                    let mut nodes = Parser::new_from_str(t).filter(|x| !matches!(x,
+                        Ok((Event::StreamStart | Event::DocumentStart(_) |
+                            Event::DocumentEnd | Event::StreamEnd, _))));
+                    matches!(nodes.next(), Some(Ok((Event::Scalar(w,_,_,_),_))) if w == *v)
+                        && nodes.next().is_none()
+                }));
+            }
+            println!("{e:?} {i}..{j} {r:?} {raw:?} rt={rt:?}");
+        }
+    }
+}
+RS
+cargo build -q
+find "$suite" -name in.yaml -print0 | while IFS= read -r -d '' f; do
+  class=valid; test ! -f "${f%/*}/error" || class=invalid
+  target/debug/s2 "$f" >> "$class.out"
+done
+# Counts: StreamEnd and ERROR by class; all events; failed scalar values by style.
+grep -c '^StreamEnd' valid.out; grep -c '^ERROR Some(' invalid.out
+grep -vc '^FILE ' valid.out; grep -c 'rt=Some(false)' valid.out
+grep 'rt=Some(false)' valid.out | sed -E 's/.*", ([A-Za-z]+), .*/\1/' | sort | uniq -c
+for id in H3Z8 8XYN M29M X38W; do
+  python3 -c 'import sys;sys.stdout.buffer.write(open(sys.argv[1],"rb").read().replace(b"\n",b"\r\n"))' \
+    "$suite/$id/in.yaml" > "$id.crlf.yaml"
+done
+target/debug/s2 *.crlf.yaml
+# Reparse any byte oracle above: e.g. 4WA9's lexical block without next-key indentation.
+dd if="$suite/4WA9/in.yaml" of=slice.yaml bs=1 skip=7 count=11 status=none
+target/debug/s2 slice.yaml
+```

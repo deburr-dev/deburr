@@ -57,3 +57,4 @@ that each index row agrees with its file.
 | [Pack format 1](2026-12-05-pack-format-1.md) | 2026-12-05 | accepted | not-started | [#11](https://github.com/deburr-dev/deburr/issues/11) |
 | [Diagnostics and the wire contract](2026-12-05-diagnostics-and-wire.md) | 2026-12-05 | accepted | not-started | [#12](https://github.com/deburr-dev/deburr/issues/12) |
 | [Checking Gripsack workspaces](2026-12-05-gripsack-workspaces.md) | 2026-12-05 | draft | not-started | [#68](https://github.com/deburr-dev/deburr/issues/68) |
+| [JSON, JSONC and YAML projections](2026-12-05-json-jsonc-yaml-projections.md) | 2026-12-05 | draft | not-started | [#29](https://github.com/deburr-dev/deburr/issues/29) |
