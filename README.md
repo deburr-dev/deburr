@@ -1,46 +1,48 @@
 # deburr
 
-**A fast, offline, version-aware checker for dotfiles.** It reads a config file, knows which tool
-and which tool version it is for, and reports every problem with an exact source span, a stable
-code and a fix.
+**An offline linter for the dotfiles you use on more than one machine.**
+If you type `scrollof` instead of `scrolloff` in your Helix config, that's a typo. If a setting works on
+your laptop but not on a server running an older Helix, it may be a version mismatch.
+deburr is being built to tell you which, point to the key in your file, and suggest a
+fix when one is known.
 
-```console
-$ deburr check ~/.config                        # planned (0.1.0): not implemented yet
-error[DBR-K001]: unknown key `scrollof` in [editor]
- --> ~/.config/helix/config.toml:4:1
-```
+[Website](https://deburr-dev.github.io/) · [Roadmap](https://github.com/deburr-dev/deburr/milestones) · [Design](docs/design/00-vision.md) · [Contributing](CONTRIBUTING.md)
 
-> **Status: milestone M0.** What exists is the decision kernel: the rules for positions, version
-> order, how severe a finding is for the tool version in use, suppression, exit status and trust of
-> pack files, written and **proved in Lean 4 first** (`proofs/`), mirrored in Rust
-> (`crates/deburr-kernel`) and tested against vectors generated from the Lean definitions. There is
-> no parser, no pack and no `check` command yet; `deburr --version` is all the binary does. Nothing
-> on this page is claimed beyond that. The design and plan: [docs/design](docs/design/00-vision.md).
+## What works today
 
-## Decisions that shape it
+**Pre-release, Linux x86_64.** There is no `deburr check` command or tool definition pack
+yet. Two parts are usable from the source tree:
 
-- User-level dotfiles only. Linux x86_64 only.
-- Offline: `check` has no network access, and there is **no registry** before 1.0. Packs (tool
-  definitions) are embedded in the binary; a locally supplied pack is trusted only by a pinned
-  sha256 or an interactive approval that records it.
-- A tool version outside what a pack was verified against can only lower a finding's severity,
-  never raise it and never fail a run by itself. That is a theorem (`VRD-3`), not a convention.
-- Local-first build and release (Buildbot), unsigned releases with checksums before 1.0.
+- [The TOML parser](crates/deburr-syntax) returns a tree with byte ranges for keys and
+  values, including entries inside inline tables. Invalid TOML returns syntax errors
+  (`DBR-S001`) alongside a possibly partial tree; an editor needn't wait for a valid file.
+- [The decision kernel](docs/spec/kernel.md) defines positions, version comparisons,
+  severity, suppression, finding order, exit status and pack trust. The theorems are
+  about the **Lean definitions**. The Rust mirror is **tested** against Lean-generated
+  vectors; the TOML parser is tested separately, not proved.
 
-## What is proved, tested, and assumed
-
-[docs/spec/kernel.md](docs/spec/kernel.md) lists every claim with its Lean theorem and Rust
-function. In short: **proved** (Lean, axiom-audited, no `sorry`): the claims about the Lean
-definitions. **Tested**: that the Rust implements those definitions (6862 vectors, 24 mutants
-killed). **Not covered**: parsers, packs, rendering, the LSP (not written yet).
-
-## Develop
+To exercise the parser or run the current CLI from a checkout:
 
 ```sh
-scripts/gate            # fmt, clippy, tests, cargo tauten check, Lean proofs + vectors, kernel mutants
-scripts/gate --fast
+cargo test -p deburr-syntax
+cargo run -p deburr -- --version
 ```
 
-Needs the pinned Rust toolchain, `cargo-tauten` 0.6.0, `elan`/Lean (pinned in
-`proofs/lean-toolchain`). See [CONTRIBUTING.md](CONTRIBUTING.md), [GOVERNANCE.md](GOVERNANCE.md),
-[AGENTS.md](AGENTS.md), [docs/RELEASING.md](docs/RELEASING.md). Licence: MIT.
+## What `check` is designed to do
+
+Read user-level tool configuration, not shell scripts or editor plugins. Match a file to
+an embedded tool definition (a *pack*), then check its keys against what that tool and
+version understand. A file that matches no pack should produce no finding.
+
+`check` is designed to write nothing and make no network requests. An unknown tool
+version, or one outside a pack's verified range, must not fail a run by itself.
+The [0.1.0 milestone](https://github.com/deburr-dev/deburr/milestone/2) tracks the first
+end-to-end TOML checks; version probing and editor integration come later.
+
+## Development
+
+Use the pinned Rust and Lean toolchains and `cargo-tauten` 0.6.0. Run `scripts/gate`
+for the project checks or `scripts/gate --fast` to omit mutant calibration.
+See the [proof guide](proofs/README.md) for the boundary between proofs and tests, the
+[RFC index](docs/rfcs/README.md) for design decisions, and [CONTRIBUTING.md](CONTRIBUTING.md)
+to pick up an issue. [MIT license](LICENSE).
