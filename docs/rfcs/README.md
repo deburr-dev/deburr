@@ -56,7 +56,8 @@ that each index row agrees with its file.
 | [Local packs and pack trust](2026-12-04-local-packs-and-trust.md) | 2026-12-04 | accepted | partial | [#10](https://github.com/deburr-dev/deburr/issues/10) |
 | [Pack format 1](2026-12-05-pack-format-1.md) | 2026-12-05 | accepted | complete | [#11](https://github.com/deburr-dev/deburr/issues/11) |
 | [Diagnostics and the wire contract](2026-12-05-diagnostics-and-wire.md) | 2026-12-05 | accepted | complete | [#12](https://github.com/deburr-dev/deburr/issues/12) |
-| [Checking Gripsack workspaces](2026-12-05-gripsack-workspaces.md) | 2026-12-05 | draft | not-started | [#68](https://github.com/deburr-dev/deburr/issues/68) |
+| [Checking Gripsack workspaces](2026-12-05-gripsack-workspaces.md) | 2026-12-05 | accepted | complete | [#68](https://github.com/deburr-dev/deburr/issues/68) |
+| [Gripsack edit authority and lock-derived versions](2026-12-05-gripsack-edits-and-versions.md) | 2026-12-05 | draft | not-started | [#69](https://github.com/deburr-dev/deburr/issues/69), [#70](https://github.com/deburr-dev/deburr/issues/70) |
 | [JSON, JSONC and YAML projections](2026-12-05-json-jsonc-yaml-projections.md) | 2026-12-05 | draft | not-started | [#29](https://github.com/deburr-dev/deburr/issues/29) |
 | [Local JSON Schema import into pack format 1](2026-12-05-local-schema-import.md) | 2026-12-05 | draft | not-started | [#27](https://github.com/deburr-dev/deburr/issues/27) |
 | [First-party version probes and project target versions](2026-12-05-first-party-version-probes.md) | 2026-12-05 | draft | not-started | [#25](https://github.com/deburr-dev/deburr/issues/25) |

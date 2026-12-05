@@ -10,8 +10,14 @@ pub enum Command {
     Check(CheckArgs),
 }
 
+pub struct PlanArgs {
+    pub file: String,
+    pub environment: Option<String>,
+}
+
 pub struct CheckArgs {
     pub home: Option<String>,
+    pub plan: Option<PlanArgs>,
     pub paths: Vec<String>,
     pub versions: BTreeMap<String, String>,
     pub json: bool,
@@ -41,12 +47,15 @@ pub fn parse(args: Vec<String>, stdin: impl Read) -> Result<Command, String> {
 fn check_args(mut args: impl Iterator<Item = String>, stdin: impl Read) -> Result<Command, String> {
     let mut options = CheckArgs {
         home: None,
+        plan: None,
         paths: Vec::new(),
         versions: BTreeMap::new(),
         json: false,
         fail_on: Sev::Error,
     };
     let (mut saw_layout, mut request) = (false, false);
+    let mut plan_file = None;
+    let mut gripsack = None;
     while let Some(arg) = args.next() {
         if arg == "--" {
             options.paths.extend(args);
@@ -70,16 +79,28 @@ fn check_args(mut args: impl Iterator<Item = String>, stdin: impl Read) -> Resul
             "--layout" if !saw_layout => {
                 saw_layout = true;
                 let mode = value()?;
-                options.home = if mode == "live" {
-                    None
-                } else {
-                    Some(
-                        mode.strip_prefix("home=")
-                            .filter(|dir| !dir.is_empty())
-                            .ok_or("layout must be live or home=DIR")?
-                            .to_owned(),
-                    )
-                };
+                match mode.as_str() {
+                    "live" => {}
+                    "gripsack" => gripsack = Some(None),
+                    _ if let Some(env) = mode.strip_prefix("gripsack=")
+                        && crate::plan::valid_name(env) =>
+                    {
+                        gripsack = Some(Some(env.to_owned()));
+                    }
+                    _ if let Some(dir) = mode.strip_prefix("home=")
+                        && !dir.is_empty() =>
+                    {
+                        options.home = Some(dir.to_owned());
+                    }
+                    _ => return Err("layout must be live, home=DIR or gripsack[=ENV]".into()),
+                }
+            }
+            "--gripsack-plan" if plan_file.is_none() => {
+                let file = value()?;
+                if file.is_empty() {
+                    return Err("--gripsack-plan requires a filename or -".into());
+                }
+                plan_file = Some(file);
             }
             "--tool-version" => {
                 let pair = value()?;
@@ -111,6 +132,9 @@ fn check_args(mut args: impl Iterator<Item = String>, stdin: impl Read) -> Resul
         }
     }
     if request {
+        if gripsack.is_some() || plan_file.is_some() {
+            return Err("--request conflicts with Gripsack layout and plan inputs".into());
+        }
         if saw_layout || !options.paths.is_empty() || !options.versions.is_empty() {
             return Err("--request conflicts with paths, --layout and --tool-version".into());
         }
@@ -118,6 +142,13 @@ fn check_args(mut args: impl Iterator<Item = String>, stdin: impl Read) -> Resul
         options.paths = decoded.paths;
         options.versions = decoded.tool_versions;
         options.home = decoded.layout.map(|v| v.home);
+    } else if gripsack.is_some() || plan_file.is_some() {
+        let environment = gripsack.ok_or("--gripsack-plan requires --layout gripsack[=ENV]")?;
+        let file = plan_file.ok_or("Gripsack layout requires --gripsack-plan FILE or -")?;
+        if options.paths.len() != 1 || options.paths.iter().any(String::is_empty) {
+            return Err("Gripsack layout requires exactly one explicit workspace root".into());
+        }
+        options.plan = Some(PlanArgs { file, environment });
     } else if options.paths.is_empty() {
         options.paths.push(".".into());
     } else if options.paths.iter().any(String::is_empty) {

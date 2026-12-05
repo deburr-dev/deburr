@@ -14,10 +14,12 @@ use deburr_model::{
 };
 
 mod discover;
+mod plan;
 mod render_data;
 mod walk;
 
 pub use discover::Layout;
+pub use plan::{LayoutSkip, PlanReport, PlanRow, WorkspaceRead, check_plan};
 
 /// Enumerate distinct, regular files and read their original bytes without writes.
 /// Missing/unreadable explicit paths and partial directory enumeration are errors.
@@ -47,6 +49,7 @@ fn check_file(
     path: String,
     bytes: &[u8],
     caller: Option<&String>,
+    fixes: bool,
 ) -> Result<(FileRecord, Vec<Diagnostic>), String> {
     u32::try_from(bytes.len()).map_err(|e| format!("{path} exceeds u32 byte bounds: {e}"))?;
     let manifest = pack.manifest();
@@ -79,7 +82,8 @@ fn check_file(
         Some(text) => {
             let (tree, errors) = deburr_syntax::parse(file.format, text);
             if errors.is_empty() {
-                let walk = walk::Walk::run(&tree, &file.root, version.as_ref().unwrap_or(hi))?;
+                let walk =
+                    walk::Walk::run(&tree, &file.root, version.as_ref().unwrap_or(hi), fixes)?;
                 (walk.finds, walk.protected, true)
             } else {
                 // Recovery can reinterpret private text as ordinary keys. Do not generate
@@ -118,6 +122,35 @@ pub fn check(
     let mut paths = fs.discover(paths)?;
     paths.sort_unstable();
     paths.dedup();
+    let inputs = paths.into_iter().map(|path| {
+        let Some((pack, file)) = discover::match_file(&path, layout, &selected)? else {
+            return Ok(None);
+        };
+        let bytes = fs.read(&path)?;
+        Ok(Some(Input {
+            pack,
+            file,
+            path,
+            bytes,
+        }))
+    });
+    report(inputs, versions, fail_on, true)
+}
+
+struct Input<'a> {
+    pack: &'a Pack,
+    file: &'a File,
+    path: String,
+    bytes: Vec<u8>,
+}
+
+/// Consume one input at a time in source path order. `None` is a distinct unmatched file.
+fn report<'a>(
+    inputs: impl Iterator<Item = Result<Option<Input<'a>>, String>>,
+    versions: &BTreeMap<String, String>,
+    fail_on: Sev,
+    fixes: bool,
+) -> Result<(Report, u8), String> {
     let mut report = Report {
         schema: "deburr.diagnostics/v1",
         engine: env!("CARGO_PKG_VERSION"),
@@ -129,18 +162,23 @@ pub fn check(
     };
     let mut used = BTreeSet::new();
     let mut highest = None;
-    for path in paths {
-        let Some((pack, file)) = discover::match_file(&path, layout, &selected)? else {
-            // Bounded by the length of the discovered-path vector.
+    for input in inputs {
+        let Some(Input {
+            pack,
+            file,
+            path,
+            bytes,
+        }) = input?
+        else {
+            // Bounded by the number of distinct sources.
             report.skipped = report.skipped.saturating_add(1);
             continue;
         };
         let id = u32::try_from(report.files.len())
             .map_err(|e| format!("too many checked files: {e}"))?;
         let manifest = pack.manifest();
-        let bytes = fs.read(&path)?;
         let (record, diagnostics) =
-            check_file(pack, file, path, &bytes, versions.get(&manifest.id))?;
+            check_file(pack, file, path, &bytes, versions.get(&manifest.id), fixes)?;
         for d in &diagnostics {
             highest = Some(highest.map_or(d.severity, |s: Sev| s.max(d.severity)));
             let count = match d.severity {

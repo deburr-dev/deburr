@@ -10,6 +10,10 @@ pre-1.0 and Linux x86_64 only.
   ([#89](https://github.com/deburr-dev/deburr/issues/89)).
 
 ### Added
+- Check a Gripsack 1.0 deployment plan with `--layout gripsack=ENV --gripsack-plan FILE`.
+  Definitions match destinations; findings point to bytes in the selected workspace sources.
+  Unsupported fragments are skipped, and no fix or version is inferred from a plan
+  ([#68](https://github.com/deburr-dev/deburr/issues/68)).
 - Maintainers can preview pack refresh notifications and explicitly request one reusable tracker
   or a range-only proposal with regenerated fixture provenance. Scanning still defaults to
   read-only ([#28](https://github.com/deburr-dev/deburr/issues/28)).

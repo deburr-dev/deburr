@@ -60,8 +60,27 @@ errors (`DBR-S001`, including duplicate keys). The [kernel](docs/spec/kernel.md)
 has proofs about its Lean definitions; its Rust mirror is tested against generated
 vectors. Parsing, pack accuracy and rendering are tested, not proved.
 
-The [Gripsack plan adapter](docs/rfcs/2026-12-05-gripsack-workspaces.md) is a
-proposal. `home=DIR` is not a substitute for a layered Gripsack workspace.
+## Check a Gripsack workspace
+
+Run from the Gripsack home workspace. Capture one environment's plan outside the
+workspace, and check only if the producer succeeded:
+
+```sh
+(
+  plan=$(mktemp) || exit 2
+  trap 'rm -f "$plan"' EXIT
+  grip --home lock --check &&
+    grip plan work --json --locked > "$plan" &&
+    deburr check --layout gripsack=work --gripsack-plan "$plan" .
+)
+```
+
+Replace `work` with the environment you plan to deploy. A Helix destination such
+as `~/.config/helix/config.toml` selects the Helix pack, but the diagnostic names
+the **workspace source** that supplies it, including a winning `home.work/` layer
+or explicit `[files]` entry. Deburr never opens the deployed file or starts `grip`.
+Blocks are skipped with a reason; no edit or lock-derived version is offered.
+See the [read-only layout contract](docs/rfcs/2026-12-05-gripsack-workspaces.md).
 
 ## Development
 

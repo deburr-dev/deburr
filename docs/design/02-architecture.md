@@ -373,14 +373,13 @@ Three levels, each complete on its own.
 | **1. A check before apply** | A **post-1.0 Gripsack RFC**, not a 1.0 hook | A generic hook could run a declared check before changes. Gripsack 1.0 hooks run **after** apply; they cannot prevent it. |
 | **2. Diagnostics through `grip check`** | A separate Gripsack RFC | A host can eventually supply paths and known versions and consume `deburr.diagnostics/v1`. No pack concept or deburr-specific severity policy belongs in Gripsack. |
 
-For the proposed Gripsack layout, use the selected environment's `plan.destinations`,
+For the read-only Gripsack layout, use the selected environment's `plan.destinations`,
 not a recursive scan of `home/`. Match packs by managed **destination** but read and
 report byte spans at the **workspace source**. Skip tool trees and blocks the pack
 cannot check as fragments. A link, copy or store object is never an edit target.
-Resolve locked versions by exposed command in that environment, not by workspace
-tool name. Absent or ambiguous commands and sources without a version stay unknown.
-See the [integration RFC](../rfcs/2026-12-05-gripsack-workspaces.md) for the adapter
-and refusal cases; these are not capabilities of today's `--version` binary.
+The [read-only layout contract](../rfcs/2026-12-05-gripsack-workspaces.md) covers the
+adapter and its refusal cases. Locked versions and safe editing are
+[separate proposals](../rfcs/2026-12-05-gripsack-edits-and-versions.md).
 
 Supervision rules gripsack already learned and should apply at levels 1 and 2 (CHANGELOG
 "Bounded protocol supervision"): a deadline, stderr drained concurrently, exit 2 or a malformed

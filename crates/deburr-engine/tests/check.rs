@@ -1,6 +1,6 @@
 use std::{collections::BTreeMap, sync::LazyLock};
 
-use deburr_engine::{FsRead, Layout, PackSource, check};
+use deburr_engine::{FsRead, Layout, PackSource, PlanRow, WorkspaceRead, check, check_plan};
 use deburr_kernel::{verdict::Sev, version::Version};
 use deburr_model::{
     Pack, compile, load_embedded,
@@ -41,7 +41,7 @@ key.box = { src = "s:doc", key.pin = { type = "string", secret = true } }
 key.entries = { src = "s:doc", key.builtin = "bool", each = "int" }
 [file.overlap]
 format = "toml"
-match = ["demo.overlap.toml"]
+match = ["demo.overlap.toml", "{home}/.other"]
 [file.overlap.root]
 src = "s:doc"
 type = "table"
@@ -71,6 +71,74 @@ impl FsRead for Inputs<'_> {
             .map(|(_, text)| text.to_vec())
             .ok_or_else(|| format!("unreadable: {path}"))
     }
+}
+
+impl WorkspaceRead for Inputs<'_> {
+    fn display(&self, source: &str) -> Result<String, String> {
+        Ok(format!("checkout/{source}"))
+    }
+
+    fn read_source(&self, source: &str) -> Result<Vec<u8>, String> {
+        self.read(source)
+    }
+}
+
+fn mapped(destination: &str, source: &str) -> PlanRow {
+    PlanRow::File {
+        destination: destination.into(),
+        source: source.into(),
+    }
+}
+
+#[test]
+fn projected_checks_use_workspace_sources_once_in_source_order() {
+    let rows = vec![
+        mapped("~/.demo", "z/base"),
+        mapped("~/.config/demo/z.toml", "z/base"),
+        mapped("~/.config/demo/b.toml", "a/winner"),
+        mapped("~/demo.project.toml", "unmatched"),
+        mapped("~/.wrong/demo/z.toml", "unmatched"),
+        mapped("~/notes", "z/base"),
+        PlanRow::Skip(deburr_engine::LayoutSkip {
+            destination: "~/.fragment".into(),
+            reason: "block fragment",
+        }),
+        mapped("/runner/.config/demo/b.toml", "absolute"),
+    ];
+    let run = check_plan(
+        &Inputs(&[("z/base", b"scrollof = 1"), ("a/winner", b"old = 2")]),
+        &Packs,
+        rows,
+        &BTreeMap::from([("demo".into(), "3".into())]),
+        Sev::Error,
+    )
+    .unwrap();
+    assert_eq!(run.status, 1);
+    let r = run.report;
+    assert_eq!(r.skipped, 1);
+    assert_eq!(r.summary.files_checked, 2);
+    assert_eq!(codes(&r), [Code::D001, Code::K001]);
+    assert_eq!(r.diagnostics[0].file, "checkout/a/winner");
+    assert_eq!(r.diagnostics[1].file, "checkout/z/base");
+    assert!(
+        r.diagnostics
+            .iter()
+            .all(|d| d.fix.is_none() && d.help.is_some())
+    );
+    assert_eq!(
+        run.layout_skips
+            .iter()
+            .map(|s| s.destination.as_str())
+            .collect::<Vec<_>>(),
+        ["/runner/.config/demo/b.toml", "~/.fragment"]
+    );
+}
+
+#[test]
+fn incompatible_destinations_refuse_before_reading_the_source() {
+    let rows = vec![mapped("~/.demo", "shared"), mapped("~/.other", "shared")];
+    let error = check_plan(&Inputs(&[]), &Packs, rows, &BTreeMap::new(), Sev::Error).unwrap_err();
+    assert!(error.contains("ambiguous") && error.contains("shared"));
 }
 
 fn run(

@@ -1,6 +1,6 @@
 //! The process boundary: the offline CLI receives only input, output and read-only ports.
 use deburr_cli::{Command, USAGE};
-use deburr_host::{Embedded, Filesystem};
+use deburr_host::{Embedded, Filesystem, Workspace, open_plan_file};
 use std::{
     env,
     io::{self, IsTerminal, Write},
@@ -41,17 +41,31 @@ fn run() -> Result<u8, String> {
             0
         }
         Command::Check(args) => {
-            let fs = Filesystem::new()?;
-            let layout = fs.layout(args.home.as_deref())?;
-            deburr_cli::check(
-                &fs,
-                &Embedded::load()?,
-                &layout,
-                &args,
-                &mut stdout,
-                &mut stderr,
-                color,
-            )?
+            let packs = Embedded::load()?;
+            if let Some(plan) = &args.plan {
+                let rows = if plan.file == "-" {
+                    deburr_cli::decode_plan(io::stdin().lock(), plan.environment.as_deref())
+                } else {
+                    let input = open_plan_file(&plan.file)?;
+                    deburr_cli::decode_plan(input, plan.environment.as_deref())
+                }?;
+                let [root] = args.paths.as_slice() else {
+                    return Err("Gripsack layout requires exactly one workspace root".into());
+                };
+                deburr_cli::check_plan(
+                    &Workspace::open(root)?,
+                    &packs,
+                    rows,
+                    &args,
+                    &mut stdout,
+                    &mut stderr,
+                    color,
+                )?
+            } else {
+                let fs = Filesystem::new()?;
+                let layout = fs.layout(args.home.as_deref())?;
+                deburr_cli::check(&fs, &packs, &layout, &args, &mut stdout, &mut stderr, color)?
+            }
         }
     };
     stdout
