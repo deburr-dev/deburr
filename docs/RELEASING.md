@@ -51,8 +51,19 @@ published tag or asset. Never publish to crates.io.
 
 ## Gripsack 1.0 consumer check (once 0.1.0 is published)
 
-Use Gripsack 1.0 and a disposable **project** workspace, not the user's home workspace. Put
-this in `gripsack.toml`:
+Use the actual qualified tarball as the expected digest:
+
+```sh
+python3 scripts/verify_gripsack_release.py dist/deburr-0.1.0-x86_64-unknown-linux-musl.tar.gz
+```
+
+This **post-publication** check locks the named GitHub tag in a temporary home/project,
+checks asset/strip/command/libc inference, then verifies `grip run -- deburr check` on
+a clean input, a typo with a byte span, and an incomplete check. It never calls `apply`.
+Pass `--grip /path/to/grip` when the system default is not Gripsack 1.0. The first
+lock may download; this command is not an offline product qualification gate.
+
+For a user's workspace, the equivalent `gripsack.toml` declaration is:
 
 ```toml
 [tools]
