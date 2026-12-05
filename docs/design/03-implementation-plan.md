@@ -17,11 +17,11 @@ exit and non-goals, in the style of gripsack's milestone descriptions. Sizes are
 | **M0** (no release) | Settle the design questions that code can settle; **kernel specified and proved in Lean, mirrored in Rust** | Repository, gate, Lean proofs, `deburr-kernel`, draft RFCs, decision records |
 | **0.1.0** | A useful TOML linter for five tools, with exact spans | CLI, human + JSON output, embedded packs |
 | **0.2.0** | Version-aware verdicts and machine-fed packs | `since`/`removed`, version resolution, JSON Schema importer, watcher v2 |
-| **0.3.0** | The formats dotfiles really use | JSON/JSONC, YAML, gitconfig, ssh_config; layouts; SARIF; pre-commit |
+| **0.3.0** | The formats used by the owner's dotfiles | JSON/JSONC, YAML, RON and argument files; layouts; SARIF; pre-commit |
 | **0.4.0** | Local packs and pack trust | `[[pack]]` in `deburr.toml`, pinned hashes, interactive approval, `--locked` |
 | **0.5.0** | In the editor | `deburr lsp`, `--fix` |
 | **0.6.0** | Trust in the tables | Oracle qualification, corpus ratchet, status page; gripsack level 0 documented and exercised |
-| **0.7.0–0.9.x** | Breadth and hardening | KDL, semantic rules, more packs, fuzz campaign, performance budgets |
+| **0.7.0–0.9.x** | Breadth and hardening | Semantic rules, demand-driven formats and packs, fuzz campaign, performance budgets |
 | **1.0.0** | Frozen contracts | See §7 |
 
 There is no registry (D4). Freshness is delivered by engine releases, with the new pack model and
@@ -62,8 +62,12 @@ drafted for (1) architecture and tiers, (2) pack format 1, (3) freshness and loc
   `deburr-syntax` TOML → `Tree` and span laws → `deburr-model` pack admission → `deburr-engine`
   walk (K001, K002, T001, T002, D001, S001) → kernel `position`, `suggest`, `order`, `exit` →
   human and JSON renderers → `deburr check`, `deburr explain`, `deburr packs list`.
-- **Packs:** helix, starship, atuin, tuicr (D-0006; was: helix, alacritty, starship, atuin, jj) (all TOML; all have old packs and fixtures to
-  port; they span the three "on unknown key" behaviours).
+- **Packs:** helix, starship, atuin, tuicr and strop (D-0006/7). Port the first four from their old
+  packs and fixtures; generate strop's pack from its source and exercise a real strop config.
+- **First Gripsack use:** package one static musl archive with an inferable command. Keep the
+  first-release read-only plan adapter ([#68](https://github.com/deburr-dev/deburr/issues/68))
+  separate from lock-sourced versions (0.2) and source-only editing (0.5). The later example in
+  Gripsack's own repository is not a prerequisite for invoking the first release.
 - **Port, do not rewrite, the test corpus:** the 473 fixture files at `353d4500^` are MIT and the
   owner's. Their `expected.json` is regenerated with byte spans and reviewed once.
 - **Exit:** the five packs pass their fixtures and laws L1, L2, L4, L6, L8; `cargo tauten check`
@@ -75,7 +79,9 @@ drafted for (1) architecture and tiers, (2) pack format 1, (3) freshness and loc
 
 - Per-key `since`/`removed`/`deprecated`; kernel `version` and `verdict` with their claims.
 - Version resolution: flag, `deburr.toml`, probe (per the Q4 decision), unknown.
-- `deburr pack import` (JSON Schema subset) and re-derivation of starship and jj; add mise, yazi.
+- In a Gripsack environment, join lock entries by exposed command, not workspace tool name;
+  a missing or versionless provider is unknown ([#70](https://github.com/deburr-dev/deburr/issues/70)).
+- `deburr pack import` (JSON Schema subset), re-derivation of starship and addition of yazi.
 - Watcher v2 (`scripts/packs_watch`, run weekly on the local machine; opens bot PRs and per-pack issues with `gh`): schema regeneration PRs, source-diff issues, verified-range
   bump PRs ([01](01-definitions-freshness.md) §8).
 - **Exit:** law L3 holds for every pack; a pack regenerated from a schema is byte-identical in CI;
@@ -83,14 +89,13 @@ drafted for (1) architecture and tiers, (2) pack format 1, (3) freshness and loc
 
 ### 0.3.0: more formats, more places to run
 
-- JSON/JSONC, YAML, INI/gitconfig, ssh_config parsers with their projections.
-- Packs: **git** (keys from `git help --config` per version, types curated), **ssh**, zed, lazygit,
-  gh, plus the YAML/JSON packs worth porting from the old set (gh-dash, glow, superfile, …) by the
-  §5 criteria.
+- JSON/JSONC and YAML parsers; RON for gitui and the argument-file format for bat.
+- Packs: lazygit, gh-dash, gitui, bat, Claude Code settings and oh-my-posh (D-0006/7).
+  Git and ssh are not first-party targets unless the owner adopts them.
 - Layouts: `live`, `home=DIR`, `chezmoi`, `stow`. Inline suppressions with reasons.
 - SARIF, GitHub annotations, a `pre-commit` hook definition, a GitHub Action wrapper.
-- **Exit:** `deburr check --layout home=…` on the owner's dotfiles repository (`tknawara-dotfiles`)
-  has zero false positives, each earlier one a fixture.
+- **Exit:** `deburr check --layout home=…` on both owner dotfiles repositories has zero false
+  positives, each earlier one a fixture ([#59](https://github.com/deburr-dev/deburr/issues/59)).
 
 ### 0.4.0: local packs and pack trust
 
@@ -108,7 +113,9 @@ drafted for (1) architecture and tiers, (2) pack format 1, (3) freshness and loc
 
 - `deburr-lsp` machine: diagnostics, hover, completion, code actions; tapes replayed in tests.
 - `--fix` for `Safe` fixes; `--fix --unsafe` for `MaybeIncorrect`.
-- Editor setup pages for Helix, Neovim, Zed, VS Code (a thin extension only if needed).
+- Never edit a Gripsack destination, including a copy that looks like an ordinary file;
+  source-only routing or refusal is required before enabling fixes ([#69](https://github.com/deburr-dev/deburr/issues/69)).
+- Editor setup pages for Helix, Neovim and strop ([#60](https://github.com/deburr-dev/deburr/issues/60)).
 - **Exit:** editing a helix config in Helix shows diagnostics from `deburr lsp` with correct
   ranges on a line containing non-ASCII text (`POS-*` in practice).
 
@@ -127,7 +134,7 @@ drafted for (1) architecture and tiers, (2) pack format 1, (3) freshness and loc
 
 ### 0.7.0–0.9.x: breadth and hardening
 
-- KDL (zellij, niri), further semantic rules (`DBR-X`), packs by demand.
+- Further semantic rules (`DBR-X`) and packs for tools the owner uses. Zellij, Niri and KDL are not deliverables through 1.0 (D-0010).
 - Fuzz campaign on every parser and on pack loading; fixes become corpus entries.
 - Mutation testing of `deburr-engine` and `deburr-model` to a recorded score.
 - Performance and size budgets measured and gated (targets to confirm by measurement: a 200-file
@@ -172,10 +179,13 @@ community or Later. The criteria above order the waves inside that list.
 |---|---|---|---|---|---|---|
 | 0.1 | helix | `config.toml`, `languages.toml` | TOML | source (serde structs), book | yes (reference pack) | Strict tool: best oracle; reference fixtures |
 | 0.1 | starship | `starship.toml` | TOML | published JSON Schema per tag | yes (partial) | First `derived` pack; large surface |
-| 0.1 | atuin | `config.toml`, `themes/*.toml` | TOML | annotated default `config.toml` | yes | Quiet about unknown keys (confirm S6) |
+| 0.1 | atuin | `config.toml`, `themes/*.toml` | TOML | annotated default `config.toml` | yes | Warned on unknown keys in normal loading at 18.25.1; explicit config check rejected them (D-0009) |
 | 0.1 | tuicr | `config.toml` | TOML | source | yes | Small surface |
 | 0.1 | strop | `config.toml` | TOML | our own source (`docs/editor.md`) | no | Work tool (D-0007); the owner's own editor, so its pack can be generated from strop's source and reach `oracle` cheaply |
 | 0.2 | yazi | `yazi.toml`, `theme.toml` | TOML | published JSON Schemas | yes | Importer coverage |
+| 0.2 | herdr | `config.toml` | TOML | upstream versioned configuration reference and defaults | no | Owner priority; [#71](https://github.com/deburr-dev/deburr/issues/71) |
+| 0.2 | tuios | `config.toml` | TOML | upstream config docs and parser | no | Owner priority; [#72](https://github.com/deburr-dev/deburr/issues/72) |
+| out of scope at v1.11.0 | Flyline | `configs/shell/interactive.bash` | Bash, not a pack input | upstream settings commands | no | No standalone settings file identified in this setup (D-0010); revisit if its input changes |
 | 0.3 | lazygit | `config.yml` | YAML | JSON Schema (upstream) | no | YAML path |
 | 0.3 | gh-dash | `config.yml` | YAML | docs/source | yes | YAML path |
 | 0.3 | gitui | `key_bindings.ron`, `theme.ron` | RON | source | no | Needs a RON parser with spans |

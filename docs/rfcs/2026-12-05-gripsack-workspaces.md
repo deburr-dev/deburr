@@ -1,0 +1,115 @@
+---
+rfc: "2026-12-05-gripsack-workspaces"
+title: "Checking Gripsack workspaces"
+status: draft
+implementation: not-started
+authors:
+  - codex
+created: 2026-12-05
+updated: 2026-12-05
+issue: https://github.com/deburr-dev/deburr/issues/68
+milestone: "0.1.0"
+supersedes: []
+superseded_by: []
+blocked_on: []
+---
+
+# RFC: Checking Gripsack workspaces
+
+## Decision proposed
+
+Check the **workspace that would be deployed**, not the home on the machine running deburr. For [#68](https://github.com/deburr-dev/deburr/issues/68), consume one externally produced Gripsack 1.0 home plan per environment. The destination chooses the pack; the workspace source supplies the bytes and is the diagnostic path. Ship no write or editor action as part of that slice. [#69](https://github.com/deburr-dev/deburr/issues/69) governs edit authority, including outside this layout; [#70](https://github.com/deburr-dev/deburr/issues/70) governs optional lock-derived versions.
+
+The upstream reference here is `gripsack-dev/gripsack` at **`8ff37fb41b1b61e1fa1f38b0746aff4f1a6e0d2a`**, not the behavior of a `grip` found on PATH: [CLI and the plan v1 envelope][cli], [layers][machines], [deployment][deploy], [lock v1][lock], [command inference][select]. These are proposed deburr invocations, not capabilities of a released binary.
+
+In an isolated home with that revision (`grip 1.0.0`), `plan default --json --locked` and `plan work --json --locked` mapped `~/.config/helix/config.toml` to `home/.config/helix/config.toml` and `home.work/.config/helix/config.toml` respectively. The plans also contained a copy from `configs/history.toml`, a `.profile` block and a tool link. After `grip lock --check`, `grip run -- deburr --version` ran `deburr 0.0.1`: the path tool was named `checker`, exposed the command `deburr`, and recorded **no tool version**. This exercises the upstream inputs and command distinction, not the proposed deburr layout, a release asset or an apply.
+
+## One invocation, one environment
+
+In an isolated Gripsack **home workspace** (its root is the current directory in this example), with a qualified 1.0 producer and `plan_file` a caller-owned temporary file outside the workspace:
+
+```sh
+grip --home lock --check &&
+  grip plan laptop --json --locked > "$plan_file" &&
+  grip run -- deburr check --layout gripsack=laptop --gripsack-plan "$plan_file" --format json .
+```
+
+`lock --check` asks offline whether the lock answers the declarations. A nonzero producer status stops the caller; a failed producer's stdout is not a partial plan. `plan` is home-only: `-C` does **not** turn an arbitrary checkout into the home workspace. A CI fixture must configure its own isolated home workspace. Deburr neither discovers nor starts `grip`, completes a lock, probes executables, runs hooks, applies a generation, writes a cache, nor opens the network. Producing the file or preparing a pinned tool belongs outside `deburr check`.
+
+- Exactly one positional workspace root; a relative plan filename is relative to the invocation directory, **not** that root. `--gripsack-plan -` reads one UTF-8 Gripsack JSON object to EOF. `--layout gripsack=ENV` requires an exact `plan.environment` match (`default` is a name). Bare `--layout gripsack` uses the supplied plan's environment, not a machine guess. A second environment needs a second invocation and report. The caller pairs the root with a plan it produced there: v1 has no workspace identifier, source digest or generation token.
+- Never sniff stdin. `--request -` is already the strict [`deburr.request/v1`](2026-12-05-diagnostics-and-wire.md#request-and-recovery) decoder. Reject **any** combination of `--request` with these layout/plan inputs (including a plan from a file). Accept neither a naked plan as a request nor a `plan` member in request v1. Hosts can pass `--tool-version` explicitly with the layout CLI, not by sending two frames down one pipe. A future combined host request needs a separately selected contract.
+- Require the `diagnostics` and `plan` members of the successful envelope, integer `plan.format = 1`, and the required v1 fields/types and consistent nullable row shapes in [the upstream table][cli]. Allow additive members; reject unsupported format, malformed/duplicate keys or destinations, contradictory or unsupported row semantics, producer errors, trailing data or missing plan. Do not replay upstream diagnostic text into a lint report. A refusal is status **2**, reason on stderr, no completed JSON frame; never fall back to walking `home/` or live files. Valid reports retain the [normal 0/1 threshold](2026-12-05-diagnostics-and-wire.md#severity-exit-and-privacy).
+
+## Proof obligations before implementation
+
+The initial layout projects external paths and bytes, not new standing, severity, ordering or exit rules. Keep [SPAN, POS, VER, VRD and EXIT](../spec/kernel.md); test the projection, not a claim that Lean proved the filesystem or Gripsack's producer. For #70's new decision, first specify a pure unique-command/provider choice on validated candidate IDs and optional parsed versions in `proofs/Deburr/`: `some` implies exactly one eligible active provider of that command with a usable release version; zero, ambiguous (even equal versions), ineligible or unversioned providers never return a version. Permuting entries cannot change the result. Generate vectors including an ineligible colliding provider, then mirror in `deburr-kernel` and calibrate a first-match mutant. Do not remove an unversioned match before testing uniqueness. Host-side identity observations for #69 are tested, not proved; any new edit-authorization decision must similarly be specified Lean-first with refusal on unknown evidence.
+
+## Turning rows into inputs (#68)
+
+Do not reconstruct the overlay. In the upstream [machine fixture][machine-test], `home/.bashrc` supplies the default block; `home.laptop/.bashrc` replaces its content on `laptop`, which also inherits `home.work/`. In the same test, `[environments.work.files]` maps `~/.gitconfig` to `conf/gitconfig`. Given that winning row, match `~/.gitconfig` and locate findings at `conf/gitconfig`, **not** `.gitconfig` under a guessed `home.work/`. Expanded tree mappings are already individual destinations. Do not include a hidden base file, merge files from two environments, or read the live destination to fill a gap.
+
+| Desired row in `plan.destinations[]` | Check |
+|---|---|
+| `kind=file` or `executable`, `tool=null`, `mode=link` or `copy` | Match the logical destination. If a supported file definition matches, read the regular workspace source once. The executable bit is not permission to execute a file; scripts with no matching definition stay unmatched. |
+| `mode=block` | A source fragment, not the entire destination. Only a file definition and parser explicitly supporting that fragment **without surrounding content** may emit findings, with spans into the fragment. Pack format 1 has no such declaration. Skip blocks in the initial slice, with an explanation; no whole-file parse, merge, required-key rule or fix. |
+| `kind=symlink` | Skip the link as a source; do not follow it to another workspace, store object or home file. This differs from a regular source deployed in **mode** `link`. |
+| `kind=tool`, `tool` set | Tool-tree contents and exposed commands are not workspace config. Do not open `source` (which may even be the empty tree path); command rows can supply #70 evidence only. |
+| `kind=null, source=null, tool=null` | Current-generation-only destination. No desired input. Do not reopen a removed/restored path. |
+
+`action` describes a deployment preview, not a lint filter: check a desired supported source even when `action=nothing` or a destination has drift. Never act on `takes_over`, `pending`, `hooks` or `unprobed`. Match normalized `~/P` in the target home namespace (`~/.config/P` against `{config}/P` for the default XDG layout). A normalized absolute destination is **data**, not a filename to open: match only within an explicitly known target root; otherwise skip and explain. Never import the runner's HOME/XDG mapping for another machine, match by basename, or interpret shell/environment expansions. Source paths are nonempty normalized workspace-relative UTF-8 paths: reject absolute paths, NUL, empty/`.`/`..` components before opening anything.
+
+The edge pins the explicitly supplied workspace directory (including a user-selected link to the workspace itself). Open selected sources beneath that directory, refusing symlink traversal, special nodes, crossings into Gripsack state and replacements that invalidate the observed source identity. Do not use `canonicalize` plus a later unguarded open. A missing/unreadable matched source or a planned regular file now replaced by a symlink means the check is incomplete (2), not a skip. Neither the destination nor a tool-tree path is an alternate source. Input confinement is not authenticity: a caller must trust the checkout and the producer it pairs with it.
+
+`files[].path`, diagnostic `file`, labels and byte offsets refer to exactly the workspace source checked (relative to the invocation if reached by relative path); no resolved store name. Identical checks of one source are reported once. If two destinations would check one source under different file definitions or version contexts, refuse the ambiguous projection instead of issuing incompatible edits or two meanings for one v1 path. Keep v1 `skipped` a count of distinct unmatched files, not a count of deployment rows. Unsupported blocks and other excluded rows can be explained separately: a human skip note for a block; in JSON, an additive `layout_skips` list of `{destination,reason}` in destination order, not synthetic lint findings. Nothing skipped fails a run by itself. Initial Gripsack-mode reports have `fix:null`.
+
+## What a plan cannot authorize (#69)
+
+A desired link can be an **install** over a currently absent path; a desired copy can be **drift** over a foreign regular file. Conversely a just-removed plan entry need not be absent from the current generation. `action=nothing`, equal bytes and a matching filename are not certificates of present ownership. In [Gripsack's deployment contract][deploy], the owned stable link has a specific target through `current`; an arbitrary link resolving into state is **unsafe to edit**, not proof Gripsack owns it. A copy is a normal inode. Replacing a managed link via rename is as unsafe as opening through it; editing the copy creates drift. A block never grants ownership of the containing file.
+
+- For `fix`, `--fix` or editor edits, in **any** layout, deny both mutation and replacement of managed/suspect destinations, state (`$GRIPSACK_HOME`, default `~/.local/share/gripsack`), generations/current, private areas and store objects, including aliases through a parent symlink or hard link. Do not suggest chmod, unlinking, editing a displaced copy or using `--take-over`. A plan is a deny signal, not a permit list; absence from it is not positive evidence a live path is unmanaged. `grip status PATH` is human text in 1.0; do not scrape it or assume `status --json` exists.
+- For a live file, direct the user to the unique workspace source **only** if the source, destination, environment and checked bytes can be bound together. Recheck the source itself; never transplant spans from drifted live bytes. If identity, current ownership (particularly copies), or mapping is unavailable, explain why deburr cannot safely redirect or edit; offer source-layout checking instead. Do not fall back to a live write outside layout mode.
+- A later source edit needs a positively identified ordinary workspace source distinct from every protected object/destination, a fresh unambiguous mapping for the intended environment, and an unchanged checked document. Check directory/leaf identities and contents again at the edit boundary, refuse multiply linked sources and paths that can be swapped or escaped; do not claim a check-then-write sequence closes a race. With no guarded operation that meets those conditions, **make no edit**. Read-only checking never waits for edit authority.
+- LSP: never emit an edit for the live URI or a store URI, including for a copy. Invalidate mappings/actions when the plan, root, environment, manifest/lock, source identity or open document version changes. A saved plan alone cannot detect an intervening `apply`. Only offer a versioned workspace-source edit for the exact checked buffer with independently fresh mapping and guarded identity; if freshness or client-side application safety cannot be established, publish diagnostics on the checked source and **no code action**. Do not open or modify another buffer on the user's behalf. This draft does not promise automatic safe edits from Gripsack 1.0 state.
+
+## Version evidence, not installation detection (#70)
+
+The layout never probes this machine. A caller can already assert versions; otherwise early read-only checking needs no lock reader. For optional lock resolution, the producer supplies a **paired snapshot**: successful `lock --check` and `plan ENV --json` for the same immutable checkout, selected environment and unchanged lock bytes. Deburr must not discover a neighboring lock and assume it belongs to an old plan. For automation the caller can bind the bytes by digest at capture and pass `--gripsack-lock SHA256` with the plan: read only `gripsack.lock` under the specified root and compare that digest. The flag asserts common origin; a digest alone does not attest that two files were produced together. Without the pairing, do not use lock evidence. Interactive consumers must invalidate the pair on change. No update, solve, download or local `--version` fallback.
+
+1. Read TOML `version = 1`, `[[tool]]`, unique workspace `name`, `source`, resolved `version` where present and `[tool.linux-x86_64].bin` (**command → program path**). Respect [v1 reader validity and additive fields][lock]. A lock is for *all* environments and does not record membership. Never choose its first matching tool, use a pack id as a lock key, or infer a command from `bin`'s value.
+2. Obtain the pack's command from admitted, reviewed data (`tool.probe.bin` is a spelling in pack format 1, not permission to invoke it); absent a known command, return unknown. Join **this plan's** desired tool row for `~/.local/bin/COMMAND` (`kind=tool`, `mode=link`, named `tool`, concrete `source`) with the uniquely named lock block, requiring `bin[COMMAND]` to equal that tool-relative source. These are [the target environment's published commands][env], including inherited tools, not all `kind=tool` rows: a whole tree, data file, arbitrary `[files]` alias, current-only row or same basename elsewhere cannot establish an exposed command. No evidence from another environment or the host PATH.
+3. Confirm the locked release actually versions the program in question: for `github:` the known upstream product and its exact release tag; for `conda:` the known **primary package** and its resolved package version. Use reviewed upstream/package-to-command identity, not the user-chosen tool name. An arbitrary renamed executable or a command bundled from a different package is not such evidence. The public [dotfiles manifest][dots] exposes `ruff` from a Python environment; Python's version is **not** Ruff's version. Do not try to deduce per-file package ownership from Conda's dependency list. Without a confirmed product/command association return unknown.
+4. Pass only the complete resolved version string to the existing numeric-dotted parser (including accepted leading `v`); no slicing suffixes from tags, clipping prereleases or using the requirement after `@`. In the upstream [example lock][lock-example], `rg` joins to tool `ripgrep`, not an entry named `rg`; its release is `14.1.1`. `python` has `source="conda:python@3.13"` but resolved `version="3.13.1"`. In [every-source.lock][lock-sources] `jq` is a `url:` download: `1.7.1` in a URL is not a version fact. `git:` revs (even a tag in the declaration), `url:`, `path:`, absent/OS commands, empty `bin`, unsupported source, unparseable version, wrong environment, ambiguous matches **even at the same version**, and missing/stale/unusable lock evidence all produce **unknown** from this resolver. A syntactically invalid or unsupported lock yields no partial confirmations. Explain discarded optional evidence without treating it as a config finding. An invalid *plan* is different: there is then no layout to check.
+
+Caller-supplied versions still outrank project evidence; an explicit deburr project version takes precedence over this inferred project input. No host probe fills an unknown in this mode. If no other input resolves it, report `tool_version:null`, `version_source:"unknown"`, `standing:"assumed-version"`. Standing by itself never fails the run (L3); actual syntax or pack findings can. A known locked version is a target version, not proof of what the user's shell actually runs.
+
+**Wire choice before first release.** The [wire RFC](2026-12-05-diagnostics-and-wire.md#compatibility-and-reversibility) currently defines a closed `version_source` enum. Recommend that the owner amend the **unreleased** v1 schema to include `gripsack-lock` before it ships: the consumer can distinguish native lock evidence without selecting another protocol. No frame should claim that source until #70 implements the join. Until agreed, the accepted v1 contract stands. A host that independently resolves and explicitly passes a version is genuinely `caller`; a native lock read is not. If v1 has already shipped without this variant, do not silently add it, relabel it as `probe`, or pretend it came from `deburr.toml`: version the breaking change explicitly. The read-only layout needs no wire change.
+
+## Delivery and rejection tests
+
+`deburr-cli` owns exclusivity, envelope decoding and streams; `deburr-engine` projects validated rows and resolves versions against admitted pack data; `deburr-host` supplies bounded read-only file/identity capabilities. No Gripsack crate, manifest evaluator or spawn port is added to `check`. Not changing Gripsack is intentional: [#61](https://github.com/deburr-dev/deburr/issues/61) separately qualifies `grip run -- deburr check …` as an ordinary pinned tool; pre-apply checks or native diagnostic ingestion would be Gripsack-owner decisions, not a side effect of this RFC.
+
+| Gate (proposed, not run) | Consumer-visible result |
+|---|---|
+| #68, after the check/report CLI: capture a successful 1.0 plan in a disposable home. Use the upstream [plan JSON example][plan-test] and [machine example][machine-test]; add a small synthetic matched config with non-ASCII bytes before a typo in the winning layer and an explicit `[files]` mapping. Repeat for default and laptop. | Reports select by destination; slicing the **source** bytes yields the bad key. Hidden layers, tool trees, symlink leaves, unsupported blocks and current-only paths have no findings. A `nothing` row still gets linted. Source mapped incompatibly twice refuses. |
+| Wrong format, unsupported enum, duplicate destination/key, wrong env, source traversal, swapped source symlink, inaccessible matched source, producer failure, stdin request/plan collision. Add a harmless future member. | Failures cannot produce a clean frame or trigger fallback. The additive member does not change findings. In a read-only/no-network sandbox with no `grip` executable the saved-plan check still works and changes neither workspace, home nor state. |
+| #69, before any write surface: fixture with a live `current` link, a regular copy and a foreign regular file with identical bytes, block with user lines, nested symlink/hard-link aliases and a destination no longer desired. Change the generation, source, or document version between diagnosis and action. | Neither live bytes nor link targets, store, generations or foreign files change. Uncertain identity has no edit; no stale LSP `WorkspaceEdit`. A permitted future source edit changes only the checked workspace source and exact range. |
+| #70, after proof/adapter work: use both linked public lock fixtures with plan rows for two environments, renamed providers, inherited command, mismatched program path, unversioned competitor, other Conda package's command, unsupported/malformed lock, mismatched digest, suffix tag and absent OS tool. | Only the active unique confirmed GitHub/Conda version reaches standing. The others remain unknown; no probes or version-only status 1. Schema fixtures must distinguish an actual caller assertion from a native lock lookup and preserve every already-shipped reader. |
+
+Walking `home/` is still useful for a plain mirror, but cannot implement these fixtures. Reimplementing Gripsack's layer rules or parsing its terminal text gives deburr a second, drifting planner. Automatically launching a binary from PATH would also confound offline checking with external discovery. A future upstream interface binding a workspace, generation, source identity and guarded edit could justify relaxing edit refusal; a richer stable environment/command contract could simplify the lock join. Neither is assumed here.
+
+## Decision log
+
+- 2026-12-05: proposed for #68, #69 and #70. No implementation or owner acceptance.
+- 2026-12-05: [groomed](2026-12-05-gripsack-workspaces-grooming.md); separated plan input from request stdin, desired mappings from edit authority, and lock evidence from wire provenance. Owner decision requested on the read-only boundary and subsequent native lock interface.
+
+[cli]: https://github.com/gripsack-dev/gripsack/blob/8ff37fb41b1b61e1fa1f38b0746aff4f1a6e0d2a/docs/spec/cli.md
+[machines]: https://github.com/gripsack-dev/gripsack/blob/8ff37fb41b1b61e1fa1f38b0746aff4f1a6e0d2a/docs/spec/machines.md
+[deploy]: https://github.com/gripsack-dev/gripsack/blob/8ff37fb41b1b61e1fa1f38b0746aff4f1a6e0d2a/docs/spec/deploy.md
+[lock]: https://github.com/gripsack-dev/gripsack/blob/8ff37fb41b1b61e1fa1f38b0746aff4f1a6e0d2a/docs/spec/lock.md
+[select]: https://github.com/gripsack-dev/gripsack/blob/8ff37fb41b1b61e1fa1f38b0746aff4f1a6e0d2a/docs/spec/select.md
+[env]: https://github.com/gripsack-dev/gripsack/blob/8ff37fb41b1b61e1fa1f38b0746aff4f1a6e0d2a/docs/spec/env.md
+[plan-test]: https://github.com/gripsack-dev/gripsack/blob/8ff37fb41b1b61e1fa1f38b0746aff4f1a6e0d2a/e2e/test_plan_check.py
+[machine-test]: https://github.com/gripsack-dev/gripsack/blob/8ff37fb41b1b61e1fa1f38b0746aff4f1a6e0d2a/e2e/test_machines.py
+[dots]: https://github.com/gripsack-dev/gripsack/blob/8ff37fb41b1b61e1fa1f38b0746aff4f1a6e0d2a/crates/gripsack-manifest/tests/fixtures/ok/rfc-dotfiles.toml
+[lock-example]: https://github.com/gripsack-dev/gripsack/blob/8ff37fb41b1b61e1fa1f38b0746aff4f1a6e0d2a/crates/gripsack-manifest/tests/fixtures/lock/ok/rfc-example.lock
+[lock-sources]: https://github.com/gripsack-dev/gripsack/blob/8ff37fb41b1b61e1fa1f38b0746aff4f1a6e0d2a/crates/gripsack-manifest/tests/fixtures/lock/ok/every-source.lock

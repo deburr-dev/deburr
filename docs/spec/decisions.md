@@ -119,3 +119,78 @@ display). The third-party list of the crate is exactly `toml`. What building it 
   the 190 TOML fixtures of the deleted griplint crate (`353d4500^`), 19 of them malformed on
   purpose. No strop user config exists on this machine, so none is included.
 
+## D-0009 (2026-12-05): use more than exit status for config oracles (S6, #53)
+
+All fifteen inputs below are syntactically valid TOML. Each control made a non-default value
+visible, so a successful `--help`, a version probe, or a parser that only read raw TOML cannot
+explain the result. Each mutant changes just the control's key or its value. The classifications
+apply to **these versions, commands and fields**, not every section or release of a tool.
+
+| Binary and config field | Valid control | Typo (same value) | Wrong type (correct key) |
+|---|---|---|---|
+| Helix `hx` 25.07.1 (`a05c151b`), `[editor.statusline.mode]` | `normal = "S6HX"`: status line read `S6HX`. | `normla`: `Bad config: unknown field`, then prompted to continue with default config. | `normal = false`: `Bad config: invalid type`, expected a string; same prompt. Both rejected the config, **not** the editor session: after Enter the label was `NOR`; quitting exited 0 in all three cases. |
+| Starship 1.27.0 (`f8e4e21`), `[character]` | `success_symbol = "S6STAR"`: printed `S6STAR`. | `succesz_symbol`: warned `Unknown key`, suggested `success_symbol`, printed `❯`. | `success_symbol = false`: warned `invalid type` (expected a borrowed string), printed `❯`. All exited 0. |
+| Atuin 18.25.1 (`a4c2ee46`), root | `search_mode = "prefix"`: resolved value `prefix`, exit 0; `config check` also exited 0. | `search_mod`: warned `contains unrecognized settings`, resolved to `fuzzy`, exit 0. **Explicit** `config check` instead named the typo and exited 1. | `search_mode = [1]`: both commands failed to load client settings (deserialization of `search_mode`), exit 1; no resolved value. |
+| tuicr 0.30.0, root | `mouse = false`: opened the synthetic file without enabling terminal mouse reporting. | `mous`: TUI status line warned `Unknown config key 'mous', ignoring`; mouse reporting enabled. | `mouse = "false"`: TUI warned `Config key 'mouse' must be a boolean; ignoring value`; mouse reporting enabled. All three rendered the file and exited 0 on `:q`. |
+| strop 0.80.0, root | `tab_size = 7`: `strop config` reported `number 7` from `user`. | `tab_siz`: warned `unknown field`; reported `tab_size` 4, `default`. | `tab_size = "seven"`: warned `invalid type` (expected `usize`); reported 4, `default`. All exited 0. |
+
+**Replay (Linux x86_64).** We used the installed executable for each tool, mounted read-only
+in a new network-disabled Ubuntu container per input. No host home, repo, service socket or
+session store was mounted. Config, the synthetic input file and any tool-created state existed
+only on tmpfs. Use the actual `hx` ELF if the installation's `hx` is a launcher script. For
+identification, the measured executable SHA-256 prefixes were `6b5a2cefe9d4` (hx),
+`ffe0d199d030` (starship), `8e6a5004abc2` (atuin), `f7a272295b73` (tuicr), `8ea2af60b0cd`
+(strop). The pinned base image must already be local.
+
+```sh
+# casebox TOOL ELF CONFIG_PATH TOML COMMAND
+casebox() {
+  docker run --rm -it --pull=never --platform=linux/amd64 --network=none \
+    --read-only --cap-drop=ALL --security-opt=no-new-privileges --user=65534:65534 \
+    --tmpfs /tmp:rw,nosuid,nodev,mode=1777 \
+    --mount "type=bind,src=$(readlink -f "$2"),dst=/usr/local/bin/$1,readonly" \
+    ubuntu@sha256:168a88cc61bdd95c8f871e3903d4e0a525e340c2b28a70dadd6d1503ecc7c391 \
+    env -i HOME=/tmp/h TERM=xterm-256color LANG=C.UTF-8 PATH=/usr/local/bin:/usr/bin:/bin \
+    sh -ec 'mkdir -p "$HOME"; cd "$HOME"; mkdir -p "$(dirname "$1")";
+            printf "%s\n" "$2" > "$1"; eval "$3"' sh "$3" "$4" "$5"
+}
+casebox starship "$(command -v starship)" .config/starship.toml \
+  '[character]
+success_symbol = "S6STAR"' 'starship module character'
+```
+
+Use the same call shape with the table's TOML (include the section header if shown):
+
+- `hx`: `.config/helix/config.toml`; `hx -c .config/helix/config.toml`. Press Enter if it
+  rejects the config, inspect the label, then `:q!` and Enter.
+- `atuin`: `.config/atuin/config.toml`; `atuin config get --resolved search_mode` and,
+  separately, `atuin config check`. No login, shell-history import or sync.
+- `tuicr`: `.config/tuicr/config.toml`; `printf "test file\n" > sample.txt; tuicr --no-update-check --file sample.txt`.
+  Read the first screen before `:q` and Enter. Mouse-on emitted `ESC[?1000h` in the PTY
+  transcript; the control did not. A stderr-only oracle would miss the status-line warning.
+- `strop`: `.config/strop/config.toml`; `strop config`.
+
+For pack evidence, record the effective setting or visible fallback **and** the diagnostic
+channel, not just the process status. A typo can defeat the requested setting even when the
+program exits successfully. These observations inform pack defaults; they do not change a
+kernel severity or establish a verified version range.
+
+## D-0010 (owner, 2026-12-05): first-party tools through 1.0 (#47)
+
+Prioritize the tools in the owner's actual setup, including **herdr, tuios, Helix,
+strop, atuin and Flyline**. Zellij and Niri are not release targets; no milestone
+through 1.0 requires KDL. Keep the five-pack 0.1 slice, then use the same TOML
+reader for [herdr](https://github.com/deburr-dev/deburr/issues/71) and
+[tuios](https://github.com/deburr-dev/deburr/issues/72).
+
+Distinguish installation from fixtures. At the [personal dotfiles revision
+inspected](https://github.com/tknawara/dotfiles/tree/8319bd8576aeecf94bb0a87216f3c055d2625261),
+`configs/` includes Helix and atuin; `profiles/tools.ts` installs herdr and strop
+but there is no tracked config for either or for tuios. Use pinned upstream
+defaults unless a real user config is available; label the fixture's origin.
+Flyline is used via `flyline` commands in `configs/shell/interactive.bash`.
+The lock pins v1.11.0: its [settings guide](https://github.com/HalFrgrd/flyline/blob/bc658cff3919d6917986253be02ba1588a6843a3/README.md)
+persists commands in `.bashrc`; its [settings example](https://github.com/HalFrgrd/flyline/blob/bc658cff3919d6917986253be02ba1588a6843a3/examples/settings.sh)
+is shell code. No eligible data file was identified for this setup
+([#73](https://github.com/deburr-dev/deburr/issues/73)). Skip these fragments;
+do not source them or treat the optional JSONL history backend as configuration.

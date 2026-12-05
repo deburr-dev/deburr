@@ -1,7 +1,7 @@
 ---
 rfc: "2026-12-05-pack-format-1"
 title: "Pack format 1"
-status: draft
+status: accepted
 implementation: not-started
 authors:
   - codex
@@ -11,8 +11,7 @@ issue: https://github.com/deburr-dev/deburr/issues/11
 milestone: "0.1.0"
 supersedes: []
 superseded_by: []
-blocked_on:
-  - "Owner: adopt this format despite the measured line overhead?"
+blocked_on: []
 ---
 
 # RFC: Pack format 1
@@ -175,9 +174,10 @@ After owner acceptance:
 
 ## Unresolved questions
 
-**Owner:** Adopt this format despite the measured line overhead? The proposal prioritizes explicit table citations, literal-vs-wildcard lookup and reproducible compiled identity over byte-for-byte authoring brevity. If physical line parity is mandatory, revise the author form and repeat the same three comparisons before accepting; do not drop citations or report a successful S3 on the strength of a shorter snippet.
+None blocking implementation. S3 did not achieve physical line parity; the owner chose explicit table citations and reproducible compiled identity over that target.
 
 ## Decision log
 
 - 2026-12-05: drafted for [#11](https://github.com/deburr-dev/deburr/issues/11); no implementation or owner decision.
 - 2026-12-05: [groomed](2026-12-05-pack-format-1-grooming.md); separated local pins from compiled identity, specified the exact hash vector and recorded S3's negative line-count result. Remains draft.
+- 2026-12-05: **accepted by the owner** for the pack reader and first-party definitions, with the measured authoring overhead. Implementation is tracked in [#14](https://github.com/deburr-dev/deburr/issues/14).
