@@ -7,6 +7,7 @@ use deburr_kernel::exit::exit_status;
 use deburr_kernel::order::{Key, sort_keys};
 use deburr_kernel::position::{ColumnUnit, LineIndex};
 use deburr_kernel::span::Span;
+use deburr_kernel::suggest::{bounded_distance, suggest};
 use deburr_kernel::verdict::{self, Hit, Kind, Level, Sev, Supp};
 use deburr_kernel::version::{Standing, Version, standing};
 use std::collections::BTreeMap;
@@ -228,6 +229,10 @@ fn show_adm(a: &Admitted) -> String {
     format!("{}.{}.{}", u8::from(a.is_local), a.revision, d)
 }
 
+fn text_key(s: &str) -> &str {
+    if s == "_" { "" } else { s }
+}
+
 fn run(op: &str, args: &[&str]) -> String {
     match op {
         "pos" => {
@@ -337,6 +342,29 @@ fn run(op: &str, args: &[&str]) -> String {
             };
             admit::select(&l).map_or("none".to_owned(), |a| show_adm(&a))
         }
+        "distance" => bounded_distance(
+            text_key(args[0]),
+            text_key(args[1]),
+            args[2].parse().expect("limit"),
+        )
+        .map_or_else(|| "none".to_owned(), |d| d.to_string()),
+        "suggest" => {
+            let candidates = if args[1] == "-" {
+                Vec::new()
+            } else {
+                args[1].split(',').map(text_key).collect()
+            };
+            match suggest(
+                text_key(args[0]),
+                &candidates,
+                args[2].parse().expect("limit"),
+            ) {
+                Some("") => "_",
+                Some(s) => s,
+                None => "none",
+            }
+            .to_owned()
+        }
         other => panic!("unknown vector op {other}"),
     }
 }
@@ -385,6 +413,8 @@ fn rust_kernel_agrees_with_lean_on_every_vector() {
         "sort",
         "admit",
         "select",
+        "distance",
+        "suggest",
     ] {
         assert!(
             counts.get(op).copied().unwrap_or(0) > 0,

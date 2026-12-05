@@ -1,17 +1,17 @@
 # Spec: `deburr-kernel`
 
-Status: implemented in M0. Lean specification and proofs first (`proofs/`), Rust mirror second.
+Status: implemented (M0 foundation, 0.1 key suggestions). Lean specification and proofs first (`proofs/`), Rust mirror second.
 
 ## Purpose
 
 Every decision the linter makes that must not be wrong lives here as a total function over plain
 data: where a byte offset is, whether one tool version is older than another, how severe a finding
 is for the version in use, what an inline directive does, what the exit status is, whether a pack
-is trusted, which pack wins. No IO, no panics, no dependencies, `no_std`.
+is trusted, which pack wins, which key to suggest. No IO, no panics, no dependencies, `no_std`.
 
 ## Code
 
-`crates/deburr-kernel/src/{position,span,version,verdict,exit,order,admit}.rs`, each the mirror of
+`crates/deburr-kernel/src/{position,span,version,verdict,exit,order,admit,suggest}.rs`, each the mirror of
 `proofs/Deburr/<Module>.lean`. Rule: change the Lean first, prove, regenerate vectors
 (`scripts/proofs --write`), then change the Rust until `lean_vectors` passes.
 
@@ -54,6 +54,8 @@ code" yet; see `proofs/README.md`.)
 | ADM-3 | An incompatible pack (format or engine) is refused whatever the trust | `Admit.incompatible_refused` | `admit` |
 | ADM-4/5 | A pinned digest is admitted without asking; no pin and no approval means "needs approval", never silent admission | `Admit.pinned_admitted`, `untrusted_needs_approval` | `admit` |
 | SEL-1..4 | Selection returns a member that nothing outranks, is `none` iff there are no candidates, is unique, and does not depend on candidate order | `Admit.select_spec`, `select_none_iff`, `select_unique`, `select_perm` | `select` |
+| SUG-1 | A suggestion is a candidate of minimum distance within the inclusive limit; ties choose the lexicographically smallest UTF-8 byte sequence. No result iff all candidates are out of range; reordering or duplicating candidates cannot change the answer. | `Suggest.suggest_iff`, `suggest_none_iff`, `suggest_congr` | `suggest` |
+| SUG-2 | Distance is zero iff keys are equal; the bounded result is exactly the distance iff it meets the limit. | `Suggest.distance_zero_iff`, `bounded_iff` | `bounded_distance` |
 
 ## Interface
 
@@ -74,5 +76,9 @@ the end; a line past the last is the end of the document).
 - Pack trust replaces the registry of the seed design: embedded packs are trusted by the build;
   local packs by a pinned sha256 in config or a recorded interactive approval. See
   `docs/design/01-definitions-freshness.md` §6.
+- Suggestions use Levenshtein distance on UTF-8 bytes: insert, delete and substitute each cost
+  one. No case folding, normalization, transposition discount or implicit length cutoff. The
+  caller sets the maximum distance. Rust evaluates only a diagonal band of the recurrence and
+  reuses its two rows across candidates.
 - Known gaps, tracked as issues: no Aeneas extraction of the Rust yet; message ordering and digest
-  ordering are modelled as `Nat` in Lean; `suggest` (did-you-mean distance) is not in the kernel yet.
+  ordering are modelled as `Nat` in Lean.

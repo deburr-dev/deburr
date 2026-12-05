@@ -13,5 +13,6 @@ pub mod exit;
 pub mod order;
 pub mod position;
 pub mod span;
+pub mod suggest;
 pub mod verdict;
 pub mod version;

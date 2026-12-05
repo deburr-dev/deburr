@@ -52,7 +52,7 @@ overflow-checks = true        # TAU-H001
 
 | Crate | Tier, layer | Holds | May depend on (workspace) | Third-party (closed list, TAU-T003 `allowed-deps`) |
 |---|---|---|---|---|
-| `deburr-kernel` | `kernel`, `kernel` | Decisions, each mirroring a Lean module in `proofs/`: positions and spans, version order, version standing and verdict, severity layers and suppression, pack admission and selection, finding order, exit status (suggestion distance later) | none; `no_std` + `alloc` | none |
+| `deburr-kernel` | `kernel`, `kernel` | Decisions mirrored from Lean: positions, spans, suggestions, versions, verdicts, suppression, pack trust, finding order and exit status | none; `no_std` + `alloc` | none |
 | `deburr-syntax` | `core`, `syntax` | One parser per format producing the common spanned `Tree`; syntax errors as data. No capability parameters | kernel | `toml`; `saphyr-parser` planned for YAML. Other parser dependencies require their own RFC; no KDL dependency through 1.0 |
 | `deburr-model` | `core`, `model` | Pack reader and compiler, canonical pack bytes and digest, JSON Schema importer (later), `Diagnostic`/`Code`/`Report` as data, the rule table. No capability parameters. The trust decision itself is the kernel's `admit` | syntax, kernel | `sha2`, `serde`, `serde_json` (compiled-pack and wire frames only) |
 | `deburr-engine` | `core`, `engine` | Ports (traits) with in-memory fakes; drivers: discover, resolve tool and version, check, fix; semantic rules | model, syntax, kernel | `thiserror`, `globset` (or hand-written matcher; M0 decides) |
@@ -119,7 +119,7 @@ The claims, their Lean theorems and the Rust functions are in
 | `exit` | Findings and flags → exit status | `EXIT-1..4`, L3 end to end | `lean` + tested mirror |
 | `order` | Deterministic order of findings | `ORD-1..2` | `lean` + tested mirror |
 | `admit` | Pack admission (pin / approval / refusal) and selection | `ADM-1..5`, `SEL-1..4` | `lean` + tested mirror |
-| `suggest` | Bounded edit distance, best candidate | `SUG-1..2` | not started (issue) |
+| `suggest` | Thresholded byte edit distance, closest candidate with lexical tie-break | `SUG-1..2` | `lean` + tested mirror |
 
 Differences from the seed: `registry::admit/select` became pack trust over local files (D4);
 `VER` covers only the numeric dotted form (a suffix like `-rc1` is "not a version" and the verdict

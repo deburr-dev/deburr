@@ -10,7 +10,7 @@ repository `https://github.com/deburr-dev/deburr.git`, profile `linux-x64-truste
 |---|---|---|
 | `test` | offline dependency policy (architecture self-test and graph check, cargo deny), fmt, clippy `-D warnings`, `cargo test`, RFC front matter, docs checks | `scripts/gate --fast` (first half) |
 | `tauten` | `cargo tauten check`, baseline must be empty | `cargo tauten check` |
-| `proofs` | `scripts/proofs` (Lean theorems, axiom audit, vector drift) and the 24 kernel mutants | `scripts/proofs`, `python3 scripts/kernel_mutants.py` |
+| `proofs` | `scripts/proofs` (Lean theorems, axiom audit, vector drift) and kernel mutant calibration | `scripts/proofs`, `python3 scripts/kernel_mutants.py` |
 | `package` | `scripts/release prepare` and `verify`: static x86_64-unknown-linux-musl tarball, `.sha256`, `SHA256SUMS` in `dist/` | `scripts/release prepare` |
 
 ## Prepare the worker before qualification
