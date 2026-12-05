@@ -45,9 +45,10 @@ Decision logic goes in `deburr-kernel` **Lean first**: change `proofs/Deburr/*.l
 ## Check pack drift (weekly, maintainer only)
 
 Run `scripts/packs_watch` for all bundled packs, or pass one or more manifest paths, e.g.
-`scripts/packs_watch packs/atuin/pack.toml`. This separate Python 3.11+ command makes only GETs to
-`api.github.com`; `deburr check` stays offline. No checkout, pack hook, downloaded program, importer,
-issue, PR or file write is involved. An optional `GITHUB_TOKEN` raises GitHub's anonymous rate limit.
+`scripts/packs_watch packs/atuin/pack.toml`. This separate Python 3.11+ scanner defaults to GETs
+to `api.github.com`; `deburr check` stays offline. Scanning needs no checkout, writes no files and
+doesn't run pack hooks, download programs or open issues or PRs. An optional `GITHUB_TOKEN` raises
+GitHub's anonymous read rate limit.
 
 Each JSON output line describes one pack. `baseline` resolves the **upper verified release**;
 `sources` resolves each cited rev and its watched files. An older citation (e.g. tuicr's
@@ -69,7 +70,7 @@ least one `changed` pack; **2** means incomplete evidence (`unknown` takes prece
 pins, malformed responses, truncated trees, HTTP errors and resource limits are not clean scans.
 Each manifest has a 64-request / 64 MiB budget (16 MiB per response, 10-second socket timeout);
 one recursive tree query covers all watched paths at a commit. Investigate the reported error
-before relying on the result. Nothing schedules a scan, notifies upstream or proposes a refresh.
+before relying on the result. Nothing schedules a scan.
 
 For an offline investigation, `scripts/packs_watch --replay responses.json packs/atuin/pack.toml`
 reads a JSON object mapping API request paths to their response bodies; an absent response fails
@@ -77,6 +78,49 @@ without network fallback. Include `/repos/OWNER/REPO/tags?per_page=100&page=1` a
 pages through `[]`, `/repos/OWNER/REPO/git/commits/SHA` for each inspected commit, and
 `/repos/OWNER/REPO/git/trees/TREE_SHA?recursive=1` for its root tree.
 `python3 scripts/test_packs_watch.py` exercises this mode without GitHub access.
+
+### Preview or explicitly apply a maintainer action
+
+```sh
+scripts/packs_watch --plan atuin         # GET only: includes the tracker/PR decision
+scripts/packs_watch --notify atuin       # opt in to issue notification only
+scripts/packs_watch --propose-range helix # opt in to a range-only PR, if eligible
+```
+
+Use a trusted copy of the command. These modes accept **one bundled pack ID**, never a manifest,
+saved report or replay. They read the manifest from the current `main` of **deburr-dev/deburr**,
+scan upstream and recheck their evidence before publication. Incomplete evidence exits 2; a
+completed decision exits 0 (including deliberate no-action). Local checkouts, forks and their
+remotes cannot select the destination. Writes need a maintainer's `gh` credentials for github.com
+(issues/labels for notifications, contents and pull requests for proposals).
+
+For source/docs or a mixed pack such as Starship, `--notify` links each changed path at each
+transition, even a revert. It finds the exact `<!-- deburr-packs-watch:PACK -->` marker across
+open **and closed** issues; an ambiguous or untrusted marker needs human review. Previously linked
+diffs, including those already in [the original Atuin issue](https://github.com/deburr-dev/deburr/issues/85),
+need no write. New evidence appends to the tracker in `Packs`; one closed as completed
+can be reopened, but `declined` or `not_planned` decisions are respected. Human notes are
+never replaced. Unchanged, unknown and no-new-release scans do not open issues.
+Creation/commenting reserves a temporary, unique `deburr-watch-lock-<pack-id-hash>` repository **label**
+so independent writers cannot race. A held label stops another writer. After an interrupted or
+ambiguous write, first stop other writers, inspect the issue and comments on GitHub, then remove
+only that reservation manually and rerun `--plan`. Never blindly delete a live lock.
+
+`--propose-range` requires `git`, the pinned Rust toolchain and a primed Cargo cache. It clones
+public deburr `main` into a temporary directory, builds deburr with `--frozen`, matches the base
+fixtures, and captures candidate fixtures with the rebuilt binary. Only the pack revision, upper
+bound and regenerated digest/revision provenance may differ. A fixture behaviour change, stale
+citation or symlink evidence needs manual review. No pack table, source pin, oracle, upstream
+program or caller worktree is touched. Publication creates `packs/PACK` only if absent; an exact
+interrupted proposal can be resumed. An occupied branch is never overwritten, an open PR is
+not duplicated, and a closed PR for the same evidence isn't resubmitted. Inspect a stale branch
+manually. The command never merges or force-pushes. Run the full gate and applicable real-tool
+oracle before merging; fixture replay alone is not an upstream oracle.
+
+There is **no schema table proposal** without an accepted, implemented and qualified importer
+([#27](https://github.com/deburr-dev/deburr/issues/27)). A changed schema-only pack reports
+`blocked-importer-27`; mixed manually reviewed packs get a review issue, not invented tables.
+Scheduling and sustained observations remain part of [#28](https://github.com/deburr-dev/deburr/issues/28).
 
 ## Send the PR
 
