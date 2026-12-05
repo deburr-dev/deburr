@@ -6,6 +6,10 @@ pre-1.0 and Linux x86_64 only.
 ## [Unreleased]
 
 ### Added
+- Check the primary `config.toml` for herdr 0.9.5 and tuios 0.10.1
+  ([#71](https://github.com/deburr-dev/deburr/issues/71), [#72](https://github.com/deburr-dev/deburr/issues/72)).
+  Command settings are inert data. The tuios definition does not follow includes or drop-ins
+  or report unknown fields in its case-insensitive structures.
 - `deburr check`, `deburr explain` and `deburr packs list` work from source on Linux x86_64.
   The checker reads live paths or a `home=DIR` mirror, reports byte-spanned human or
   diagnostics/v1 output, and accepts explicit tool versions or a request/v1 document.

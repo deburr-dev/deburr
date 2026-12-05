@@ -14,15 +14,17 @@ import tomllib
 PACKS = Path(__file__).resolve().parents[1] / "packs"
 # Installed paths are inputs to the test, not derived from the matchers under test.
 CONFIG = Path("home/.config")
-LOCATIONS = {tool: CONFIG / tool for tool in ("atuin", "helix", "strop", "tuicr")}
+LOCATIONS = {tool: CONFIG / tool for tool in ("atuin", "helix", "herdr", "strop", "tuicr", "tuios")}
 LOCATIONS["starship"] = CONFIG
 INSTALLED = {
     CONFIG / "starship.toml",
     CONFIG / "atuin/config.toml",
     CONFIG / "helix/config.toml",
     CONFIG / "helix/languages.toml",
+    CONFIG / "herdr/config.toml",
     CONFIG / "strop/config.toml",
     CONFIG / "tuicr/config.toml",
+    CONFIG / "tuios/config.toml",
 }
 
 

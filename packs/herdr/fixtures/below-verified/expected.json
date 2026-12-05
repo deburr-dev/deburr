@@ -1,0 +1,60 @@
+{
+  "diagnostics": [
+    {
+      "code": "DBR-K001",
+      "column": 1,
+      "end": 41,
+      "end_column": 13,
+      "end_line": 3,
+      "file": "home/.config/herdr/config.toml",
+      "fix": {
+        "applicability": "maybe-incorrect",
+        "edits": [
+          {
+            "end": 41,
+            "start": 29,
+            "text": "version_check"
+          }
+        ]
+      },
+      "help": "did you mean `version_check`?",
+      "labels": [],
+      "line": 3,
+      "message": "unknown key `version_chek` in [update]",
+      "notes": [
+        "herdr 0.9.4 (caller)"
+      ],
+      "rule": "unknown-key",
+      "severity": "warning",
+      "standing": "unverified-version",
+      "start": 29
+    }
+  ],
+  "engine": "0.2.0",
+  "files": [
+    {
+      "pack_revision": 1,
+      "path": "home/.config/herdr/config.toml",
+      "standing": "unverified-version",
+      "tool": "herdr",
+      "tool_version": "0.9.4",
+      "version_source": "caller"
+    }
+  ],
+  "packs": [
+    {
+      "id": "herdr",
+      "revision": 1,
+      "sha256": "2a1fe7648cf100a9cf7a577ace9c580aabe35bacc30c29fac0f1e2f218493b02",
+      "source": "embedded"
+    }
+  ],
+  "schema": "deburr.diagnostics/v1",
+  "skipped": 0,
+  "summary": {
+    "errors": 0,
+    "files_checked": 1,
+    "infos": 0,
+    "warnings": 1
+  }
+}

@@ -1,0 +1,8 @@
+[hosts."build.box"]
+addr = "build.invalid"
+
+[dock.custom."local.cell"]
+command = "fixture-command-not-installed"
+
+[keybindings.script]
+"with.dots" = ["prefix+g"]

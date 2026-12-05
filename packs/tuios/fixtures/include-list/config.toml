@@ -1,0 +1,4 @@
+include = ["never-followed.toml", "?machine.toml"]
+
+[tailscale]
+include = ["work-*"]

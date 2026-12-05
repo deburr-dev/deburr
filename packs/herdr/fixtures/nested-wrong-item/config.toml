@@ -1,0 +1,2 @@
+[ui.sidebar.agents.rows_by_agent]
+claude = [["agent"], "workspace"]

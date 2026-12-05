@@ -1,0 +1,51 @@
+{
+  "diagnostics": [
+    {
+      "code": "DBR-T001",
+      "column": 11,
+      "end": 15,
+      "end_column": 16,
+      "end_line": 1,
+      "file": "home/.config/tuios/config.toml",
+      "fix": null,
+      "help": null,
+      "labels": [],
+      "line": 1,
+      "message": "expected one of the declared types",
+      "notes": [
+        "tuios 0.10.1 (caller)"
+      ],
+      "rule": "wrong-type",
+      "severity": "error",
+      "standing": "verified",
+      "start": 10
+    }
+  ],
+  "engine": "0.2.0",
+  "files": [
+    {
+      "pack_revision": 1,
+      "path": "home/.config/tuios/config.toml",
+      "standing": "verified",
+      "tool": "tuios",
+      "tool_version": "0.10.1",
+      "version_source": "caller"
+    }
+  ],
+  "packs": [
+    {
+      "id": "tuios",
+      "revision": 1,
+      "sha256": "d3cfabc6fe2b0fd776f47bca5037e33dfe7f0a3ccb7abb93ebbc8c53ef408d14",
+      "source": "embedded"
+    }
+  ],
+  "schema": "deburr.diagnostics/v1",
+  "skipped": 0,
+  "summary": {
+    "errors": 1,
+    "files_checked": 1,
+    "infos": 0,
+    "warnings": 0
+  }
+}

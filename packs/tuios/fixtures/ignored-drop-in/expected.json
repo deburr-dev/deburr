@@ -1,0 +1,14 @@
+{
+  "diagnostics": [],
+  "engine": "0.2.0",
+  "files": [],
+  "packs": [],
+  "schema": "deburr.diagnostics/v1",
+  "skipped": 1,
+  "summary": {
+    "errors": 0,
+    "files_checked": 0,
+    "infos": 0,
+    "warnings": 0
+  }
+}

@@ -1,0 +1,5 @@
+[keybindings]
+leader_key = "ctrl+g"
+
+[debug]
+show_key_events = false

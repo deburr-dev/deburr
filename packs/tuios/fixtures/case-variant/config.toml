@@ -1,0 +1,5 @@
+[KEYBINDINGS]
+LeAdEr_KeY = "ctrl+g"
+
+[debug]
+SHOW_KEY_EVENTS = false

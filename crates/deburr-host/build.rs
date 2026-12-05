@@ -1,7 +1,9 @@
 use std::{env, error::Error, fs, path::PathBuf};
 
 // This list is the distribution's admission boundary, not a runtime pack search.
-const BUILTINS: [&str; 5] = ["atuin", "helix", "starship", "strop", "tuicr"];
+const BUILTINS: [&str; 7] = [
+    "atuin", "helix", "herdr", "starship", "strop", "tuicr", "tuios",
+];
 
 fn main() {
     if let Err(error) = compile_packs() {

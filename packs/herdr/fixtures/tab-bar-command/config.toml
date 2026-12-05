@@ -1,0 +1,2 @@
+[ui]
+tab_bar_right = [{ type = "command", command = "herdr-fixture-not-an-executable", interval_seconds = 120, timeout_seconds = 2 }]

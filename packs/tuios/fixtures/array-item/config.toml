@@ -1,0 +1,2 @@
+[daemon]
+agent_binaries = ["sample", 7]

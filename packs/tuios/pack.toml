@@ -1,0 +1,831 @@
+# tuios v0.10.1 (issue #72; deburr 0.2.0 pack). The release tag peels to
+# the commit below; both --version and the installed binary's Go build info agree.
+# Match only the primary Linux XDG user file. tuios merges recursive includes,
+# then non-hidden config.d/*.toml in lexical order, then config.toml. Tables
+# merge by key; scalar arrays replace; table arrays merge by name/key, with
+# disabled = true tombstones. Check the bytes of this file only: no file is
+# followed, no effective value inferred, no shell command or binding executed.
+# With no other layers a first run writes just startup.tiled and startup.daemon
+# set to true. An existing empty file need not behave like a first run.
+#
+# go-toml accepts mixed-case struct field names. Format 1 uses exact keys:
+# check canonical spellings, leave the struct remainders open rather than flag
+# working variants. Truly unknown struct fields are therefore not diagnosed.
+# The agent-row style map, in contrast, reads exact case-sensitive keys.
+# Check value shapes, not action names, commands, regular expressions, colors,
+# durations, host reachability, credentials, or cross-field conditions.
+# A single table header can populate a Go slice of structs; a TOML table node
+# cannot distinguish that header from an inline table (which the tool rejects).
+# Treat both as possible. Command type spelling is normalized by tuios, not an
+# exact enum. max_fps may be an integer or text; its text is not parsed here.
+#
+# Real-tool controls (fixtures/s6-*, one config at a time; no includes or drop-ins):
+#   tuios --version                  -> 0.10.1 [pure-Go backend]
+#   tuios config path                -> $XDG_CONFIG_HOME/tuios/config.toml
+#   tuios keybinds list --json       -> inspect choose_buffer in prefix_mode
+# Fresh HOME/XDG dirs, empty cwd and PATH with no executables; network namespace
+# had no external interface. An empty config listed the default ctrl+b chord.
+# Control: status 0, empty stderr, ctrl+g. Typo: same full listing and stderr;
+# no fallback. Wrong type: also status 0, but stderr said:
+#   Error loading config: failed to parse config file: toml: cannot decode TOML string into struct field config.DebugConfig.ShowKeyEvents of type bool
+#   Using default keybindings...
+# The listing matched the empty config (ctrl+b): the marker did NOT survive.
+# This is the list subcommand's fallback, not an assertion about every caller.
+# Other tables were reviewed against source, not exhaustively oracle-tested.
+pack = 1
+id = "tuios"
+revision = 1
+engine_min = "0.1.0"
+
+[tool]
+upstream = "Gaurav-Gosain/tuios"
+versioning = "semver"
+on-unknown = "ignores"
+probe = { bin = "tuios", args = "--version" }
+
+[coverage]
+verified = ["0.10.1", "0.10.1"]
+evidence = "reviewed"
+
+[source.code]
+kind = "source"
+rev = "f8b7820aa685b28295af46e1f32fb20b0d8461dc"
+watch = [
+    "cmd/tuios/keybinds_commands.go",
+    "docs/CONFIGURATION.md",
+    "go.mod",
+    "internal/config/agent_alerts.go",
+    "internal/config/agents.go",
+    "internal/config/agents_work.go",
+    "internal/config/command_keys.go",
+    "internal/config/constants.go",
+    "internal/config/copy_pipe.go",
+    "internal/config/dock.go",
+    "internal/config/glyphs.go",
+    "internal/config/hints.go",
+    "internal/config/hosts.go",
+    "internal/config/include.go",
+    "internal/config/launcher.go",
+    "internal/config/mail_alerts.go",
+    "internal/config/notify.go",
+    "internal/config/pane_grants.go",
+    "internal/config/panes.go",
+    "internal/config/paste_buffers.go",
+    "internal/config/pip.go",
+    "internal/config/plugins.go",
+    "internal/config/scratch.go",
+    "internal/config/screensaver.go",
+    "internal/config/screenshot.go",
+    "internal/config/sidebar_agent_row.go",
+    "internal/config/sidebar_custom.go",
+    "internal/config/sidebar_edges.go",
+    "internal/config/spotlight.go",
+    "internal/config/tailscale.go",
+    "internal/config/userconfig.go",
+    "internal/config/validation.go",
+    "internal/config/workspaces.go",
+    "internal/hooks/hooks.go",
+]
+
+[file.config]
+format = "toml"
+match = ["{config}/tuios/config.toml"]
+
+[file.config.root]
+src = "code:internal/config/userconfig.go#UserConfig"
+open = true
+key.hooks = { src = "code:internal/hooks/hooks.go#LoadFromConfig", each = { any = ["string", "[string]"], secret = true } }
+key.include = { src = "code:internal/config/include.go#includeList", any = ["string", "[string]"] }
+
+[file.config.root.key.agents]
+src = "code:internal/config/agents.go#AgentsConfig"
+open = true
+key.enabled = "bool"
+key.herdr_protocol = "string"
+key.host_program_status = "string"
+
+[file.config.root.key.agents.key.approvals]
+src = "code:internal/config/agents.go#ApprovalsConfig"
+open = true
+key.enabled = "[string]"
+key.hold_plans = "bool"
+key.hold_seconds = "int"
+
+[file.config.root.key.agents.key.approvals.key.risk]
+src = "code:internal/config/agents_work.go#RiskConfig"
+open = true
+key.builtin = "bool"
+key.panes_may_allow = "bool"
+
+[file.config.root.key.agents.key.approvals.key.risk.key.rule]
+
+[[file.config.root.key.agents.key.approvals.key.risk.key.rule.any]]
+src = "code:internal/config/agents_work.go#RiskRuleConfig"
+open = true
+key.disabled = { type = "bool", src = "code:internal/config/include.go#isTombstone" }
+key.name = "string"
+key.pattern = "string"
+key.tools = "[string]"
+
+[[file.config.root.key.agents.key.approvals.key.risk.key.rule.any]]
+
+[file.config.root.key.agents.key.approvals.key.risk.key.rule.any.item]
+src = "code:internal/config/agents_work.go#RiskRuleConfig"
+open = true
+key.disabled = { type = "bool", src = "code:internal/config/include.go#isTombstone" }
+key.name = "string"
+key.pattern = "string"
+key.tools = "[string]"
+
+[file.config.root.key.agents.key.checkpoints]
+src = "code:internal/config/agents_work.go#CheckpointsConfig"
+open = true
+key.enabled = "bool"
+key.keep = "int"
+key.max_untracked_mb = "int"
+
+[file.config.root.key.agents.key.permissions]
+src = "code:internal/config/pane_grants.go#PermissionsConfig"
+open = true
+key.grants = "[string]"
+key.mode = "string"
+
+[file.config.root.key.agents.key.queue]
+src = "code:internal/config/agents_work.go#QueueConfig"
+open = true
+key.max = "int"
+
+[file.config.root.key.agents.key.recap]
+src = "code:internal/config/agents_work.go#RecapConfig"
+open = true
+key.away = "string"
+key.mode = "string"
+key.test_patterns = "[string]"
+
+[file.config.root.key.appearance]
+src = "code:internal/config/userconfig.go#AppearanceConfig"
+open = true
+key.alt_drag = "bool"
+key.animation_speed = "int"
+key.animations_enabled = "bool"
+key.auto_enter_terminal_on_focus = { any = ["bool", "string"] }
+key.background = "string"
+key.border_focused_color = "string"
+key.border_focused_gradient = "string"
+key.border_gradient_angle = "int"
+key.border_style = { enum = ["", "rounded", "normal", "thick", "double", "block", "outer-half-block", "inner-half-block", "ascii", "hidden", "glyphs"], src = "code:internal/config/constants.go#BorderStyles" }
+key.border_unfocused_color = "string"
+key.click_to_type = { enum = ["", "single", "double", "off"] }
+key.clock_format = "string"
+key.confirm_quit = "bool"
+key.copy_on_select = "bool"
+key.desktop_background = "string"
+key.dim_foreground = "bool"
+key.dim_multifocus = "bool"
+key.dim_unfocused = "int"
+key.dock_background = "string"
+key.dock_compact = "bool"
+key.dock_mode_icon_terminal = "string"
+key.dock_mode_icon_tiling = "string"
+key.dock_mode_icon_window = "string"
+key.dock_pill_caps = "bool"
+key.dock_prefix_indicator = "string"
+key.dock_workspace_label_max = "int"
+key.dock_workspace_tab_format = "string"
+key.dock_workspace_tabs = "bool"
+key.dock_workspace_tooltip = "bool"
+key.dockbar_position = "string"
+key.drop_preview = "string"
+key.drop_preview_delay = "string"
+key.focus_follows_mouse = "bool"
+key.focus_follows_mouse_pause = { enum = ["", "off", "ctrl", "alt"] }
+key.gap = "int"
+key.git_dirty = "bool"
+key.global_session = "bool"
+key.glyphs = "string"
+key.hide_clock = "bool"
+key.hide_scrollbar = "bool"
+key.hide_window_buttons = "bool"
+key.image_symbols = "string"
+key.kitty_placeholders = "string"
+key.link_click = { enum = ["", "both", "ctrl", "shift", "off"], src = "code:internal/config/userconfig.go#LinkClickModes" }
+key.link_hover = "string"
+key.link_opener = "string"
+key.links = { enum = ["", "off", "marked", "all"], src = "code:internal/config/userconfig.go#LinkModes" }
+key.master_count = "int"
+key.master_grid = "bool"
+key.master_position = { enum = ["", "left", "right", "top", "bottom", "center"], src = "code:internal/config/constants.go#MasterPositions" }
+key.master_ratio = "int"
+key.max_fps = { any = ["int", "string"] }
+key.modal_dim = "int"
+key.motion = "string"
+key.new_window_follow_ssh = "bool"
+key.new_window_inherit_cwd = "bool"
+key.niri_click_reveals = "bool"
+key.niri_hover_reveals = "bool"
+key.niri_reverse_scroll = "bool"
+key.niri_scroll_cells = "int"
+key.nvim_navigation = "bool"
+key.pane_background = "string"
+key.panel_padding = "int"
+key.preferred_shell = "string"
+key.prefix_repeat_time = "int"
+key.right_click_opens_menu = "bool"
+key.scroll_column_max = "int"
+key.scroll_column_width = "int"
+key.scroll_lines = "int"
+key.scrollback_lines = "int"
+key.session_border = "bool"
+key.session_colors = "bool"
+key.shared_borders = "bool"
+key.show_clock = "bool"
+key.show_cpu = "bool"
+key.show_ram = "bool"
+key.sidebar_enabled = "bool"
+key.sidebar_position = "string"
+key.sidebar_show_counts = "bool"
+key.sidebar_show_glyphs = "bool"
+key.sidebar_show_windows = "bool"
+key.sidebar_width = "int"
+key.theme = "string"
+key.theme_light = "string"
+key.theme_transition = "string"
+key.theme_transition_duration = "int"
+key.tiling_scheme = { enum = ["", "spiral", "longest_side", "alternate", "smart_split"], src = "code:internal/config/userconfig.go#TilingSchemes" }
+key.whichkey_enabled = "bool"
+key.whichkey_position = "string"
+key.window_button_position = { enum = ["", "right", "left"], src = "code:internal/config/userconfig.go#WindowButtonPositions" }
+key.window_button_style = { enum = ["", "pill", "dots"], src = "code:internal/config/userconfig.go#WindowButtonStyles" }
+key.window_button_zoom = "bool"
+key.window_chrome_background = "string"
+key.window_title_align = "string"
+key.window_title_format = "string"
+key.window_title_position = "string"
+key.window_title_style = "string"
+key.word_characters = "string"
+key.wrap_lists = "bool"
+key.zen_mode = { enum = ["", "disabled", "always", "mouse"], src = "code:internal/config/userconfig.go#ZenModeModes" }
+key.zoom_animation = "bool"
+key.zoom_borderless = "bool"
+key.zoom_follows_focus = "bool"
+key.zoom_max_width = "int"
+key.zoom_size = "int"
+
+[file.config.root.key.appearance.key.scrollbar]
+src = "code:internal/config/userconfig.go#ScrollbarConfig"
+open = true
+key.style = { enum = ["", "thin", "track"], src = "code:internal/config/userconfig.go#ScrollbarStyles" }
+key.thumb = "string"
+key.tint = "string"
+key.track = "string"
+
+[file.config.root.key.appearance.key.selection]
+src = "code:internal/config/userconfig.go#SelectionConfig"
+open = true
+key.bg = "string"
+key.bold = "bool"
+key.copy_command = "string"
+key.copy_entry = "string"
+key.cursor_bg = "string"
+key.cursor_fg = "string"
+key.fg = "string"
+key.flash = "bool"
+key.flash_color = "string"
+key.flash_ms = "int"
+key.flash_style = "string"
+key.match_bg = "string"
+key.match_fg = "string"
+key.multi_format = "string"
+key.osc52_write = "string"
+key.search_bg = "string"
+key.search_fg = "string"
+
+[file.config.root.key.appearance.key.sidebar]
+src = "code:internal/config/userconfig.go#SidebarConfig"
+open = true
+key.agent_rest_fold = "string"
+key.background = "string"
+key.density = "string"
+key.editor = "string"
+key.enabled = "bool"
+key.file_actions = "bool"
+key.file_delete = "string"
+key.file_icon_colors = "bool"
+key.file_icons = "bool"
+key.folder_click = "string"
+key.header_case = "string"
+key.header_style = "string"
+key.marquee = "bool"
+key.position = "string"
+key.row_style = "string"
+key.sections = "string"
+key.show_agents = "bool"
+key.show_counts = "bool"
+key.show_glyphs = "bool"
+key.show_numbers = "bool"
+key.show_windows = "bool"
+key.subagent_collapse = "string"
+key.subagent_fields = "string"
+key.subagent_hide_finished = "string"
+key.subagent_max_rows = "int"
+key.subagent_rows = "string"
+key.tooltips = "bool"
+key.width = "int"
+key.workspaces = "string"
+
+[file.config.root.key.appearance.key.sidebar.key.agent_row]
+src = "code:internal/config/sidebar_agent_row.go#ParseSidebarAgentRow"
+key.tokens = "[string]"
+
+[file.config.root.key.appearance.key.sidebar.key.agent_row.each]
+src = "code:internal/config/sidebar_agent_row.go#parseTokenStyle"
+key.bold = "bool"
+key.dim = "bool"
+key.fg = "string"
+
+[file.config.root.key.appearance.key.sidebar.key.agent_row.each.key.rule]
+
+[[file.config.root.key.appearance.key.sidebar.key.agent_row.each.key.rule.any]]
+src = "code:internal/config/sidebar_agent_row.go#parseRule"
+open = true
+key.bold = "bool"
+key.contains = "string"
+key.dim = "bool"
+key.equals = "string"
+key.fg = "string"
+key.gt = { any = ["int", "float"] }
+key.ignore_case = "bool"
+key.lt = { any = ["int", "float"] }
+key.starts_with = "string"
+
+[[file.config.root.key.appearance.key.sidebar.key.agent_row.each.key.rule.any]]
+
+[file.config.root.key.appearance.key.sidebar.key.agent_row.each.key.rule.any.item]
+src = "code:internal/config/sidebar_agent_row.go#parseRule"
+open = true
+key.bold = "bool"
+key.contains = "string"
+key.dim = "bool"
+key.equals = "string"
+key.fg = "string"
+key.gt = { any = ["int", "float"] }
+key.ignore_case = "bool"
+key.lt = { any = ["int", "float"] }
+key.starts_with = "string"
+
+[file.config.root.key.appearance.key.sidebar.key.custom]
+src = "code:internal/config/sidebar_custom.go#SidebarCustomConfig"
+open = true
+key.command = "string"
+key.refresh = "string"
+key.title = "string"
+
+[file.config.root.key.appearance.key.sidebar.key.left]
+src = "code:internal/config/sidebar_edges.go#SidebarEdgeConfig"
+open = true
+key.enabled = "bool"
+key.sections = "string"
+key.session = "string"
+key.session_workspace = "int"
+key.subagent_collapse = "string"
+key.subagent_fields = "string"
+key.subagent_hide_finished = "string"
+key.subagent_max_rows = "int"
+key.subagent_rows = "string"
+key.width = "int"
+
+[file.config.root.key.appearance.key.sidebar.key.left.key.custom]
+src = "code:internal/config/sidebar_custom.go#SidebarCustomConfig"
+open = true
+key.command = "string"
+key.refresh = "string"
+key.title = "string"
+
+[file.config.root.key.appearance.key.sidebar.key.right]
+src = "code:internal/config/sidebar_edges.go#SidebarEdgeConfig"
+open = true
+key.enabled = "bool"
+key.sections = "string"
+key.session = "string"
+key.session_workspace = "int"
+key.subagent_collapse = "string"
+key.subagent_fields = "string"
+key.subagent_hide_finished = "string"
+key.subagent_max_rows = "int"
+key.subagent_rows = "string"
+key.width = "int"
+
+[file.config.root.key.appearance.key.sidebar.key.right.key.custom]
+src = "code:internal/config/sidebar_custom.go#SidebarCustomConfig"
+open = true
+key.command = "string"
+key.refresh = "string"
+key.title = "string"
+
+[file.config.root.key.daemon]
+src = "code:internal/config/userconfig.go#DaemonConfig"
+open = true
+key.agent_autodetect = "bool"
+key.agent_binaries = "[string]"
+key.agent_detect_seconds = "int"
+key.display = "string"
+key.log_level = "string"
+key.persist_scrollback = "bool"
+key.persist_scrollback_kb = "int"
+key.persist_scrollback_lines = "int"
+key.respond_from_shell = "bool"
+key.resume_agents = { enum = ["", "off", "ask", "auto"] }
+key.single_client = "bool"
+key.ssh_agent = "string"
+key.window_size = { enum = ["", "latest", "smallest", "largest"] }
+
+[file.config.root.key.debug]
+src = "code:internal/config/userconfig.go#DebugConfig"
+open = true
+key.show_key_events = "bool"
+
+[file.config.root.key.dock]
+src = "code:internal/config/dock.go#DockConfig"
+open = true
+key.center = "[string]"
+key.left = "[string]"
+key.right = "[string]"
+
+[file.config.root.key.dock.key.clock]
+src = "code:internal/config/dock.go#DockClockConfig"
+open = true
+key.format = "string"
+
+[file.config.root.key.dock.key.custom]
+src = "code:internal/config/dock.go#DockConfig"
+
+[file.config.root.key.dock.key.custom.each]
+src = "code:internal/config/dock.go#DockCustomConfig"
+open = true
+key.command = "string"
+key.max-width = "int"
+key.on-click = "string"
+key.refresh = "string"
+
+[file.config.root.key.dock.key.session]
+src = "code:internal/config/dock.go#DockSessionConfig"
+open = true
+key.bg = "string"
+key.bold = "bool"
+key.cap_left = "string"
+key.cap_right = "string"
+key.fg = "string"
+key.format = "string"
+
+[file.config.root.key.dock.key.tabs]
+src = "code:internal/config/dock.go#DockTabsConfig"
+open = true
+key.active_bg = "string"
+key.active_bold = "bool"
+key.active_fg = "string"
+key.activity_marker = "string"
+key.attention_fg = "string"
+key.bell_marker = "string"
+key.inactive_bg = "string"
+key.inactive_bold = "bool"
+key.inactive_fg = "string"
+key.number_glyphs = "[string]"
+key.separator = "string"
+key.separator_fg = "string"
+key.show_add = "bool"
+key.style = "string"
+key.zoom_marker = "string"
+
+[file.config.root.key.hints]
+src = "code:internal/config/hints.go#HintsConfig"
+open = true
+key.all_panes = "bool"
+key.alphabet = "string"
+key.builtins = "string"
+key.dim = "int"
+key.open = "bool"
+key.patterns = "[string]"
+
+[file.config.root.key.hosts]
+src = "code:internal/config/userconfig.go#UserConfig"
+
+[file.config.root.key.hosts.each]
+src = "code:internal/config/hosts.go#HostConfig"
+open = true
+key.addr = "string"
+key.allow = "[string]"
+key.command = "string"
+key.connect_timeout = "int"
+key.files_min_free = "string"
+key.files_read_roots = "[string]"
+key.files_roots = "[string]"
+key.hold_mail = "bool"
+key.hosted_grace = "string"
+key.repos_root = "string"
+key.ssh_options = "[string]"
+key.tailscale_login = "string"
+
+[file.config.root.key.keybindings]
+src = "code:internal/config/userconfig.go#KeybindingsConfig"
+open = true
+key.copy_mode = { src = "code:internal/config/userconfig.go#KeybindingsConfig", each = "[string]" }
+key.debug_prefix = { src = "code:internal/config/userconfig.go#KeybindingsConfig", each = "[string]" }
+key.global = { src = "code:internal/config/userconfig.go#KeybindingsConfig", each = "[string]" }
+key.gui = { src = "code:internal/config/userconfig.go#KeybindingsConfig", each = "[string]" }
+key.inbox = { src = "code:internal/config/userconfig.go#KeybindingsConfig", each = "[string]" }
+key.inbox_peek = { src = "code:internal/config/userconfig.go#KeybindingsConfig", each = "[string]" }
+key.keyboard_layout = "string"
+key.layout = { src = "code:internal/config/userconfig.go#KeybindingsConfig", each = "[string]" }
+key.layout_prefix = { src = "code:internal/config/userconfig.go#KeybindingsConfig", each = "[string]" }
+key.leader_key = "string"
+key.leader_twice = "string"
+key.lists = { src = "code:internal/config/userconfig.go#KeybindingsConfig", each = "[string]" }
+key.mail = { src = "code:internal/config/userconfig.go#KeybindingsConfig", each = "[string]" }
+key.minimize_prefix = { src = "code:internal/config/userconfig.go#KeybindingsConfig", each = "[string]" }
+key.mode_control = { src = "code:internal/config/userconfig.go#KeybindingsConfig", each = "[string]" }
+key.navigation = { src = "code:internal/config/userconfig.go#KeybindingsConfig", each = "[string]" }
+key.option_glyphs = "string"
+key.prefix_mode = { src = "code:internal/config/userconfig.go#KeybindingsConfig", each = "[string]" }
+key.preset = "string"
+key.repeat = "[string]"
+key.restore_minimized = { src = "code:internal/config/userconfig.go#KeybindingsConfig", each = "[string]" }
+key.script = { src = "code:internal/config/userconfig.go#KeybindingsConfig", each = "[string]" }
+key.sidebar = { src = "code:internal/config/userconfig.go#KeybindingsConfig", each = "[string]" }
+key.sidebar_agents = { src = "code:internal/config/userconfig.go#KeybindingsConfig", each = "[string]" }
+key.sidebar_files = { src = "code:internal/config/userconfig.go#KeybindingsConfig", each = "[string]" }
+key.system = { src = "code:internal/config/userconfig.go#KeybindingsConfig", each = "[string]" }
+key.tape_prefix = { src = "code:internal/config/userconfig.go#KeybindingsConfig", each = "[string]" }
+key.terminal_mode = { src = "code:internal/config/userconfig.go#KeybindingsConfig", each = "[string]" }
+key.transfers = { src = "code:internal/config/userconfig.go#KeybindingsConfig", each = "[string]" }
+key.tuios_prefix = { src = "code:internal/config/userconfig.go#KeybindingsConfig", each = "[string]" }
+key.window_management = { src = "code:internal/config/userconfig.go#KeybindingsConfig", each = "[string]" }
+key.window_prefix = { src = "code:internal/config/userconfig.go#KeybindingsConfig", each = "[string]" }
+key.workspace_prefix = { src = "code:internal/config/userconfig.go#KeybindingsConfig", each = "[string]" }
+key.workspaces = { src = "code:internal/config/userconfig.go#KeybindingsConfig", each = "[string]" }
+
+[file.config.root.key.keybindings.key.command]
+secret = true
+
+[[file.config.root.key.keybindings.key.command.any]]
+src = "code:internal/config/command_keys.go#CommandBinding"
+open = true
+key.command = "string"
+key.description = "string"
+key.disabled = { type = "bool", src = "code:internal/config/include.go#isTombstone" }
+key.height = "string"
+key.key = "string"
+key.name = "string"
+key.type = "string"
+key.width = "string"
+
+[[file.config.root.key.keybindings.key.command.any]]
+
+[file.config.root.key.keybindings.key.command.any.item]
+src = "code:internal/config/command_keys.go#CommandBinding"
+open = true
+key.command = "string"
+key.description = "string"
+key.disabled = { type = "bool", src = "code:internal/config/include.go#isTombstone" }
+key.height = "string"
+key.key = "string"
+key.name = "string"
+key.type = "string"
+key.width = "string"
+
+[file.config.root.key.keybindings.key.copy_pipe]
+secret = true
+
+[[file.config.root.key.keybindings.key.copy_pipe.any]]
+src = "code:internal/config/copy_pipe.go#CopyPipeBinding"
+open = true
+key.cancel = "bool"
+key.command = "string"
+key.description = "string"
+key.disabled = { type = "bool", src = "code:internal/config/include.go#isTombstone" }
+key.key = "string"
+
+[[file.config.root.key.keybindings.key.copy_pipe.any]]
+
+[file.config.root.key.keybindings.key.copy_pipe.any.item]
+src = "code:internal/config/copy_pipe.go#CopyPipeBinding"
+open = true
+key.cancel = "bool"
+key.command = "string"
+key.description = "string"
+key.disabled = { type = "bool", src = "code:internal/config/include.go#isTombstone" }
+key.key = "string"
+
+[file.config.root.key.launcher]
+src = "code:internal/config/launcher.go#LauncherConfig"
+open = true
+key.gui_command = "string"
+
+[file.config.root.key.notifications]
+src = "code:internal/config/userconfig.go#NotificationsConfig"
+open = true
+key.duration = "int"
+key.error_duration = "int"
+key.error_sticky = "bool"
+key.warning_duration = "int"
+
+[file.config.root.key.notifications.key.agent]
+src = "code:internal/config/agent_alerts.go#AgentAlertsConfig"
+open = true
+key.command = "string"
+key.dock = "bool"
+key.enabled = "bool"
+key.notify = "bool"
+key.quiet_hours = "string"
+key.settle_seconds = "int"
+key.sound = "bool"
+key.sound_cooldown_seconds = "int"
+key.sound_mode = "string"
+key.suppress_focused = "bool"
+
+[file.config.root.key.notifications.key.agent.key.sounds]
+src = "code:internal/config/agent_alerts.go#AgentAlertSounds"
+open = true
+key.done = "string"
+key.needs_input = "string"
+
+[file.config.root.key.notifications.key.agent.key.states]
+src = "code:internal/config/agent_alerts.go#AgentAlertStates"
+open = true
+key.done = "bool"
+key.errored = "bool"
+key.idle = "bool"
+key.needs_input = "bool"
+key.working = "bool"
+
+[file.config.root.key.notifications.key.mail]
+src = "code:internal/config/mail_alerts.go#MailAlertsConfig"
+open = true
+key.between_agents = "bool"
+key.dock = "bool"
+key.enabled = "bool"
+key.notify = "bool"
+key.sound = "bool"
+
+[file.config.root.key.notify]
+src = "code:internal/config/notify.go#NotifyConfig"
+open = true
+key.allow_http_redirects = "bool"
+key.content = "string"
+key.cooldown_seconds = "int"
+key.enabled = "bool"
+key.max_per_hour = "int"
+key.quiet_active_seconds = "int"
+key.web_url = "string"
+secret = true
+
+[file.config.root.key.notify.key.ntfy]
+src = "code:internal/config/notify.go#NtfyConfig"
+open = true
+key.priority = "int"
+key.token = { type = "string", secret = true }
+key.token_env = "string"
+key.token_file = "string"
+key.url = { type = "string", secret = true }
+
+[file.config.root.key.notify.key.pushover]
+src = "code:internal/config/notify.go#PushoverConfig"
+open = true
+key.token = { type = "string", secret = true }
+key.token_env = "string"
+key.token_file = "string"
+key.url = { type = "string", secret = true }
+key.user = { type = "string", secret = true }
+key.user_env = "string"
+key.user_file = "string"
+
+[file.config.root.key.notify.key.triggers]
+src = "code:internal/config/notify.go#NotifyTriggers"
+open = true
+key.approval = "bool"
+key.ask = "bool"
+key.errored = "bool"
+key.finished = "bool"
+key.mail = "bool"
+key.plan = "bool"
+key.question = "bool"
+
+[file.config.root.key.notify.key.webhook]
+src = "code:internal/config/notify.go#WebhookConfig"
+open = true
+key.token = { type = "string", secret = true }
+key.token_env = "string"
+key.token_file = "string"
+key.url = { type = "string", secret = true }
+
+[file.config.root.key.notify.key.webpush]
+src = "code:internal/config/notify.go#WebPushConfig"
+open = true
+key.allow_insecure = "bool"
+key.subject = "string"
+
+[file.config.root.key.panes]
+src = "code:internal/config/panes.go#PanesConfig"
+open = true
+key.label_keys = "string"
+key.navigator_layout = "string"
+
+[file.config.root.key.paste_buffers]
+src = "code:internal/config/paste_buffers.go#PasteBuffersConfig"
+open = true
+key.limit = "int"
+key.max_kb = "int"
+
+[file.config.root.key.pip]
+src = "code:internal/config/pip.go#PiPConfig"
+open = true
+key.corner = "string"
+key.height = "int"
+key.width = "int"
+
+[file.config.root.key.plugins]
+src = "code:internal/config/plugins.go#PluginsConfig"
+open = true
+key.dirs = "[string]"
+key.enabled = "[string]"
+
+[file.config.root.key.scratch]
+src = "code:internal/config/scratch.go#ScratchConfig"
+open = true
+key.height = "string"
+key.session = "string"
+key.width = "string"
+
+[file.config.root.key.screensaver]
+src = "code:internal/config/screensaver.go#ScreensaverConfig"
+open = true
+key.effect = "string"
+key.enabled = "bool"
+key.idle_minutes = "int"
+key.while_busy = "bool"
+
+[file.config.root.key.screenshot]
+src = "code:internal/config/screenshot.go#ScreenshotConfig"
+open = true
+key.background = "string"
+key.controls = "string"
+key.copy = "bool"
+key.cursor = "bool"
+key.directory = "string"
+key.font_family = "string"
+key.font_file = "string"
+key.format = "string"
+key.frame = "string"
+key.padding = "int"
+key.preview = "bool"
+key.radius = "int"
+key.scale = "int"
+key.shadow = "bool"
+key.title_format = "string"
+
+[file.config.root.key.spotlight]
+src = "code:internal/config/spotlight.go#SpotlightConfig"
+open = true
+key.dim = "int"
+key.edge = "string"
+key.enabled = "bool"
+key.follow = "string"
+key.radius = "int"
+key.shake = "bool"
+
+[file.config.root.key.startup]
+src = "code:internal/config/userconfig.go#StartupConfig"
+open = true
+key.daemon = "bool"
+key.layout = "string"
+key.open_default_window = "bool"
+key.start_in_terminal_mode = "bool"
+key.tiled = "bool"
+
+[file.config.root.key.tailscale]
+src = "code:internal/config/tailscale.go#TailscaleConfig"
+open = true
+key.addr = "string"
+key.enabled = "bool"
+key.exclude = "[string]"
+key.include = "[string]"
+key.max = "int"
+key.offline = "bool"
+key.os = "[string]"
+key.self = "bool"
+key.shared = "bool"
+key.socket = "string"
+key.user = "string"
+key.users = { src = "code:internal/config/tailscale.go#TailscaleConfig", each = "string" }
+
+[file.config.root.key.tape]
+src = "code:internal/config/userconfig.go#TapeConfig"
+open = true
+key.auto_review = "bool"
+key.autorun = { enum = ["", "off", "ask", "auto"] }
+key.show_status = "bool"
+
+[file.config.root.key.workspaces]
+src = "code:internal/config/workspaces.go#WorkspacesConfig"
+open = true
+key.new_window_when_empty = "bool"
+key.return_when_empty = "bool"

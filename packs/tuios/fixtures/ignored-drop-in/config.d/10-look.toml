@@ -1,0 +1,2 @@
+[debug]
+show_key_events = "not a bool"
