@@ -41,6 +41,12 @@ Missing or stale advisory data is a failure, not a reason to skip `cargo deny`.
   at 96 percent). The Dockerfile and compose services were validated only with `docker compose config`.
   Expect to fix small things on the first `docker compose build`; `scripts/gate` is the verified path.
 
+**2026-12-05 update ([#42](https://github.com/deburr-dev/deburr/issues/42)):** The image built
+and its caches bootstrapped. All four `scripts/local_ci.py` gates passed on a clean checkout of
+`c725341`: the network-disabled `package` service produced and verified the static archive.
+This validates the worker image and compose commands, not a candidate submitted to the live
+controller. Deployment and the first controller-issued qualification still belong to #7.
+
 ## Owner steps to deploy (when the installation is idle)
 
 1. Merge the ci-infra branch the way ci-infra normally lands changes (it commits to `main`

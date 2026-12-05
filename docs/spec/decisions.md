@@ -194,3 +194,37 @@ persists commands in `.bashrc`; its [settings example](https://github.com/HalFrg
 is shell code. No eligible data file was identified for this setup
 ([#73](https://github.com/deburr-dev/deburr/issues/73)). Skip these fragments;
 do not source them or treat the optional JSONL history backend as configuration.
+
+## D-0011 (2026-12-05): bounded version probes (#56, S7)
+
+Probe once per matched tool per run, not per config file. The real commands below were
+measured on Linux x86_64 from an unprivileged process in a network-disabled, read-only
+container, with an empty tmpfs home, no stdin and a scrubbed environment. Elapsed time
+includes spawn, combined stdout/stderr and wait, not Docker startup. “Warm” is the median
+of five runs following one initial run; these are observations on one machine, not budgets.
+
+| Program | Argument | Observed version or result | Initial / warm ms |
+|---|---|---|---:|
+| `hx` | `--version` | `helix 25.07.1` plus revision | 31.9 / 15.0 |
+| `starship` | `--version` | `starship 1.27.0`; later lines include a date and a Rust version | 7.8 / 7.8 |
+| `atuin` | `--version` | `atuin 18.25.1` plus revision | 13.9 / 6.9 |
+| `tuicr` | `--version` | `tuicr 0.30.0` | 21.2 / 5.1 |
+| `strop` | `--version` | `strop 0.80.0` | 26.9 / 6.4 |
+| `yazi` | `--version` | `Version: 26.9.1` on the second line; also prints Rust version | 35.9 / 10.1 |
+| `herdr` | `--version` | `herdr 0.9.5` | 18.2 / 3.4 |
+| `tuios` | `--version` | `tuios version 0.10.1` plus backend and build facts | 43.5 / 14.4 |
+| `gitui` | `--version` | `gitui 0.28.1` | 16.6 / 1.4 |
+| `bat` | `--version` | `bat 0.27.0` plus revision | 7.7 / 3.4 |
+| `lazygit` | `--version` | `version=0.67.0` in a metadata line also naming git 2.47.3 | 39.1 / 7.1 |
+| `gh-dash` | `--version` | `gh-dash version dev`, ANSI art and a module version: do not infer a numeric binary version | 69.5 / 42.8 |
+| `claude` | `--version` | `2.1.337 (Claude Code)` | 79.2 / 14.5 |
+| `oh-my-posh` | `version` | `33.4.2` (upstream Linux release asset, not a local installation) | 7.1 / 7.0 |
+| `tmux` | `-V` | `tmux 3.8` with the distribution's two runtime libraries | 12.0 / 4.9 |
+
+The longest successful output was 278 bytes; no measured command needed the 2 s / 4 KiB
+limits. A missing executable returned `ENOENT`; mounting the tmux ELF without its libraries
+returned 127 with a loader error. Neither result provides a version. Do not scrape the first
+number in arbitrary output: parse an identified upstream version field, then hand the entire
+version token to the kernel parser. A failed, ambiguous, timed-out or over-limit probe leaves
+the version unknown. D-0005 still controls when a probe is allowed. This spike does not
+implement probing or authorize examining user configuration/history.
