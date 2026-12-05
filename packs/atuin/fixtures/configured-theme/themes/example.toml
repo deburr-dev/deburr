@@ -1,0 +1,6 @@
+[theme]
+name = "example"
+parent = "default"
+[colors]
+Base = "white"
+AlertError = "red"

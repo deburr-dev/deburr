@@ -1,0 +1,51 @@
+{
+  "diagnostics": [
+    {
+      "code": "DBR-T002",
+      "column": 1,
+      "end": 35,
+      "end_column": 24,
+      "end_line": 2,
+      "file": "home/.config/starship.toml",
+      "fix": null,
+      "help": null,
+      "labels": [],
+      "line": 1,
+      "message": "value does not satisfy any declared alternative",
+      "notes": [
+        "starship 1.27.0 (caller)"
+      ],
+      "rule": "bad-value",
+      "severity": "error",
+      "standing": "verified",
+      "start": 0
+    }
+  ],
+  "engine": "0.1.0",
+  "files": [
+    {
+      "pack_revision": 1,
+      "path": "home/.config/starship.toml",
+      "standing": "verified",
+      "tool": "starship",
+      "tool_version": "1.27.0",
+      "version_source": "caller"
+    }
+  ],
+  "packs": [
+    {
+      "id": "starship",
+      "revision": 1,
+      "sha256": "a1ca61bfc4bc2280a95aac1d552dcce713ae3e061804adeb20f74734036a991d",
+      "source": "embedded"
+    }
+  ],
+  "schema": "deburr.diagnostics/v1",
+  "skipped": 0,
+  "summary": {
+    "errors": 1,
+    "files_checked": 1,
+    "infos": 0,
+    "warnings": 0
+  }
+}

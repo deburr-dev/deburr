@@ -1,6 +1,6 @@
 [package]
 name = "deburr-engine"
-description = "Ports and drivers: discover, resolve versions, check (stub)."
+description = "Read-only discovery, version-aware checking and redacted diagnostics."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

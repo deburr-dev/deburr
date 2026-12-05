@@ -6,6 +6,15 @@ pre-1.0 and Linux x86_64 only.
 ## [Unreleased]
 
 ### Added
+- `deburr check`, `deburr explain` and `deburr packs list` work from source on Linux x86_64.
+  The checker reads live paths or a `home=DIR` mirror, reports byte-spanned human or
+  diagnostics/v1 output, and accepts explicit tool versions or a request/v1 document.
+  It never fetches packs or writes fixes ([#16](https://github.com/deburr-dev/deburr/issues/16),
+  [#17](https://github.com/deburr-dev/deburr/issues/17)).
+- Embedded TOML definitions cover Helix, Starship, atuin, tuicr and strop. `--version`
+  and `packs list` identify the definitions by revision and digest
+  ([#18](https://github.com/deburr-dev/deburr/issues/18), [#19](https://github.com/deburr-dev/deburr/issues/19),
+  [#49](https://github.com/deburr-dev/deburr/issues/49)).
 - Suggestions choose the closest known key within the caller's edit-distance limit, with a
   stable tie-break when two keys are equally close ([#15](https://github.com/deburr-dev/deburr/issues/15)).
 - Local and Buildbot qualification now reject unreviewed dependencies, disallowed licenses and
@@ -18,4 +27,4 @@ pre-1.0 and Linux x86_64 only.
 - The decision kernel `deburr-kernel` (positions and spans, version order and standing, verdict and
   severity layers, suppression, exit status, finding order, pack admission and selection), specified
   and proved in Lean 4 (`proofs/`) and mirrored in Rust, with differential tests against vectors
-  generated from the Lean definitions. No user-visible command yet: `deburr --version` only.
+  generated from the Lean definitions.

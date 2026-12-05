@@ -1,0 +1,50 @@
+error[DBR-K001]: unknown key `scrollof` in [editor]
+ --> home/.config/helix/config.toml:3:1
+  |
+3 | scrollof = 5
+  | ^^^^^^^^
+  |
+  = note: helix 25.07.1 (caller)
+  = help: did you mean `scrolloff`?
+
+error[DBR-T001]: expected an integer
+ --> home/.config/helix/config.toml:4:16
+  |
+4 | scroll-lines = false
+  |                ^^^^^
+  |
+  = note: helix 25.07.1 (caller)
+
+error[DBR-T002]: value is not in the allowed set
+ --> home/.config/helix/config.toml:5:15
+  |
+5 | line-number = "sideways"
+  |               ^^^^^^^^^^
+  |
+  = note: helix 25.07.1 (caller)
+
+error[DBR-K002]: unknown section `unknown-section`
+ --> home/.config/helix/config.toml:6:2
+  |
+6 | [unknown-section]
+  |  ^^^^^^^^^^^^^^^
+  |
+  = note: helix 25.07.1 (caller)
+
+error[DBR-S001]: invalid TOML syntax
+--> home/.config/helix/languages.toml:3:1
+ = note: helix 25.07.1 (caller)
+
+warning[DBR-D001]: `export_legend` is deprecated since 0.20
+ --> home/.config/tuicr/config.toml:1:1
+  |
+1 | export_legend = false
+  | ^^^^^^^^^^^^^
+  |
+  = note: tuicr 0.30.0 (caller)
+  = note: Both keys work; export.legend takes precedence when set.
+  = help: use `export.legend` instead
+
+3 files checked; 5 errors, 1 warning, 0 infos; 0 skipped
+helix 25.07.1 (caller, verified); pack helix r1 sha256:{sha256:helix} (embedded)
+tuicr 0.30.0 (caller, verified); pack tuicr r1 sha256:{sha256:tuicr} (embedded)

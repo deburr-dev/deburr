@@ -20,6 +20,11 @@ cargo deny --frozen check
 step "fmt";            cargo fmt --all -- --check
 step "clippy";         cargo clippy --workspace --all-targets --locked -- -D warnings
 step "tests";          cargo test --workspace --locked
+step "embedded pack fixtures and laws"
+cargo build --locked -p deburr
+binary="${CARGO_TARGET_DIR:-target}/debug/deburr"
+python3 e2e/pack_fixtures.py "$binary"
+python3 laws/pack_laws.py "$binary"
 step "tauten check (baseline must stay empty)"
 cargo tauten check
 python3 - <<'PY'

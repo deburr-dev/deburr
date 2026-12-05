@@ -1,0 +1,4 @@
+[editor]
+rulers = [80, 120]
+gutters = { layout = ["diagnostics", "line-numbers"] }
+auto-save = { after-delay = { enable = true, timeout = 250 } }

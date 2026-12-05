@@ -1,0 +1,19 @@
+error[DBR-S003]: file is not valid UTF-8
+--> home/.config/helix/config.toml
+ = note: helix 25.07.1 (caller)
+
+error[DBR-S001]: invalid TOML syntax
+--> home/.config/helix/languages.toml:1:6
+ = note: helix 25.07.1 (caller)
+
+error[DBR-D002]: `export_legend` needs version 0.10 or newer
+ --> home/.config/tuicr/config.toml:1:1
+  |
+1 | export_legend = false
+  | ^^^^^^^^^^^^^
+  |
+  = note: tuicr 0.9 (caller)
+
+3 files checked; 3 errors, 0 warnings, 0 infos; 0 skipped
+helix 25.07.1 (caller, verified); pack helix r1 sha256:{sha256:helix} (embedded)
+tuicr 0.9 (caller, unverified-version); pack tuicr r1 sha256:{sha256:tuicr} (embedded)

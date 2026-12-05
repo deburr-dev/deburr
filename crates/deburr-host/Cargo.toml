@@ -1,6 +1,6 @@
 [package]
 name = "deburr-host"
-description = "The real adapters: filesystem, version probe, local pack loading and hash check (stub)."
+description = "Read-only filesystem discovery and compiled-in pack adapters."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -16,3 +16,8 @@ tauten.workspace = true
 deburr-kernel.workspace = true
 deburr-model.workspace = true
 deburr-engine.workspace = true
+rustix = { version = "1", default-features = false, features = ["fs", "std"] }
+
+[build-dependencies]
+deburr-model.workspace = true
+deburr-cli.workspace = true

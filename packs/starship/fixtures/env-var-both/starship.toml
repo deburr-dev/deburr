@@ -1,0 +1,6 @@
+[env_var]
+variable = "DEBURR_MISSING"
+default = "starship-base"
+[env_var.format]
+variable = "DEBURR_MISSING_NAMED"
+default = "starship-named"

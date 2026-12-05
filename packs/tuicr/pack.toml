@@ -1,0 +1,124 @@
+# D-0009: the TUI warns in its status line, ignores the bad mouse setting,
+# and opens the file. Its zero exit status is not the oracle.
+# `appearance` trims and folds case: format 1 cannot express this as an exact
+# enum (the legacy bad-choice case is not enforceable). It also cannot check
+# single-character leaders, color syntax, required/unique comment type ids,
+# nonblank text, templates, extension syntax or cross-setting dependencies.
+# v0.30.0 CHANGELOG entries #242 and #496 date the flat key and its replacement.
+# Legacy case inputs (not expected outputs):
+# gripsack-dev/gripsack@c005e52ef26642fae8b5289609fffca5291b7ea7:crates/griplint/fixtures/tuicr.
+# The s6-* cases replay the three tuicr controls in docs/spec/decisions.md (D-0009).
+pack = 1
+id = "tuicr"
+revision = 1
+engine_min = "0.1.0"
+
+[tool]
+upstream = "agavra/tuicr"
+versioning = "semver"
+on-unknown = "warns"
+probe = { bin = "tuicr", args = "--version" }
+
+[coverage]
+verified = ["0.30.0", "0.30.0"]
+evidence = "reviewed"
+
+[source.parser]
+kind = "source"
+rev = "v0.30.0"
+watch = [
+    "src/config/mod.rs",
+    "src/output/markdown.rs",
+    "src/theme/mod.rs",
+]
+
+[source.changelog]
+kind = "docs"
+rev = "v0.30.0"
+watch = [
+    "CHANGELOG.md",
+]
+
+[source.history]
+kind = "docs"
+rev = "v0.20.0"
+watch = [
+    "docs/CONFIG.md",
+]
+
+[file.config]
+format = "toml"
+match = ["{config}/tuicr/config.toml"]
+
+[file.config.root]
+src = "parser:src/config/mod.rs#KNOWN_KEYS"
+key.appearance = { type = "string", src = "parser:src/theme/mod.rs#AppearanceArg" }
+key.backend = { enum = ["libgit2", "cli"] }
+key.clipboard = { src = "parser:src/output/markdown.rs#CLIPBOARD_MECHANISMS", item = { enum = ["arboard", "pbcopy", "subprocess", "osc52"] } }
+key.clipboard_command = "string"
+key.comment_tab_width = { type = "int", min = 0 }
+key.comment_types = { item = { src = "parser:src/config/mod.rs#parse_comment_types", key = { id = "string", label = "string", definition = "string", color = "string" } } }
+key.comment_vim = "bool"
+key.commit_order = { enum = ["descending", "ascending"] }
+key.compact_folders = "bool"
+key.cursor_line = "bool"
+key.diff_view = { enum = ["unified", "side-by-side"] }
+key.diff_watch_interval_ms = { type = "int", min = 0 }
+key.editor = "string"
+key.export_legend = { type = "bool", src = "history:docs/CONFIG.md#relationship-to-export_legend", since = "0.10.0", deprecated = { since = "0.20.0", use = ["export", "legend"], note = "Both keys work; export.legend takes precedence when set." } }
+key.file_list_position = { enum = ["left", "right"] }
+key.hunk_jump_align = { enum = ["visible", "top", "center"] }
+key.ignore_whitespace = { any = ["bool", { enum = ["auto"] }] }
+key.include_untracked = "bool"
+key.initial_commit_selection = { enum = ["all", "oldest"] }
+key.leader = "string"
+key.minimal_ui = "bool"
+key.mouse = "bool"
+key.mouse_scroll_lines = { type = "int", min = 1, max = 100 }
+key.no_update_check = "bool"
+key.pr_comments_visibility = { enum = ["unresolved", "all", "hide"] }
+key.q_quits = "bool"
+key.relative_line_numbers = "bool"
+key.review_watch_interval_ms = { type = "int", min = 0 }
+key.scroll_offset = { type = "int", min = 0 }
+key.search_highlight = "bool"
+key.show_commits = "bool"
+key.show_file_list = "bool"
+key.show_pr_checks = "bool"
+key.show_pr_comments = "bool"
+key.show_reviewed = "bool"
+key.single_file_view = "bool"
+key.theme = "string"
+key.theme_dark = "string"
+key.theme_light = "string"
+key.transparent_background = "bool"
+key.username = "string"
+key.word_diff = "bool"
+key.wrap = "bool"
+key.wrap_style = { enum = ["flow", "gutter"] }
+
+[file.config.root.key.export]
+src = "parser:src/config/mod.rs#parse_export"
+key.intro = "string"
+key.scope_line = "bool"
+key.pr_metadata = "bool"
+key.comments_header = "string"
+key.remote_comments_header = "string"
+key.legend = { type = "bool", since = "0.20.0", src = "history:docs/CONFIG.md#export" }
+key.session_header = "bool"
+key.code_context = "bool"
+
+[file.config.root.key.forge]
+src = "parser:src/config/mod.rs#parse_forge"
+key.comment_type_prefix = "bool"
+key.pr_search = "string"
+key.comment_type_format = "string"
+
+[file.config.root.key.generated]
+src = "parser:src/config/mod.rs#parse_generated"
+key.collapse = "bool"
+key.count = "bool"
+
+[file.config.root.key.ignore_whitespace_overrides]
+src = "parser:src/config/mod.rs#parse_ignore_whitespace_overrides"
+each = "bool"

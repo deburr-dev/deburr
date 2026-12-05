@@ -1,43 +1,52 @@
 # deburr
 
-**An offline linter for the dotfiles you use on more than one machine.**
-If you type `scrollof` instead of `scrolloff` in your Helix config, that's a typo. If a setting works on
-your laptop but not on a server running an older Helix, it may be a version mismatch.
-deburr is being built to tell you which, point to the key in your file, and suggest a
-fix when one is known.
+**An offline linter for user dotfiles on Linux x86_64.** deburr checks TOML keys and
+values against embedded definitions for Helix, Starship, atuin, tuicr and strop. Each
+finding points at the original bytes and carries a stable code. A supplied tool
+version lets deburr distinguish a typo from a setting that belongs to another release.
 
 [Website](https://deburr-dev.github.io/) · [Roadmap](https://github.com/deburr-dev/deburr/milestones) · [Design](docs/design/00-vision.md) · [Contributing](CONTRIBUTING.md)
 
-## What works today
+## Try it from source
 
-**Pre-release, Linux x86_64.** There is no `deburr check` command or tool definition pack
-yet. Two parts are usable from the source tree:
-
-- [The TOML parser](crates/deburr-syntax) returns a tree with byte ranges for keys and
-  values, including entries inside inline tables. Invalid TOML returns syntax errors
-  (`DBR-S001`) alongside a possibly partial tree; an editor needn't wait for a valid file.
-- [The decision kernel](docs/spec/kernel.md) defines positions, version comparisons,
-  severity, suppression, finding order, exit status and pack trust. The theorems are
-  about the **Lean definitions**. The Rust mirror is **tested** against Lean-generated
-  vectors; the TOML parser is tested separately, not proved.
-
-To exercise the parser or run the current CLI from a checkout:
+There is no published binary release yet. From a checkout:
 
 ```sh
-cargo test -p deburr-syntax
-cargo run -p deburr -- --version
+cargo build --locked --release -p deburr
+target/release/deburr packs list
+target/release/deburr check ~/.config/helix
+target/release/deburr explain DBR-K001
 ```
 
-## What `check` is designed to do
+For a dotfiles repository that mirrors a home directory, use `--layout home=DIR`
+so matching uses the *installed* path rather than a basename:
 
-Read user-level tool configuration, not shell scripts or editor plugins. Match a file to
-an embedded tool definition (a *pack*), then check its keys against what that tool and
-version understand. A file that matches no pack should produce no finding.
+```console
+$ deburr check --layout home=home --tool-version helix=25.07.1 home
+error[DBR-K001]: unknown key `scrollof` in [editor]
+ --> home/.config/helix/config.toml:3:1
+```
 
-`check` is designed to write nothing and make no network requests. An unknown tool
-version, or one outside a pack's verified range, must not fail a run by itself.
-The [0.1.0 milestone](https://github.com/deburr-dev/deburr/milestone/2) tracks the first
-end-to-end TOML checks; version probing and editor integration come later.
+`--format json` writes [diagnostics/v1](schema/diagnostics-v1.json) to stdout;
+`--request -` accepts [request/v1](schema/request-v1.json) on stdin. A completed
+check exits 0 below the fail threshold or 1 at/above it. Exit 2 means the check
+could not complete, **not** that the input was clean.
+
+## What gets checked
+
+Only files matching a pack are checked; unrelated files and declared free-form
+settings are not treated as mistakes. `check` neither writes files nor accesses the
+network. This slice takes explicit tool versions; it does not run programs to
+discover their versions, fetch schemas or apply fixes. Use `packs list` to see
+each verified version range, evidence level and compiled digest.
+
+The [TOML parser](crates/deburr-syntax) returns byte spans and recoverable syntax
+errors (`DBR-S001`, including duplicate keys). The [kernel](docs/spec/kernel.md)
+has proofs about its Lean definitions; its Rust mirror is tested against generated
+vectors. Parsing, pack accuracy and rendering are tested, not proved.
+
+The [Gripsack plan adapter](docs/rfcs/2026-12-05-gripsack-workspaces.md) is a
+proposal. `home=DIR` is not a substitute for a layered Gripsack workspace.
 
 ## Development
 

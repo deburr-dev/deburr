@@ -14,7 +14,7 @@ members = [
 ]
 
 [workspace.package]
-version = "0.0.1"
+version = "0.1.0"
 edition = "2024"
 rust-version = "1.98"
 repository = "https://github.com/deburr-dev/deburr"
@@ -24,8 +24,21 @@ publish = false
 [workspace.metadata.tauten]
 layers = ["kernel", "syntax", "model", "engine", "lsp", "cli", "host", "main"]
 
+[[workspace.metadata.tauten.persisted]]
+name = "deburr.request/v1"
+items = ["crates/deburr-cli/src/request.rs::RequestV1", "crates/deburr-cli/src/request.rs::Home"]
+codec = ["serde", "serde_json"]
+
+[[workspace.metadata.tauten.persisted]]
+name = "deburr.diagnostics/v1"
+items = ["crates/deburr-model/src/report.rs"]
+codec = ["serde_json"]
+
 [workspace.dependencies]
 tauten = "0.6.0"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+annotate-snippets = "0.12"
 deburr-kernel = { path = "crates/deburr-kernel" }
 deburr-syntax = { path = "crates/deburr-syntax" }
 deburr-model = { path = "crates/deburr-model" }

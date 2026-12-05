@@ -1,0 +1,2 @@
+# Helix's ignore file is not a TOML configuration file.
+*.bak

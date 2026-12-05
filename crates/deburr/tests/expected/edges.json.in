@@ -1,0 +1,113 @@
+{
+  "diagnostics": [
+    {
+      "code": "DBR-S003",
+      "column": null,
+      "end": null,
+      "end_column": null,
+      "end_line": null,
+      "file": "home/.config/helix/config.toml",
+      "fix": null,
+      "help": null,
+      "labels": [],
+      "line": null,
+      "message": "file is not valid UTF-8",
+      "notes": [
+        "helix 25.07.1 (caller)"
+      ],
+      "rule": "invalid-encoding",
+      "severity": "error",
+      "standing": "verified",
+      "start": null
+    },
+    {
+      "code": "DBR-S001",
+      "column": 6,
+      "end": 5,
+      "end_column": 6,
+      "end_line": 1,
+      "file": "home/.config/helix/languages.toml",
+      "fix": null,
+      "help": null,
+      "labels": [],
+      "line": 1,
+      "message": "invalid TOML syntax",
+      "notes": [
+        "helix 25.07.1 (caller)"
+      ],
+      "rule": "syntax-error",
+      "severity": "error",
+      "standing": "verified",
+      "start": 5
+    },
+    {
+      "code": "DBR-D002",
+      "column": 1,
+      "end": 13,
+      "end_column": 14,
+      "end_line": 1,
+      "file": "home/.config/tuicr/config.toml",
+      "fix": null,
+      "help": null,
+      "labels": [],
+      "line": 1,
+      "message": "`export_legend` needs version 0.10 or newer",
+      "notes": [
+        "tuicr 0.9 (caller)"
+      ],
+      "rule": "needs-newer",
+      "severity": "error",
+      "standing": "unverified-version",
+      "start": 0
+    }
+  ],
+  "engine": "{engine}",
+  "files": [
+    {
+      "pack_revision": 1,
+      "path": "home/.config/helix/config.toml",
+      "standing": "verified",
+      "tool": "helix",
+      "tool_version": "25.07.1",
+      "version_source": "caller"
+    },
+    {
+      "pack_revision": 1,
+      "path": "home/.config/helix/languages.toml",
+      "standing": "verified",
+      "tool": "helix",
+      "tool_version": "25.07.1",
+      "version_source": "caller"
+    },
+    {
+      "pack_revision": 1,
+      "path": "home/.config/tuicr/config.toml",
+      "standing": "unverified-version",
+      "tool": "tuicr",
+      "tool_version": "0.9",
+      "version_source": "caller"
+    }
+  ],
+  "packs": [
+    {
+      "id": "helix",
+      "revision": 1,
+      "sha256": "{sha256:helix}",
+      "source": "embedded"
+    },
+    {
+      "id": "tuicr",
+      "revision": 1,
+      "sha256": "{sha256:tuicr}",
+      "source": "embedded"
+    }
+  ],
+  "schema": "deburr.diagnostics/v1",
+  "skipped": 0,
+  "summary": {
+    "errors": 3,
+    "files_checked": 3,
+    "infos": 0,
+    "warnings": 0
+  }
+}

@@ -1,0 +1,3 @@
+[language-server."é.server"]
+command = "example-ls"
+args = ["--stdio", 42]

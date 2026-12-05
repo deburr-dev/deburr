@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "deburr.diagnostics/v1",
+  "type": "object",
+  "required": ["schema", "engine", "packs", "files", "diagnostics", "skipped", "summary"],
+  "properties": {
+    "schema": { "const": "deburr.diagnostics/v1" },
+    "engine": { "type": "string" },
+    "packs": { "type": "array", "items": { "$ref": "#/$defs/pack" } },
+    "files": { "type": "array", "items": { "$ref": "#/$defs/file" } },
+    "diagnostics": { "type": "array", "items": { "$ref": "#/$defs/diagnostic" } },
+    "skipped": { "$ref": "#/$defs/count" },
+    "summary": {
+      "type": "object", "required": ["errors", "warnings", "infos", "files_checked"],
+      "properties": {
+        "errors": { "$ref": "#/$defs/count" }, "warnings": { "$ref": "#/$defs/count" },
+        "infos": { "$ref": "#/$defs/count" }, "files_checked": { "$ref": "#/$defs/count" }
+      }
+    }
+  },
+  "$defs": {
+    "count": { "type": "integer", "minimum": 0 },
+    "u32": { "type": "integer", "minimum": 0, "maximum": 4294967295 },
+    "revision": { "type": "integer", "minimum": 1, "maximum": 4294967295 },
+    "standing": { "enum": ["verified", "unverified-version", "assumed-version"] },
+    "pack": {
+      "type": "object", "required": ["id", "revision", "sha256", "source"],
+      "properties": {
+        "id": { "type": "string" }, "revision": { "$ref": "#/$defs/revision" },
+        "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "source": { "enum": ["embedded", "local"] }
+      }
+    },
+    "file": {
+      "type": "object", "required": ["path", "tool", "pack_revision", "tool_version", "version_source", "standing"],
+      "properties": {
+        "path": { "type": "string" }, "tool": { "type": "string" }, "pack_revision": { "$ref": "#/$defs/revision" },
+        "tool_version": { "type": ["string", "null"] }, "version_source": { "enum": ["caller", "config", "probe", "unknown"] },
+        "standing": { "$ref": "#/$defs/standing" }
+      }
+    },
+    "label": {
+      "type": "object", "required": ["start", "end", "message"],
+      "properties": { "start": { "$ref": "#/$defs/u32" }, "end": { "$ref": "#/$defs/u32" }, "message": { "type": "string" } }
+    },
+    "edit": {
+      "type": "object", "required": ["start", "end", "text"],
+      "properties": { "start": { "$ref": "#/$defs/u32" }, "end": { "$ref": "#/$defs/u32" }, "text": { "type": "string" } }
+    },
+    "fix": {
+      "type": "object", "required": ["applicability", "edits"],
+      "properties": {
+        "applicability": { "enum": ["safe", "maybe-incorrect"] },
+        "edits": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/edit" } }
+      }
+    },
+    "diagnostic": {
+      "type": "object",
+      "required": ["code", "rule", "severity", "message", "file", "start", "end", "line", "column", "end_line", "end_column", "labels", "notes", "help", "fix", "standing"],
+      "properties": {
+        "code": { "type": "string", "pattern": "^DBR-[A-Z][0-9]{3}$" }, "rule": { "type": "string" },
+        "severity": { "enum": ["error", "warning", "info"] }, "message": { "type": "string" }, "file": { "type": "string" },
+        "labels": { "type": "array", "items": { "$ref": "#/$defs/label" } },
+        "notes": { "type": "array", "items": { "type": "string" } }, "help": { "type": ["string", "null"] },
+        "fix": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/fix" }] }, "standing": { "$ref": "#/$defs/standing" }
+      },
+      "oneOf": [
+        { "properties": { "start": {"type":"null"}, "end": {"type":"null"}, "line": {"type":"null"}, "column": {"type":"null"}, "end_line": {"type":"null"}, "end_column": {"type":"null"} } },
+        { "properties": { "start": {"$ref":"#/$defs/u32"}, "end": {"$ref":"#/$defs/u32"}, "line": {"type":"integer","minimum":1}, "column": {"type":"integer","minimum":1}, "end_line": {"type":"integer","minimum":1}, "end_column": {"type":"integer","minimum":1} } }
+      ]
+    }
+  }
+}

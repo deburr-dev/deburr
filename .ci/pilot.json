@@ -4,7 +4,7 @@
   "profile": "linux-x64-trusted-pilot",
   "platform": "linux-x86_64",
   "policy": "PLATFORM-LINUX-X64-2026-10-09",
-  "version": "0.0.1",
+  "version": "0.1.0",
   "gates": [
     {
       "id": "test",
@@ -29,15 +29,15 @@
       "argv": ["python3", "scripts/local_ci.py", "package"],
       "timeout_seconds": 1800,
       "outputs": [
-        "dist/deburr-0.0.1-x86_64-unknown-linux-musl.tar.gz",
-        "dist/deburr-0.0.1-x86_64-unknown-linux-musl.tar.gz.sha256",
+        "dist/deburr-0.1.0-x86_64-unknown-linux-musl.tar.gz",
+        "dist/deburr-0.1.0-x86_64-unknown-linux-musl.tar.gz.sha256",
         "dist/SHA256SUMS"
       ]
     }
   ],
   "artifacts": [
-    "dist/deburr-0.0.1-x86_64-unknown-linux-musl.tar.gz",
-    "dist/deburr-0.0.1-x86_64-unknown-linux-musl.tar.gz.sha256",
+    "dist/deburr-0.1.0-x86_64-unknown-linux-musl.tar.gz",
+    "dist/deburr-0.1.0-x86_64-unknown-linux-musl.tar.gz.sha256",
     "dist/SHA256SUMS"
   ]
 }

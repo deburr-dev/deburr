@@ -2,7 +2,7 @@
 rfc: "2026-12-05-pack-format-1"
 title: "Pack format 1"
 status: accepted
-implementation: not-started
+implementation: complete
 authors:
   - codex
 created: 2026-12-05
@@ -181,3 +181,9 @@ None blocking implementation. S3 did not achieve physical line parity; the owner
 - 2026-12-05: drafted for [#11](https://github.com/deburr-dev/deburr/issues/11); no implementation or owner decision.
 - 2026-12-05: [groomed](2026-12-05-pack-format-1-grooming.md); separated local pins from compiled identity, specified the exact hash vector and recorded S3's negative line-count result. Remains draft.
 - 2026-12-05: **accepted by the owner** for the pack reader and first-party definitions, with the measured authoring overhead. Implementation is tracked in [#14](https://github.com/deburr-dev/deburr/issues/14).
+- 2026-12-05: the format-1 compiler and embedded loader are implemented in
+  `deburr-model`. The exact compiled-byte vector and five embedded packs are exercised.
+  Loading and approving a user-supplied file remains the separate local trust implementation.
+  The current compiler and loader share an operational limit of 127 nested canonical JSON
+  containers, including shorthand expansion. Deeper schemas are refused, not truncated
+  or admitted with missing fields. This is a resource limit of this implementation.

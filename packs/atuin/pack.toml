@@ -1,0 +1,540 @@
+# D-0009: ordinary client configuration warns on unknown settings; explicit
+# `config check` exits 1. A wrong search_mode type fails deserialization.
+# The client uses config-rs 0.15.25 (Cargo.lock, config/src/{value,de}.rs):
+# ordinary scalars coerce, TOML dates become strings, unit enums also accept
+# one-key tables, and derived struct visitors accept positional arrays. Avoid
+# false positives: format 1 cannot describe scalar parsing, positional fields,
+# enum-table cardinality, required keys, regex syntax, URL/color parsing or
+# cross-field checks. The table-form enum and positional alternatives are partial.
+# ai is retired (may still contain an api_token); __debug__ is build-specific.
+# The byte-size parser for output.max_output_size is not checked here.
+# Old `wrong-type` uses a legal numeric string; old `clean` and `free-form-keymap`
+# contain unrecognized settings at this version. Mode names are not user keys.
+# Legacy case inputs (not expected outputs):
+# gripsack-dev/gripsack@c005e52ef26642fae8b5289609fffca5291b7ea7:crates/griplint/fixtures/atuin.
+# The s6-* cases replay the three atuin controls in docs/spec/decisions.md (D-0009).
+pack = 1
+id = "atuin"
+revision = 1
+engine_min = "0.1.0"
+
+[tool]
+upstream = "atuinsh/atuin"
+versioning = "semver"
+on-unknown = "warns"
+probe = { bin = "atuin", args = "--version" }
+
+[coverage]
+verified = ["18.25.1", "18.25.1"]
+evidence = "reviewed"
+
+[source.code]
+kind = "source"
+rev = "a4c2ee46b4341872e7b74688b604cb065da91e40"
+watch = [
+    "Cargo.lock",
+    "crates/atuin-client/src/settings.rs",
+    "crates/atuin-client/src/settings/daemon.rs",
+    "crates/atuin-client/src/settings/kv.rs",
+    "crates/atuin-client/src/settings/meta.rs",
+    "crates/atuin-client/src/settings/output.rs",
+    "crates/atuin-client/src/settings/scripts.rs",
+    "crates/atuin-client/src/settings/security.rs",
+    "crates/atuin-client/src/settings/shells.rs",
+    "crates/atuin-client/src/settings/threads.rs",
+    "crates/atuin-client/src/theme.rs",
+    "crates/atuin-common/src/dirs.rs",
+    "crates/atuin-common/src/logs.rs",
+    "crates/atuin-common/src/time/duration.rs",
+]
+
+[file.config]
+format = "toml"
+match = ["{home}/.atuin/config.toml", "{config}/atuin/config.toml"]
+
+[file.config.root]
+src = "code:crates/atuin-client/src/settings.rs#Settings"
+key.__debug__ = "free"
+key.ai = { type = "free", secret = true }
+key.auto_hide_height = { any = ["string", "bool", "float", { type = "int", min = 0, max = 65535 }] }
+key.auto_sync = { any = ["bool", "int", "float", "string"] }
+key.bind_ctrl_r = { any = ["bool", "int", "float", "string"] }
+key.bind_up_arrow = { any = ["bool", "int", "float", "string"] }
+key.command_chaining = { any = ["bool", "int", "float", "string"] }
+key.ctrl_n_shortcuts = { any = ["bool", "int", "float", "string"] }
+key.cwd_filter = { item = { any = ["string", "bool", "int", "float", "datetime"] } }
+key.data_dir = { any = ["string", "bool", "int", "float", "datetime"] }
+key.db_path = { any = ["string", "bool", "int", "float", "datetime"] }
+key.dialect = { any = [{ enum = ["us", "uk"] }, { open = true }], src = "code:crates/atuin-client/src/settings.rs#Dialect" }
+key.enter_accept = { any = ["bool", "int", "float", "string"] }
+key.exit_mode = { any = [{ enum = ["return-original", "return-query"] }, { open = true }], src = "code:crates/atuin-client/src/settings.rs#ExitMode" }
+key.history_filter = { item = { any = ["string", "bool", "int", "float", "datetime"] } }
+key.history_format = { any = ["string", "bool", "int", "float", "datetime"] }
+key.inline_height = { any = ["string", "bool", "float", { type = "int", min = 0, max = 65535 }] }
+key.inline_height_shell_up_key_binding = { any = ["string", "bool", "float", { type = "int", min = 0, max = 65535 }] }
+key.invert = { any = ["bool", "int", "float", "string"] }
+key.key_path = { any = ["string", "bool", "int", "float", "datetime"] }
+key.local_timeout = { any = ["string", "float", { type = "int", min = 0 }] }
+key.max_preview_height = { any = ["string", "bool", "float", { type = "int", min = 0, max = 65535 }] }
+key.network_connect_timeout = { any = ["string", "float", { type = "int", min = 0 }] }
+key.network_timeout = { any = ["string", "float", { type = "int", min = 0 }] }
+key.no_mouse = { any = ["bool", "int", "float", "string"] }
+key.prefers_reduced_motion = { any = ["bool", "int", "float", "string"] }
+key.record_store_path = { any = ["string", "bool", "int", "float", "datetime"] }
+key.scroll_context_lines = { any = ["string", "bool", "float", { type = "int", min = 0 }] }
+key.secrets_filter = { any = ["bool", "int", "float", "string"] }
+key.shell_up_key_binding = { any = ["bool", "int", "float", "string"] }
+key.show_help = { any = ["bool", "int", "float", "string"] }
+key.show_numeric_shortcuts = { any = ["bool", "int", "float", "string"] }
+key.show_preview = { any = ["bool", "int", "float", "string"] }
+key.show_tabs = { any = ["bool", "int", "float", "string"] }
+key.show_whats_new = { any = ["bool", "int", "float", "string"] }
+key.smart_sort = { any = ["bool", "int", "float", "string"] }
+key.store_failed = { any = ["bool", "int", "float", "string"] }
+key.strip_trailing_whitespace = { any = ["bool", "int", "float", "string"] }
+key.style = { any = [{ enum = ["auto", "full", "compact"] }, { open = true }], src = "code:crates/atuin-client/src/settings.rs#Style" }
+key.sync_address = { any = ["string", "bool", "int", "float", "datetime"] }
+key.sync_frequency = { any = ["string", "float", { type = "int", min = 0 }] }
+key.sync_protocol = { any = [{ enum = ["auto", "legacy", "hub"] }, { open = true }], src = "code:crates/atuin-client/src/settings.rs#SyncProtocol" }
+key.timezone = { any = ["string", "bool", "int", "float", "datetime"] }
+key.update_channel = { any = [{ enum = ["stable", "nightly"] }, { open = true }], src = "code:crates/atuin-client/src/settings.rs#UpdateChannel" }
+key.update_check = { any = ["bool", "int", "float", "string"] }
+key.word_chars = { any = ["string", "bool", "int", "float", "datetime"] }
+key.word_jump_mode = { any = [{ enum = ["emacs", "subl"] }, { open = true }], src = "code:crates/atuin-client/src/settings.rs#WordJumpMode" }
+key.workspaces = { any = ["bool", "int", "float", "string"] }
+
+[file.config.root.key.daemon]
+
+[[file.config.root.key.daemon.any]]
+src = "code:crates/atuin-client/src/settings/daemon.rs"
+key.autostart = { any = ["bool", "int", "float", "string"] }
+key.enabled = { any = ["bool", "int", "float", "string"] }
+key.enable = { any = ["bool", "int", "float", "string"] }
+key.sync_frequency = { any = ["string", "float", { type = "int", min = 0 }] }
+key.socket_path = { any = ["string", "bool", "int", "float", "datetime"] }
+key.pidfile_path = { any = ["string", "bool", "int", "float", "datetime"] }
+key.systemd_socket = { any = ["bool", "int", "float", "string"] }
+key.tcp_port = { any = ["string", "bool", "float", { type = "int", min = 0 }] }
+
+[[file.config.root.key.daemon.any]]
+item = "free"
+
+[file.config.root.key.extra_headers]
+src = "code:crates/atuin-client/src/settings.rs#Settings"
+each = { any = ["string", "bool", "int", "float", "datetime"] }
+secret = true
+
+[file.config.root.key.filter_mode]
+any = [{ enum = ["global", "host", "session", "directory", "workspace", "session-preload"] }, { open = true }]
+src = "code:crates/atuin-client/src/settings.rs#FilterMode"
+
+[file.config.root.key.filter_mode_shell_up_key_binding]
+any = [{ enum = ["global", "host", "session", "directory", "workspace", "session-preload"] }, { open = true }]
+src = "code:crates/atuin-client/src/settings.rs#FilterMode"
+
+[file.config.root.key.keymap]
+
+[[file.config.root.key.keymap.any]]
+src = "code:crates/atuin-client/src/settings.rs#KeymapConfig"
+
+[file.config.root.key.keymap.any.key.emacs]
+src = "code:crates/atuin-client/src/settings.rs#KeymapConfig"
+
+[file.config.root.key.keymap.any.key.emacs.each]
+
+[[file.config.root.key.keymap.any.key.emacs.each.any]]
+type = "string"
+
+[[file.config.root.key.keymap.any.key.emacs.each.any]]
+type = "datetime"
+
+[[file.config.root.key.keymap.any.key.emacs.each.any]]
+
+[file.config.root.key.keymap.any.key.emacs.each.any.item]
+
+[[file.config.root.key.keymap.any.key.emacs.each.any.item.any]]
+src = "code:crates/atuin-client/src/settings.rs#KeyRuleConfig"
+key.when = { any = ["string", "bool", "int", "float", "datetime"] }
+key.action = { any = ["string", "bool", "int", "float", "datetime"] }
+
+[[file.config.root.key.keymap.any.key.emacs.each.any.item.any]]
+item = "free"
+
+[file.config.root.key.keymap.any.key.vim-normal]
+src = "code:crates/atuin-client/src/settings.rs#KeymapConfig"
+
+[file.config.root.key.keymap.any.key.vim-normal.each]
+
+[[file.config.root.key.keymap.any.key.vim-normal.each.any]]
+type = "string"
+
+[[file.config.root.key.keymap.any.key.vim-normal.each.any]]
+type = "datetime"
+
+[[file.config.root.key.keymap.any.key.vim-normal.each.any]]
+
+[file.config.root.key.keymap.any.key.vim-normal.each.any.item]
+
+[[file.config.root.key.keymap.any.key.vim-normal.each.any.item.any]]
+src = "code:crates/atuin-client/src/settings.rs#KeyRuleConfig"
+key.when = { any = ["string", "bool", "int", "float", "datetime"] }
+key.action = { any = ["string", "bool", "int", "float", "datetime"] }
+
+[[file.config.root.key.keymap.any.key.vim-normal.each.any.item.any]]
+item = "free"
+
+[file.config.root.key.keymap.any.key.vim-insert]
+src = "code:crates/atuin-client/src/settings.rs#KeymapConfig"
+
+[file.config.root.key.keymap.any.key.vim-insert.each]
+
+[[file.config.root.key.keymap.any.key.vim-insert.each.any]]
+type = "string"
+
+[[file.config.root.key.keymap.any.key.vim-insert.each.any]]
+type = "datetime"
+
+[[file.config.root.key.keymap.any.key.vim-insert.each.any]]
+
+[file.config.root.key.keymap.any.key.vim-insert.each.any.item]
+
+[[file.config.root.key.keymap.any.key.vim-insert.each.any.item.any]]
+src = "code:crates/atuin-client/src/settings.rs#KeyRuleConfig"
+key.when = { any = ["string", "bool", "int", "float", "datetime"] }
+key.action = { any = ["string", "bool", "int", "float", "datetime"] }
+
+[[file.config.root.key.keymap.any.key.vim-insert.each.any.item.any]]
+item = "free"
+
+[file.config.root.key.keymap.any.key.inspector]
+src = "code:crates/atuin-client/src/settings.rs#KeymapConfig"
+
+[file.config.root.key.keymap.any.key.inspector.each]
+
+[[file.config.root.key.keymap.any.key.inspector.each.any]]
+type = "string"
+
+[[file.config.root.key.keymap.any.key.inspector.each.any]]
+type = "datetime"
+
+[[file.config.root.key.keymap.any.key.inspector.each.any]]
+
+[file.config.root.key.keymap.any.key.inspector.each.any.item]
+
+[[file.config.root.key.keymap.any.key.inspector.each.any.item.any]]
+src = "code:crates/atuin-client/src/settings.rs#KeyRuleConfig"
+key.when = { any = ["string", "bool", "int", "float", "datetime"] }
+key.action = { any = ["string", "bool", "int", "float", "datetime"] }
+
+[[file.config.root.key.keymap.any.key.inspector.each.any.item.any]]
+item = "free"
+
+[file.config.root.key.keymap.any.key.prefix]
+src = "code:crates/atuin-client/src/settings.rs#KeymapConfig"
+
+[file.config.root.key.keymap.any.key.prefix.each]
+
+[[file.config.root.key.keymap.any.key.prefix.each.any]]
+type = "string"
+
+[[file.config.root.key.keymap.any.key.prefix.each.any]]
+type = "datetime"
+
+[[file.config.root.key.keymap.any.key.prefix.each.any]]
+
+[file.config.root.key.keymap.any.key.prefix.each.any.item]
+
+[[file.config.root.key.keymap.any.key.prefix.each.any.item.any]]
+src = "code:crates/atuin-client/src/settings.rs#KeyRuleConfig"
+key.when = { any = ["string", "bool", "int", "float", "datetime"] }
+key.action = { any = ["string", "bool", "int", "float", "datetime"] }
+
+[[file.config.root.key.keymap.any.key.prefix.each.any.item.any]]
+item = "free"
+
+[[file.config.root.key.keymap.any]]
+item = "free"
+
+[file.config.root.key.keymap_cursor]
+src = "code:crates/atuin-client/src/settings.rs#Settings"
+
+[file.config.root.key.keymap_cursor.each]
+any = [{ enum = ["default", "blink-block", "steady-block", "blink-underline", "steady-underline", "blink-bar", "steady-bar"] }, { open = true }]
+src = "code:crates/atuin-client/src/settings.rs#CursorStyle"
+
+[file.config.root.key.keymap_mode]
+any = [{ enum = ["emacs", "vim-normal", "vim-insert", "auto"] }, { open = true }]
+src = "code:crates/atuin-client/src/settings.rs#KeymapMode"
+
+[file.config.root.key.keymap_mode_shell]
+any = [{ enum = ["emacs", "vim-normal", "vim-insert", "auto"] }, { open = true }]
+src = "code:crates/atuin-client/src/settings.rs#KeymapMode"
+
+[file.config.root.key.keys]
+
+[[file.config.root.key.keys.any]]
+src = "code:crates/atuin-client/src/settings.rs#Keys"
+key.scroll_exits = { any = ["bool", "int", "float", "string"] }
+key.exit_past_line_start = { any = ["bool", "int", "float", "string"] }
+key.accept_past_line_end = { any = ["bool", "int", "float", "string"] }
+key.accept_past_line_start = { any = ["bool", "int", "float", "string"] }
+key.accept_with_backspace = { any = ["bool", "int", "float", "string"] }
+key.prefix = { any = ["string", "bool", "int", "float", "datetime"] }
+
+[[file.config.root.key.keys.any]]
+item = "free"
+
+[file.config.root.key.kv]
+any = [{ src = "code:crates/atuin-client/src/settings/kv.rs", key = { db_path = { any = ["string", "bool", "int", "float", "datetime"] } } }, "[free]"]
+
+[file.config.root.key.logs]
+
+[[file.config.root.key.logs.any]]
+src = "code:crates/atuin-client/src/settings.rs#Logs"
+key.enabled = { any = ["bool", "int", "float", "string"] }
+key.dir = { any = ["string", "bool", "int", "float", "datetime"] }
+key.level = { any = [{ enum = ["trace", "debug", "info", "warn", "error"] }, { open = true }], src = "code:crates/atuin-common/src/logs.rs#LogLevel" }
+key.retention = { any = ["string", "float", { type = "int", min = 0 }] }
+
+[file.config.root.key.logs.any.key.search]
+
+[[file.config.root.key.logs.any.key.search.any]]
+src = "code:crates/atuin-client/src/settings.rs#LogConfig"
+key.file = { any = ["string", "bool", "int", "float", "datetime"] }
+key.enabled = { any = ["bool", "int", "float", "string"] }
+key.level = { any = [{ enum = ["trace", "debug", "info", "warn", "error"] }, { open = true }], src = "code:crates/atuin-common/src/logs.rs#LogLevel" }
+key.retention = { any = ["string", "float", { type = "int", min = 0 }] }
+
+[[file.config.root.key.logs.any.key.search.any]]
+item = "free"
+
+[file.config.root.key.logs.any.key.daemon]
+
+[[file.config.root.key.logs.any.key.daemon.any]]
+src = "code:crates/atuin-client/src/settings.rs#LogConfig"
+key.file = { any = ["string", "bool", "int", "float", "datetime"] }
+key.enabled = { any = ["bool", "int", "float", "string"] }
+key.level = { any = [{ enum = ["trace", "debug", "info", "warn", "error"] }, { open = true }], src = "code:crates/atuin-common/src/logs.rs#LogLevel" }
+key.retention = { any = ["string", "float", { type = "int", min = 0 }] }
+
+[[file.config.root.key.logs.any.key.daemon.any]]
+item = "free"
+
+[file.config.root.key.logs.any.key.ai]
+
+[[file.config.root.key.logs.any.key.ai.any]]
+src = "code:crates/atuin-client/src/settings.rs#LogConfig"
+key.file = { any = ["string", "bool", "int", "float", "datetime"] }
+key.enabled = { any = ["bool", "int", "float", "string"] }
+key.level = { any = [{ enum = ["trace", "debug", "info", "warn", "error"] }, { open = true }], src = "code:crates/atuin-common/src/logs.rs#LogLevel" }
+key.retention = { any = ["string", "float", { type = "int", min = 0 }] }
+
+[[file.config.root.key.logs.any.key.ai.any]]
+item = "free"
+
+[[file.config.root.key.logs.any]]
+item = "free"
+
+[file.config.root.key.meta]
+
+[[file.config.root.key.meta.any]]
+src = "code:crates/atuin-client/src/settings/meta.rs"
+key.db_path = { any = ["string", "bool", "int", "float", "datetime"] }
+
+[[file.config.root.key.meta.any]]
+item = "free"
+
+[file.config.root.key.output]
+
+[[file.config.root.key.output.any]]
+src = "code:crates/atuin-client/src/settings/output.rs"
+key.enabled = { any = ["bool", "int", "float", "string"] }
+key.sync = { any = ["bool", "int", "float", "string"] }
+key.max_disk_usage = { any = ["string", { type = "int", min = 0 }] }
+key.max_output_size = "free"
+key.command_filter = { item = { any = ["string", "bool", "int", "float", "datetime"] } }
+
+[[file.config.root.key.output.any]]
+item = "free"
+
+[file.config.root.key.preview]
+
+[[file.config.root.key.preview.any]]
+src = "code:crates/atuin-client/src/settings.rs#Preview"
+key.strategy = { any = [{ enum = ["auto", "static", "fixed"] }, { open = true }], src = "code:crates/atuin-client/src/settings.rs#PreviewStrategy" }
+
+[[file.config.root.key.preview.any]]
+item = "free"
+
+[file.config.root.key.pty_proxy]
+
+[[file.config.root.key.pty_proxy.any]]
+src = "code:crates/atuin-client/src/settings.rs#PtyProxy"
+key.enable = { any = ["bool", "int", "float", "string"] }
+key.enabled = { any = ["bool", "int", "float", "string"] }
+
+[[file.config.root.key.pty_proxy.any]]
+item = "free"
+
+[file.config.root.key.scripts]
+
+[[file.config.root.key.scripts.any]]
+src = "code:crates/atuin-client/src/settings/scripts.rs"
+key.db_path = { any = ["string", "bool", "int", "float", "datetime"] }
+
+[[file.config.root.key.scripts.any]]
+item = "free"
+
+[file.config.root.key.search]
+
+[[file.config.root.key.search.any]]
+src = "code:crates/atuin-client/src/settings.rs#Search"
+key.recency_score_multiplier = { any = ["bool", "int", "float", "string"] }
+key.frequency_score_multiplier = { any = ["bool", "int", "float", "string"] }
+key.frecency_score_multiplier = { any = ["bool", "int", "float", "string"] }
+key.shells = { any = [{ enum = ["auto", "all"] }, { item = { any = ["string", "datetime"] } }], src = "code:crates/atuin-client/src/settings/shells.rs" }
+
+[file.config.root.key.search.any.key.filters]
+
+[file.config.root.key.search.any.key.filters.item]
+any = [{ enum = ["global", "host", "session", "directory", "workspace", "session-preload"] }, { open = true }]
+src = "code:crates/atuin-client/src/settings.rs#FilterMode"
+
+[[file.config.root.key.search.any]]
+item = "free"
+
+[file.config.root.key.search_mode]
+any = [{ enum = ["prefix", "fulltext", "fuzzy", "daemon-fuzzy", "skim"] }, { open = true }]
+src = "code:crates/atuin-client/src/settings.rs#RequestedSearchMode"
+
+[file.config.root.key.search_mode_shell_up_key_binding]
+any = [{ enum = ["prefix", "fulltext", "fuzzy", "daemon-fuzzy", "skim"] }, { open = true }]
+src = "code:crates/atuin-client/src/settings.rs#RequestedSearchMode"
+
+[file.config.root.key.security]
+
+[[file.config.root.key.security.any]]
+src = "code:crates/atuin-client/src/settings/security.rs"
+key.redact_patterns = { item = { any = ["string", "bool", "int", "float", "datetime"] } }
+key.sensitive_files = { item = { any = ["string", "bool", "int", "float", "datetime"] } }
+
+[[file.config.root.key.security.any]]
+item = "free"
+
+[file.config.root.key.stats]
+
+[[file.config.root.key.stats.any]]
+src = "code:crates/atuin-client/src/settings.rs#Stats"
+key.common_prefix = { item = { any = ["string", "bool", "int", "float", "datetime"] } }
+key.common_subcommands = { item = { any = ["string", "bool", "int", "float", "datetime"] } }
+key.ignored_commands = { item = { any = ["string", "bool", "int", "float", "datetime"] } }
+
+[[file.config.root.key.stats.any]]
+item = "free"
+
+[file.config.root.key.theme]
+any = [{ src = "code:crates/atuin-client/src/settings.rs#Theme", key = { name = { any = ["string", "bool", "int", "float", "datetime"] } } }, "[free]"]
+
+[file.config.root.key.threads]
+
+[[file.config.root.key.threads.any]]
+src = "code:crates/atuin-client/src/settings/threads.rs"
+key.enabled = { any = ["bool", "int", "float", "string"] }
+key.capture = { any = ["bool", "int", "float", "string"] }
+key.capture_tools = { any = ["bool", "int", "float", "string"] }
+key.inline_height = { any = ["string", "bool", "float", { type = "int", min = 0, max = 65535 }] }
+key.resume_chooser = { any = ["bool", "int", "float", "string"] }
+key.mouse = { any = ["bool", "int", "float", "string"] }
+
+[file.config.root.key.threads.any.key.filter_mode]
+any = [{ enum = ["global", "host", "workspace", "directory", "branch"] }, { open = true }]
+src = "code:crates/atuin-client/src/settings/threads.rs"
+
+[file.config.root.key.threads.any.key.resume]
+
+[[file.config.root.key.threads.any.key.resume.any]]
+src = "code:crates/atuin-client/src/settings/threads.rs"
+key.claude = { any = ["string", "bool", "int", "float", "datetime"] }
+key.claude-code = { any = ["string", "bool", "int", "float", "datetime"] }
+key.claude_code = { any = ["string", "bool", "int", "float", "datetime"] }
+key.codex = { any = ["string", "bool", "int", "float", "datetime"] }
+key.grok = { any = ["string", "bool", "int", "float", "datetime"] }
+key.grok-build = { any = ["string", "bool", "int", "float", "datetime"] }
+key.grok_build = { any = ["string", "bool", "int", "float", "datetime"] }
+key.opencode = { any = ["string", "bool", "int", "float", "datetime"] }
+key.pi = { any = ["string", "bool", "int", "float", "datetime"] }
+key.omp = { any = ["string", "bool", "int", "float", "datetime"] }
+key.copilot = { any = ["string", "bool", "int", "float", "datetime"] }
+key.amp = { any = ["string", "bool", "int", "float", "datetime"] }
+key.kiro = { any = ["string", "bool", "int", "float", "datetime"] }
+key.hermes = { any = ["string", "bool", "int", "float", "datetime"] }
+key.vibe = { any = ["string", "bool", "int", "float", "datetime"] }
+
+[[file.config.root.key.threads.any.key.resume.any]]
+item = "free"
+
+[[file.config.root.key.threads.any]]
+item = "free"
+
+[file.config.root.key.tmux]
+
+[[file.config.root.key.tmux.any]]
+src = "code:crates/atuin-client/src/settings.rs#Tmux"
+key.enabled = { any = ["bool", "int", "float", "string"] }
+key.width = { any = ["string", "bool", "int", "float", "datetime"] }
+key.height = { any = ["string", "bool", "int", "float", "datetime"] }
+
+[[file.config.root.key.tmux.any]]
+item = "free"
+
+[file.config.root.key.ui]
+
+[[file.config.root.key.ui.any]]
+src = "code:crates/atuin-client/src/settings.rs#Ui"
+key.syntax_highlight = { any = ["bool", "int", "float", "string"] }
+
+[file.config.root.key.ui.any.key.columns]
+
+[file.config.root.key.ui.any.key.columns.item]
+
+[[file.config.root.key.ui.any.key.columns.item.any]]
+enum = ["duration", "time", "datetime", "directory", "host", "user", "exit", "command"]
+
+[[file.config.root.key.ui.any.key.columns.item.any]]
+src = "code:crates/atuin-client/src/settings.rs#UiColumn"
+key.width = { any = ["string", "bool", "float", { type = "int", min = 0, max = 65535 }] }
+key.expand = { any = ["bool", "int", "float", "string"] }
+open = true
+
+[file.config.root.key.ui.any.key.columns.item.any.key.type]
+any = [{ enum = ["duration", "time", "datetime", "directory", "host", "user", "exit", "command"] }, { open = true }]
+src = "code:crates/atuin-client/src/settings.rs#UiColumnType"
+
+[[file.config.root.key.ui.any]]
+item = "free"
+
+[file.theme]
+format = "toml"
+match = ["{home}/.atuin/themes/*.toml", "{config}/atuin/themes/*.toml"]
+
+[file.theme.root]
+src = "code:crates/atuin-client/src/theme.rs#ThemeConfig"
+key.theme = { any = [{ src = "code:crates/atuin-client/src/theme.rs#ThemeDefinitionConfigBlock", key = { name = { any = ["string", "bool", "int", "float", "datetime"] }, parent = { any = ["string", "bool", "int", "float", "datetime"] } } }, "[free]"] }
+
+[file.theme.root.key.colors]
+src = "code:crates/atuin-client/src/theme.rs#Meaning"
+key.AlertInfo = { any = ["string", "bool", "int", "float", "datetime"] }
+key.AlertWarn = { any = ["string", "bool", "int", "float", "datetime"] }
+key.AlertError = { any = ["string", "bool", "int", "float", "datetime"] }
+key.Annotation = { any = ["string", "bool", "int", "float", "datetime"] }
+key.Base = { any = ["string", "bool", "int", "float", "datetime"] }
+key.Guidance = { any = ["string", "bool", "int", "float", "datetime"] }
+key.Important = { any = ["string", "bool", "int", "float", "datetime"] }
+key.Title = { any = ["string", "bool", "int", "float", "datetime"] }
+key.Muted = { any = ["string", "bool", "int", "float", "datetime"] }
+key.SyntaxCommand = { any = ["string", "bool", "int", "float", "datetime"] }
+key.SyntaxFlag = { any = ["string", "bool", "int", "float", "datetime"] }
+key.SyntaxString = { any = ["string", "bool", "int", "float", "datetime"] }
+key.SyntaxVariable = { any = ["string", "bool", "int", "float", "datetime"] }
+key.SyntaxOperator = { any = ["string", "bool", "int", "float", "datetime"] }
+key.SyntaxComment = { any = ["string", "bool", "int", "float", "datetime"] }

@@ -1,0 +1,9 @@
+inline_height = "20"
+[theme]
+name = "marine"
+[keymap.emacs]
+"ctrl-c" = "return-original"
+[daemon]
+enable = false
+[search]
+shells = ["bash", "zsh"]

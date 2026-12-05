@@ -1,0 +1,220 @@
+pack = 1
+id = "helix"
+revision = 1
+engine_min = "0.1.0"
+
+[tool]
+upstream = "github:helix-editor/helix"
+versioning = "calver"
+on-unknown = "rejects"
+probe = { bin = "hx", args = "--version" }
+
+# tknawara/dotfiles@8319bd8576aeecf94bb0a87216f3c055d2625261 pins this
+# release in gripsack.lock; fixtures/owner-* are its configs/helix files.
+[coverage]
+verified = ["25.07.1", "25.07.1"]
+evidence = "reviewed"
+
+[source.hx]
+kind = "source"
+rev = "a05c151bb6e8e9c65ec390b0ae2afe7a5efd619b"
+watch = [
+  "helix-term/src/config.rs", "helix-view/src/editor.rs", "helix-view/src/document.rs",
+  "helix-view/src/graphics.rs", "helix-view/src/annotations/diagnostics.rs",
+  "helix-core/src/syntax/config.rs",
+]
+
+[file.config]
+format = "toml"
+match = ["{config}/helix/config.toml"]
+
+[file.config.root]
+src = "hx:helix-term/src/config.rs#L21"
+key.theme = "string"
+# Key tries contain arbitrary user bindings and commands.
+key.keys = "free"
+
+[file.config.root.key.editor]
+src = "hx:helix-view/src/editor.rs#L251"
+key.scrolloff = { type = "int", min = 0 }
+key.scroll-lines = "int"
+key.mouse = "bool"
+key.shell = "[string]"
+key.line-number = { enum = ["absolute", "relative"] }
+key.cursorline = "bool"
+key.cursorcolumn = "bool"
+key.gutters = { any = ["[string]", { open = true }] }
+key.middle-click-paste = "bool"
+key.auto-pairs = { any = ["bool", { each = "string", src = "hx:helix-core/src/syntax/config.rs#L503" }] }
+key.auto-completion = "bool"
+key.path-completion = "bool"
+key.auto-format = "bool"
+key.default-yank-register = "string"
+key.auto-save = { any = ["bool", { open = true }] }
+key.text-width = { type = "int", min = 0 }
+key.idle-timeout = { type = "int", min = 0 }
+key.completion-timeout = { type = "int", min = 0 }
+key.preview-completion-insert = "bool"
+key.completion-trigger-len = { type = "int", min = 0, max = 255 }
+key.completion-replace = "bool"
+key.continue-comments = "bool"
+key.auto-info = "bool"
+key.true-color = "bool"
+key.undercurl = "bool"
+key.rulers = { item = { type = "int", min = 0, max = 65535 } }
+key.bufferline = { enum = ["never", "always", "multiple"] }
+key.color-modes = "bool"
+key.workspace-lsp-roots = "[string]"
+key.default-line-ending = "string"
+key.insert-final-newline = "bool"
+key.atomic-save = "bool"
+key.trim-final-newlines = "bool"
+key.trim-trailing-whitespace = "bool"
+key.popup-border = { enum = ["none", "all", "popup", "menu"] }
+key.indent-heuristic = { enum = ["simple", "tree-sitter", "hybrid"], src = "hx:helix-core/src/syntax/config.rs#L491" }
+key.jump-label-alphabet = "string"
+key.end-of-line-diagnostics = { enum = ["disable", "hint", "info", "warning", "error"], src = "hx:helix-view/src/annotations/diagnostics.rs#L16" }
+key.clipboard-provider = "free"
+key.editor-config = "bool"
+
+[file.config.root.key.editor.key.search]
+src = "hx:helix-view/src/editor.rs#L497"
+key.smart-case = "bool"
+key.wrap-around = "bool"
+
+[file.config.root.key.editor.key.terminal]
+src = "hx:helix-view/src/editor.rs#L399"
+key.command = "string"
+key.args = "[string]"
+
+[file.config.root.key.editor.key.smart-tab]
+src = "hx:helix-view/src/editor.rs#L383"
+key.enable = "bool"
+key.supersede-menu = "bool"
+
+[file.config.root.key.editor.key.lsp]
+src = "hx:helix-view/src/editor.rs#L452"
+key.enable = "bool"
+key.display-progress-messages = "bool"
+key.display-messages = "bool"
+key.auto-signature-help = "bool"
+key.display-signature-help-docs = "bool"
+key.display-inlay-hints = "bool"
+key.inlay-hints-length-limit = { type = "int", min = 1, max = 255 }
+key.display-color-swatches = "bool"
+key.snippets = "bool"
+key.goto-reference-include-declaration = "bool"
+
+[file.config.root.key.editor.key.inline-diagnostics]
+src = "hx:helix-view/src/annotations/diagnostics.rs#L53"
+key.cursor-line = { enum = ["disable", "hint", "info", "warning", "error"] }
+key.other-lines = { enum = ["disable", "hint", "info", "warning", "error"] }
+key.min-diagnostic-width = { type = "int", min = 0, max = 65535 }
+key.prefix-len = { type = "int", min = 0, max = 65535 }
+key.max-wrap = { type = "int", min = 0, max = 65535 }
+key.max-diagnostics = { type = "int", min = 0 }
+
+[file.config.root.key.editor.key.statusline]
+src = "hx:helix-view/src/editor.rs#L504"
+key.left = "[string]"
+key.center = "[string]"
+key.right = "[string]"
+key.separator = "string"
+key.diagnostics = "[string]"
+key.workspace-diagnostics = "[string]"
+
+[file.config.root.key.editor.key.statusline.key.mode]
+src = "hx:helix-view/src/editor.rs#L544"
+key.normal = "string"
+key.select = "string"
+key.insert = "string"
+
+[file.config.root.key.editor.key.cursor-shape]
+# CursorShapeConfig decodes a HashMap<Mode, CursorKind>.
+src = "hx:helix-view/src/document.rs#L81"
+key.insert = { enum = ["bar", "block", "underline", "hidden"], src = "hx:helix-view/src/graphics.rs#L11" }
+key.select = { enum = ["bar", "block", "underline", "hidden"], src = "hx:helix-view/src/graphics.rs#L11" }
+key.normal = { enum = ["bar", "block", "underline", "hidden"], src = "hx:helix-view/src/graphics.rs#L11" }
+
+[file.config.root.key.editor.key.file-picker]
+src = "hx:helix-view/src/editor.rs#L179"
+key.hidden = "bool"
+key.follow-symlinks = "bool"
+key.deduplicate-links = "bool"
+key.parents = "bool"
+key.ignore = "bool"
+key.git-ignore = "bool"
+key.git-global = "bool"
+key.git-exclude = "bool"
+key.max-depth = { type = "int", min = 0 }
+
+[file.config.root.key.editor.key.indent-guides]
+src = "hx:helix-view/src/editor.rs#L912"
+key.render = "bool"
+key.character = "string"
+key.skip-levels = { type = "int", min = 0, max = 255 }
+
+[file.config.root.key.editor.key.soft-wrap]
+src = "hx:helix-core/src/syntax/config.rs#L547"
+key.enable = "bool"
+key.max-wrap = { type = "int", min = 0, max = 65535 }
+key.max-indent-retain = { type = "int", min = 0, max = 65535 }
+key.wrap-indicator = "string"
+key.wrap-at-text-width = "bool"
+
+[file.config.root.key.editor.key.whitespace]
+src = "hx:helix-view/src/editor.rs#L751"
+key.render = { any = [{ enum = ["none", "all"] }, { open = true }] }
+
+[file.config.root.key.editor.key.whitespace.key.characters]
+src = "hx:helix-view/src/editor.rs#L888"
+key.space = "string"
+key.nbsp = "string"
+key.nnbsp = "string"
+key.tab = "string"
+key.tabpad = "string"
+key.newline = "string"
+
+[file.languages]
+format = "toml"
+match = ["{config}/helix/languages.toml"]
+
+[file.languages.root]
+src = "hx:helix-core/src/syntax/config.rs#L16"
+# This struct only consumes language and language-server. In particular,
+# grammar declarations in the same file have a separate consumer.
+open = true
+
+[file.languages.root.key.language.item]
+src = "hx:helix-core/src/syntax/config.rs#L24"
+# Overlays can specify just a name and the field(s) to replace. Leave
+# debugger, formatter, comment tokens and the other unmodeled fields alone.
+open = true
+key.name = "string"
+key.language-id = "string"
+key.scope = "string"
+key.roots = "[string]"
+key.shebangs = "[string]"
+key.text-width = { type = "int", min = 0 }
+key.auto-format = "bool"
+key.path-completion = "bool"
+key.grammar = "string"
+key.injection-regex = "string"
+key.rulers = { item = { type = "int", min = 0, max = 65535 } }
+key.workspace-lsp-roots = "[string]"
+key.persistent-diagnostic-sources = "[string]"
+key.language-servers = { item = { any = ["string", { src = "hx:helix-core/src/syntax/config.rs#L302", key = { name = "string", only-features = "[string]", except-features = "[string]" } }] } }
+
+[file.languages.root.key.language-server]
+src = "hx:helix-core/src/syntax/config.rs#L16"
+
+[file.languages.root.key.language-server.each]
+src = "hx:helix-core/src/syntax/config.rs#L395"
+key.command = "string"
+key.args = "[string]"
+key.timeout = { type = "int", min = 0 }
+key.required-root-patterns = "[string]"
+# Server-defined initialization options; both these and process environment
+# overrides may contain credentials. Never display their values.
+key.config = { type = "free", secret = true }
+key.environment = { each = "string", secret = true, src = "hx:helix-core/src/syntax/config.rs#L395" }

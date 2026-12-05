@@ -1,0 +1,183 @@
+{
+  "diagnostics": [
+    {
+      "code": "DBR-K001",
+      "column": 1,
+      "end": 51,
+      "end_column": 9,
+      "end_line": 3,
+      "file": "home/.config/helix/config.toml",
+      "fix": {
+        "applicability": "maybe-incorrect",
+        "edits": [
+          {
+            "end": 51,
+            "start": 43,
+            "text": "scrolloff"
+          }
+        ]
+      },
+      "help": "did you mean `scrolloff`?",
+      "labels": [],
+      "line": 3,
+      "message": "unknown key `scrollof` in [editor]",
+      "notes": [
+        "helix 25.07.1 (caller)"
+      ],
+      "rule": "unknown-key",
+      "severity": "error",
+      "standing": "verified",
+      "start": 43
+    },
+    {
+      "code": "DBR-T001",
+      "column": 16,
+      "end": 76,
+      "end_column": 21,
+      "end_line": 4,
+      "file": "home/.config/helix/config.toml",
+      "fix": null,
+      "help": null,
+      "labels": [],
+      "line": 4,
+      "message": "expected an integer",
+      "notes": [
+        "helix 25.07.1 (caller)"
+      ],
+      "rule": "wrong-type",
+      "severity": "error",
+      "standing": "verified",
+      "start": 71
+    },
+    {
+      "code": "DBR-T002",
+      "column": 15,
+      "end": 101,
+      "end_column": 25,
+      "end_line": 5,
+      "file": "home/.config/helix/config.toml",
+      "fix": null,
+      "help": null,
+      "labels": [],
+      "line": 5,
+      "message": "value is not in the allowed set",
+      "notes": [
+        "helix 25.07.1 (caller)"
+      ],
+      "rule": "bad-value",
+      "severity": "error",
+      "standing": "verified",
+      "start": 91
+    },
+    {
+      "code": "DBR-K002",
+      "column": 2,
+      "end": 118,
+      "end_column": 17,
+      "end_line": 6,
+      "file": "home/.config/helix/config.toml",
+      "fix": null,
+      "help": null,
+      "labels": [],
+      "line": 6,
+      "message": "unknown section `unknown-section`",
+      "notes": [
+        "helix 25.07.1 (caller)"
+      ],
+      "rule": "unknown-section",
+      "severity": "error",
+      "standing": "verified",
+      "start": 103
+    },
+    {
+      "code": "DBR-S001",
+      "column": 1,
+      "end": 50,
+      "end_column": 2,
+      "end_line": 3,
+      "file": "home/.config/helix/languages.toml",
+      "fix": null,
+      "help": null,
+      "labels": [],
+      "line": 3,
+      "message": "invalid TOML syntax",
+      "notes": [
+        "helix 25.07.1 (caller)"
+      ],
+      "rule": "syntax-error",
+      "severity": "error",
+      "standing": "verified",
+      "start": 49
+    },
+    {
+      "code": "DBR-D001",
+      "column": 1,
+      "end": 13,
+      "end_column": 14,
+      "end_line": 1,
+      "file": "home/.config/tuicr/config.toml",
+      "fix": null,
+      "help": "use `export.legend` instead",
+      "labels": [],
+      "line": 1,
+      "message": "`export_legend` is deprecated since 0.20",
+      "notes": [
+        "tuicr 0.30.0 (caller)",
+        "Both keys work; export.legend takes precedence when set."
+      ],
+      "rule": "deprecated-key",
+      "severity": "warning",
+      "standing": "verified",
+      "start": 0
+    }
+  ],
+  "engine": "{engine}",
+  "files": [
+    {
+      "pack_revision": 1,
+      "path": "home/.config/helix/config.toml",
+      "standing": "verified",
+      "tool": "helix",
+      "tool_version": "25.07.1",
+      "version_source": "caller"
+    },
+    {
+      "pack_revision": 1,
+      "path": "home/.config/helix/languages.toml",
+      "standing": "verified",
+      "tool": "helix",
+      "tool_version": "25.07.1",
+      "version_source": "caller"
+    },
+    {
+      "pack_revision": 1,
+      "path": "home/.config/tuicr/config.toml",
+      "standing": "verified",
+      "tool": "tuicr",
+      "tool_version": "0.30.0",
+      "version_source": "caller"
+    }
+  ],
+  "packs": [
+    {
+      "id": "helix",
+      "revision": 1,
+      "sha256": "{sha256:helix}",
+      "source": "embedded"
+    },
+    {
+      "id": "tuicr",
+      "revision": 1,
+      "sha256": "{sha256:tuicr}",
+      "source": "embedded"
+    }
+  ],
+  "schema": "deburr.diagnostics/v1",
+  "skipped": 0,
+  "summary": {
+    "errors": 5,
+    "files_checked": 3,
+    "infos": 0,
+    "warnings": 1
+  }
+}

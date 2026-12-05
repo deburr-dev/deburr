@@ -1,0 +1,7 @@
+# π precedes several diagnostics
+[editor]
+scrollof = 5
+scroll-lines = false
+line-number = "sideways"
+[unknown-section]
+key = 0

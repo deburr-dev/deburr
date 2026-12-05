@@ -1,0 +1,52 @@
+{
+  "diagnostics": [
+    {
+      "code": "DBR-D001",
+      "column": 1,
+      "end": 13,
+      "end_column": 14,
+      "end_line": 1,
+      "file": "home/.config/tuicr/config.toml",
+      "fix": null,
+      "help": "use `export.legend` instead",
+      "labels": [],
+      "line": 1,
+      "message": "`export_legend` is deprecated since 0.20",
+      "notes": [
+        "tuicr 0.30.0 (caller)",
+        "Both keys work; export.legend takes precedence when set."
+      ],
+      "rule": "deprecated-key",
+      "severity": "warning",
+      "standing": "verified",
+      "start": 0
+    }
+  ],
+  "engine": "0.1.0",
+  "files": [
+    {
+      "pack_revision": 1,
+      "path": "home/.config/tuicr/config.toml",
+      "standing": "verified",
+      "tool": "tuicr",
+      "tool_version": "0.30.0",
+      "version_source": "caller"
+    }
+  ],
+  "packs": [
+    {
+      "id": "tuicr",
+      "revision": 1,
+      "sha256": "e1dad1dab8c1d6140d921bf739db234c0321fabd8c2cfd9dd6c384dae5268676",
+      "source": "embedded"
+    }
+  ],
+  "schema": "deburr.diagnostics/v1",
+  "skipped": 0,
+  "summary": {
+    "errors": 0,
+    "files_checked": 1,
+    "infos": 0,
+    "warnings": 1
+  }
+}

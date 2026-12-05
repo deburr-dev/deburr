@@ -1,0 +1,5 @@
+[custom.aliases]
+command = "printf accepted"
+files = ["sample.txt"]
+extensions = ["txt"]
+directories = ["sample"]
