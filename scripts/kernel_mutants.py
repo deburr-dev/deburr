@@ -38,6 +38,10 @@ MUTANTS = [
     ("adm-engine-ignored", "admit.rs", "} else if !candidate.engine_ok {\n        Verdict::RefusedEngine", "} else if false {\n        Verdict::RefusedEngine"),
     ("sel-revision-only", "admit.rs", "Some(b) if b >= *c => Some(b),", "Some(b) if b.revision >= c.revision => Some(b),"),
     ("sel-local-ignored", "admit.rs", "pub struct Admitted {\n    /// User-supplied (not embedded).\n    pub is_local: bool,\n    /// Pack revision.\n    pub revision: u32,", "pub struct Admitted {\n    /// Pack revision.\n    pub revision: u32,\n    /// User-supplied (not embedded).\n    pub is_local: bool,"),
+    ("sug-exclusive-limit", "suggest.rs", "(cost <= limit).then_some(cost)", "(cost < limit).then_some(cost)"),
+    ("sug-discount-diagonal", "suggest.rs", "let diagonal = prev.cost(before, outside);", "let diagonal = prev.cost(before, outside).saturating_sub(1);"),
+    ("sug-no-insertion", "suggest.rs", "left.min(prev.cost(j, outside))", "prev.cost(j, outside)"),
+    ("sug-reverse-tie", "suggest.rs", "Some(candidate) < best", "Some(candidate) > best"),
 ]
 
 

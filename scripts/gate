@@ -3,7 +3,7 @@
 # Buildbot (.ci/pilot.json -> scripts/local_ci.py). Fails on the first problem.
 #
 #   scripts/gate            full gate
-#   scripts/gate --fast     skip the 24-mutant calibration of the Rust kernel against the vectors
+#   scripts/gate --fast     skip kernel mutant calibration against the vectors
 #
 # Needs: pinned Rust and Lean toolchains, cargo-tauten 0.6.0, cargo-deny 0.21.0, Python 3.11+.
 # Populate the crate and advisory caches before qualification (CONTRIBUTING.md).

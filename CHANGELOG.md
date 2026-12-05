@@ -6,6 +6,8 @@ pre-1.0 and Linux x86_64 only.
 ## [Unreleased]
 
 ### Added
+- Suggestions choose the closest known key within the caller's edit-distance limit, with a
+  stable tie-break when two keys are equally close ([#15](https://github.com/deburr-dev/deburr/issues/15)).
 - Local and Buildbot qualification now reject unreviewed dependencies, disallowed licenses and
   known vulnerable crates offline. [Prepare the advisory cache](CONTRIBUTING.md) before running
   the gate ([#21](https://github.com/deburr-dev/deburr/issues/21)).

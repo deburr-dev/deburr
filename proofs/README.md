@@ -7,7 +7,7 @@ mirrors them (owner decision, 2026-12-04; RFC `2026-12-04-kernel-claims-lean-fir
 | | |
 |---|---|
 | Toolchain | `lean-toolchain`: `leanprover/lean4:v4.35.0` (the version the sibling projects pin). Plain Lean core, no Mathlib, no Aeneas, so `lake build` takes seconds and needs no container |
-| Modules | `Position`, `Span`, `Version`, `Verdict` (verdict, severity layers, suppression), `Exit`, `Order`, `Admit` (pack admission and selection) |
+| Modules | `Position`, `Span`, `Version`, `Verdict` (verdict, severity layers, suppression), `Exit`, `Order`, `Admit` (pack admission and selection), `Suggest` (bounded distance and nearest key) |
 | Audit | `Audit.lean` fails the build if any theorem in namespace `Deburr` depends on anything beyond `propext`, `Classical.choice`, `Quot.sound` (so no `sorry`, no `native_decide`, no user axiom). `scripts/proofs` also greps for them |
 | Tie to Rust | `Vectors.lean` evaluates the Lean definitions on a fixed, mostly exhaustive input set and prints `vectors/kernel.txt`. The gate regenerates it and refuses drift; `crates/deburr-kernel/tests/lean_vectors.rs` replays every line against the Rust kernel; `scripts/kernel_mutants.py` checks that mutants of the Rust code are caught |
 
@@ -23,7 +23,7 @@ python3 scripts/kernel_mutants.py
 Proved (Lean, over the definitions in `Deburr/`): the claims in [docs/spec/kernel.md](../docs/spec/kernel.md).
 
 Not proved: that the Rust code implements those definitions. That link is **tested**: exhaustive or
-fixed vector sets, replayed and mutation-calibrated, not a proof. Strings are modelled by ranks and
+fixed vector sets, replayed and mutation-calibrated, not a proof. Finding messages are modelled by ranks and
 digests by naturals in Lean; byte-level behaviour (UTF-8 columns, message order, big-endian digests)
 is covered by the vectors, not by theorems. Closing the gap with Charon/Aeneas extraction of
 `deburr-kernel` (the siblings' proof tier, `cargo tauten proofs`) is tracked as a later milestone

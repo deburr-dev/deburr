@@ -27,7 +27,7 @@ mutation calibration. Owner decision D5.
 ## Observable behaviour
 
 `scripts/proofs` builds the theorems, audits axioms and refuses stale vectors; `cargo test -p
-deburr-kernel` replays 6862 vectors; `python3 scripts/kernel_mutants.py` kills all 24 mutants. A
+deburr-kernel` replays the Lean-generated vectors; `python3 scripts/kernel_mutants.py` checks that each intentional change to a Rust decision is detected. A
 version outside a pack's verified range never raises a severity and never fails a run by itself
 (`VRD-3`, `Exit.outside_range_never_fails`).
 
