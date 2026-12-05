@@ -1,0 +1,792 @@
+{
+  "version": 3,
+  "generated_by": "cargo tauten proofs",
+  "tool": {
+    "name": "cargo-tauten",
+    "version": "0.6.0"
+  },
+  "level": "full",
+  "claims": [
+    {
+      "crate": "deburr-kernel",
+      "file": "crates/deburr-kernel/src/span.rs",
+      "function": "Span::contains",
+      "lean": "deburr_kernel.span.Span.impl.contains",
+      "theorems": [
+        "Proofs.Span.contains_spec"
+      ],
+      "total": "Proofs.Span.contains_spec",
+      "subsumes": [],
+      "mutants": [
+        "contains-start-strict"
+      ],
+      "outcome": "proved",
+      "badge": "proved",
+      "fingerprint": "fnv1a64:a4c840a9fd646272",
+      "inputs": {
+        "lean:span.Span": "fnv1a64:d2507f905594e234",
+        "lean:span.Span.impl.contains": "fnv1a64:a084270159dc6c8e",
+        "lean:span.Span.impl.disjoint": "fnv1a64:71f868ce40dbf8da",
+        "lean:span.Span.impl.hull": "fnv1a64:f88079996ee68039",
+        "mutant:contains-start-strict": "fnv1a64:55fdc6219e59715a",
+        "proof:Deburr/Span.lean": "fnv1a64:80b01ee3c12f5621",
+        "proof:Proofs/Span.lean": "fnv1a64:b489398090e5d483",
+        "proofs:proofs/container.sh": "fnv1a64:f2b70f5bc24c1587",
+        "proofs:proofs/extract.sh": "fnv1a64:988fb177e0206c04",
+        "proofs:proofs/lake-manifest.json": "fnv1a64:2eff44972f785f05",
+        "proofs:proofs/lakefile.toml": "fnv1a64:4519f39b2e5e0ee8",
+        "proofs:proofs/lean-toolchain": "fnv1a64:dfd64b45df854c81",
+        "proofs:proofs/refresh.sh": "fnv1a64:866d721e839debb6",
+        "proofs:proofs/run.sh": "fnv1a64:42ffa992c6c7a55a",
+        "proofs:proofs/vectors/kernel.txt": "fnv1a64:0748defc5c5bbb90",
+        "tool:aeneas": "aeneas nightly-2026.11.07-c5eb4a2",
+        "tool:charon": "0.1.313 (8cae8fd1905946de61147a65ecdd7122cc6b491b)",
+        "tool:lean": "Lean (version 4.35.0, x86_64-unknown-linux-gnu, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)",
+        "tool:proofs-image": "sha256:5c1fd168f399e028db85e4a76c8e742abc7bdf93207e5270e54b36636b40a2d8",
+        "toolchain": "fnv1a64:c239ac7048502517"
+      },
+      "check_inputs": {
+        "claim": "fnv1a64:c68f5355c4c34e86",
+        "gate": "fnv1a64:929376354120719c",
+        "lean:span.Span": "fnv1a64:d2507f905594e234",
+        "lean:span.Span.impl.contains": "fnv1a64:a084270159dc6c8e",
+        "lean:span.Span.impl.disjoint": "fnv1a64:71f868ce40dbf8da",
+        "lean:span.Span.impl.hull": "fnv1a64:f88079996ee68039",
+        "manifest:Cargo.toml": "fnv1a64:6e8bc36fb78f0619",
+        "manifest:crates/deburr-kernel/Cargo.toml": "fnv1a64:ed35cda2433e5ddc",
+        "manifest:rust-toolchain.toml": "fnv1a64:755be3f1517a0263",
+        "mutant:contains-start-strict": "fnv1a64:55fdc6219e59715a",
+        "proof:Deburr/Span.lean": "fnv1a64:80b01ee3c12f5621",
+        "proof:Proofs/Span.lean": "fnv1a64:b489398090e5d483",
+        "proofs:proofs/container.sh": "fnv1a64:f2b70f5bc24c1587",
+        "proofs:proofs/extract.sh": "fnv1a64:988fb177e0206c04",
+        "proofs:proofs/lake-manifest.json": "fnv1a64:2eff44972f785f05",
+        "proofs:proofs/lakefile.toml": "fnv1a64:4519f39b2e5e0ee8",
+        "proofs:proofs/lean-toolchain": "fnv1a64:dfd64b45df854c81",
+        "proofs:proofs/refresh.sh": "fnv1a64:866d721e839debb6",
+        "proofs:proofs/run.sh": "fnv1a64:42ffa992c6c7a55a",
+        "proofs:proofs/vectors/kernel.txt": "fnv1a64:0748defc5c5bbb90",
+        "rust:crates/deburr-kernel/src/admit.rs": "fnv1a64:85c5356250b0315f",
+        "rust:crates/deburr-kernel/src/exit.rs": "fnv1a64:61fa45dd34cc4f37",
+        "rust:crates/deburr-kernel/src/lib.rs": "fnv1a64:7c8818a3de9cd5c9",
+        "rust:crates/deburr-kernel/src/order.rs": "fnv1a64:ead982b20b63692b",
+        "rust:crates/deburr-kernel/src/position.rs": "fnv1a64:da76fe5ba204cd3e",
+        "rust:crates/deburr-kernel/src/span.rs": "fnv1a64:a24c55f8beb82e50",
+        "rust:crates/deburr-kernel/src/suggest.rs": "fnv1a64:ba2136ccd739674a",
+        "rust:crates/deburr-kernel/src/verdict.rs": "fnv1a64:ecabc8c541049520",
+        "rust:crates/deburr-kernel/src/version.rs": "fnv1a64:ffbb8b5fc4d1b7f5",
+        "toolchain": "fnv1a64:c239ac7048502517"
+      },
+      "mutant_results": [
+        {
+          "mutant": "contains-start-strict",
+          "status": "killed",
+          "broken": [
+            "Proofs.Span.contains_spec"
+          ],
+          "direct": [
+            "Proofs.Span.contains_spec"
+          ],
+          "changed": [
+            "Extracted/DeburrKernel.lean"
+          ],
+          "source": "observed",
+          "observed_at": "e4161075cf7b493948ee0f2afa4fe9254a1eb007"
+        }
+      ]
+    },
+    {
+      "crate": "deburr-kernel",
+      "file": "crates/deburr-kernel/src/span.rs",
+      "function": "Span::hull",
+      "lean": "deburr_kernel.span.Span.impl.hull",
+      "theorems": [
+        "Proofs.Span.hull_spec"
+      ],
+      "total": "Proofs.Span.hull_spec",
+      "subsumes": [],
+      "mutants": [
+        "hull-lower-end"
+      ],
+      "outcome": "proved",
+      "badge": "proved",
+      "fingerprint": "fnv1a64:a4c840a9fd646272",
+      "inputs": {
+        "lean:span.Span": "fnv1a64:d2507f905594e234",
+        "lean:span.Span.impl.contains": "fnv1a64:a084270159dc6c8e",
+        "lean:span.Span.impl.disjoint": "fnv1a64:71f868ce40dbf8da",
+        "lean:span.Span.impl.hull": "fnv1a64:f88079996ee68039",
+        "mutant:hull-lower-end": "fnv1a64:d5ec3b9c4fb722e2",
+        "proof:Deburr/Span.lean": "fnv1a64:80b01ee3c12f5621",
+        "proof:Proofs/Span.lean": "fnv1a64:b489398090e5d483",
+        "proofs:proofs/container.sh": "fnv1a64:f2b70f5bc24c1587",
+        "proofs:proofs/extract.sh": "fnv1a64:988fb177e0206c04",
+        "proofs:proofs/lake-manifest.json": "fnv1a64:2eff44972f785f05",
+        "proofs:proofs/lakefile.toml": "fnv1a64:4519f39b2e5e0ee8",
+        "proofs:proofs/lean-toolchain": "fnv1a64:dfd64b45df854c81",
+        "proofs:proofs/refresh.sh": "fnv1a64:866d721e839debb6",
+        "proofs:proofs/run.sh": "fnv1a64:42ffa992c6c7a55a",
+        "proofs:proofs/vectors/kernel.txt": "fnv1a64:0748defc5c5bbb90",
+        "tool:aeneas": "aeneas nightly-2026.11.07-c5eb4a2",
+        "tool:charon": "0.1.313 (8cae8fd1905946de61147a65ecdd7122cc6b491b)",
+        "tool:lean": "Lean (version 4.35.0, x86_64-unknown-linux-gnu, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)",
+        "tool:proofs-image": "sha256:5c1fd168f399e028db85e4a76c8e742abc7bdf93207e5270e54b36636b40a2d8",
+        "toolchain": "fnv1a64:c239ac7048502517"
+      },
+      "check_inputs": {
+        "claim": "fnv1a64:caf7a1210cc82c79",
+        "gate": "fnv1a64:929376354120719c",
+        "lean:span.Span": "fnv1a64:d2507f905594e234",
+        "lean:span.Span.impl.contains": "fnv1a64:a084270159dc6c8e",
+        "lean:span.Span.impl.disjoint": "fnv1a64:71f868ce40dbf8da",
+        "lean:span.Span.impl.hull": "fnv1a64:f88079996ee68039",
+        "manifest:Cargo.toml": "fnv1a64:6e8bc36fb78f0619",
+        "manifest:crates/deburr-kernel/Cargo.toml": "fnv1a64:ed35cda2433e5ddc",
+        "manifest:rust-toolchain.toml": "fnv1a64:755be3f1517a0263",
+        "mutant:hull-lower-end": "fnv1a64:d5ec3b9c4fb722e2",
+        "proof:Deburr/Span.lean": "fnv1a64:80b01ee3c12f5621",
+        "proof:Proofs/Span.lean": "fnv1a64:b489398090e5d483",
+        "proofs:proofs/container.sh": "fnv1a64:f2b70f5bc24c1587",
+        "proofs:proofs/extract.sh": "fnv1a64:988fb177e0206c04",
+        "proofs:proofs/lake-manifest.json": "fnv1a64:2eff44972f785f05",
+        "proofs:proofs/lakefile.toml": "fnv1a64:4519f39b2e5e0ee8",
+        "proofs:proofs/lean-toolchain": "fnv1a64:dfd64b45df854c81",
+        "proofs:proofs/refresh.sh": "fnv1a64:866d721e839debb6",
+        "proofs:proofs/run.sh": "fnv1a64:42ffa992c6c7a55a",
+        "proofs:proofs/vectors/kernel.txt": "fnv1a64:0748defc5c5bbb90",
+        "rust:crates/deburr-kernel/src/admit.rs": "fnv1a64:85c5356250b0315f",
+        "rust:crates/deburr-kernel/src/exit.rs": "fnv1a64:61fa45dd34cc4f37",
+        "rust:crates/deburr-kernel/src/lib.rs": "fnv1a64:7c8818a3de9cd5c9",
+        "rust:crates/deburr-kernel/src/order.rs": "fnv1a64:ead982b20b63692b",
+        "rust:crates/deburr-kernel/src/position.rs": "fnv1a64:da76fe5ba204cd3e",
+        "rust:crates/deburr-kernel/src/span.rs": "fnv1a64:a24c55f8beb82e50",
+        "rust:crates/deburr-kernel/src/suggest.rs": "fnv1a64:ba2136ccd739674a",
+        "rust:crates/deburr-kernel/src/verdict.rs": "fnv1a64:ecabc8c541049520",
+        "rust:crates/deburr-kernel/src/version.rs": "fnv1a64:ffbb8b5fc4d1b7f5",
+        "toolchain": "fnv1a64:c239ac7048502517"
+      },
+      "mutant_results": [
+        {
+          "mutant": "hull-lower-end",
+          "status": "killed",
+          "broken": [
+            "Proofs.Span.hull_spec"
+          ],
+          "direct": [
+            "Proofs.Span.hull_spec"
+          ],
+          "changed": [
+            "Extracted/DeburrKernel.lean"
+          ],
+          "source": "observed",
+          "observed_at": "e4161075cf7b493948ee0f2afa4fe9254a1eb007"
+        }
+      ]
+    },
+    {
+      "crate": "deburr-kernel",
+      "file": "crates/deburr-kernel/src/span.rs",
+      "function": "Span::disjoint",
+      "lean": "deburr_kernel.span.Span.impl.disjoint",
+      "theorems": [
+        "Proofs.Span.disjoint_spec"
+      ],
+      "total": "Proofs.Span.disjoint_spec",
+      "subsumes": [],
+      "mutants": [
+        "disjoint-touching"
+      ],
+      "outcome": "proved",
+      "badge": "proved",
+      "fingerprint": "fnv1a64:a4c840a9fd646272",
+      "inputs": {
+        "lean:span.Span": "fnv1a64:d2507f905594e234",
+        "lean:span.Span.impl.contains": "fnv1a64:a084270159dc6c8e",
+        "lean:span.Span.impl.disjoint": "fnv1a64:71f868ce40dbf8da",
+        "lean:span.Span.impl.hull": "fnv1a64:f88079996ee68039",
+        "mutant:disjoint-touching": "fnv1a64:c96e111d958bd743",
+        "proof:Deburr/Span.lean": "fnv1a64:80b01ee3c12f5621",
+        "proof:Proofs/Span.lean": "fnv1a64:b489398090e5d483",
+        "proofs:proofs/container.sh": "fnv1a64:f2b70f5bc24c1587",
+        "proofs:proofs/extract.sh": "fnv1a64:988fb177e0206c04",
+        "proofs:proofs/lake-manifest.json": "fnv1a64:2eff44972f785f05",
+        "proofs:proofs/lakefile.toml": "fnv1a64:4519f39b2e5e0ee8",
+        "proofs:proofs/lean-toolchain": "fnv1a64:dfd64b45df854c81",
+        "proofs:proofs/refresh.sh": "fnv1a64:866d721e839debb6",
+        "proofs:proofs/run.sh": "fnv1a64:42ffa992c6c7a55a",
+        "proofs:proofs/vectors/kernel.txt": "fnv1a64:0748defc5c5bbb90",
+        "tool:aeneas": "aeneas nightly-2026.11.07-c5eb4a2",
+        "tool:charon": "0.1.313 (8cae8fd1905946de61147a65ecdd7122cc6b491b)",
+        "tool:lean": "Lean (version 4.35.0, x86_64-unknown-linux-gnu, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)",
+        "tool:proofs-image": "sha256:5c1fd168f399e028db85e4a76c8e742abc7bdf93207e5270e54b36636b40a2d8",
+        "toolchain": "fnv1a64:c239ac7048502517"
+      },
+      "check_inputs": {
+        "claim": "fnv1a64:af897f84d6600932",
+        "gate": "fnv1a64:929376354120719c",
+        "lean:span.Span": "fnv1a64:d2507f905594e234",
+        "lean:span.Span.impl.contains": "fnv1a64:a084270159dc6c8e",
+        "lean:span.Span.impl.disjoint": "fnv1a64:71f868ce40dbf8da",
+        "lean:span.Span.impl.hull": "fnv1a64:f88079996ee68039",
+        "manifest:Cargo.toml": "fnv1a64:6e8bc36fb78f0619",
+        "manifest:crates/deburr-kernel/Cargo.toml": "fnv1a64:ed35cda2433e5ddc",
+        "manifest:rust-toolchain.toml": "fnv1a64:755be3f1517a0263",
+        "mutant:disjoint-touching": "fnv1a64:c96e111d958bd743",
+        "proof:Deburr/Span.lean": "fnv1a64:80b01ee3c12f5621",
+        "proof:Proofs/Span.lean": "fnv1a64:b489398090e5d483",
+        "proofs:proofs/container.sh": "fnv1a64:f2b70f5bc24c1587",
+        "proofs:proofs/extract.sh": "fnv1a64:988fb177e0206c04",
+        "proofs:proofs/lake-manifest.json": "fnv1a64:2eff44972f785f05",
+        "proofs:proofs/lakefile.toml": "fnv1a64:4519f39b2e5e0ee8",
+        "proofs:proofs/lean-toolchain": "fnv1a64:dfd64b45df854c81",
+        "proofs:proofs/refresh.sh": "fnv1a64:866d721e839debb6",
+        "proofs:proofs/run.sh": "fnv1a64:42ffa992c6c7a55a",
+        "proofs:proofs/vectors/kernel.txt": "fnv1a64:0748defc5c5bbb90",
+        "rust:crates/deburr-kernel/src/admit.rs": "fnv1a64:85c5356250b0315f",
+        "rust:crates/deburr-kernel/src/exit.rs": "fnv1a64:61fa45dd34cc4f37",
+        "rust:crates/deburr-kernel/src/lib.rs": "fnv1a64:7c8818a3de9cd5c9",
+        "rust:crates/deburr-kernel/src/order.rs": "fnv1a64:ead982b20b63692b",
+        "rust:crates/deburr-kernel/src/position.rs": "fnv1a64:da76fe5ba204cd3e",
+        "rust:crates/deburr-kernel/src/span.rs": "fnv1a64:a24c55f8beb82e50",
+        "rust:crates/deburr-kernel/src/suggest.rs": "fnv1a64:ba2136ccd739674a",
+        "rust:crates/deburr-kernel/src/verdict.rs": "fnv1a64:ecabc8c541049520",
+        "rust:crates/deburr-kernel/src/version.rs": "fnv1a64:ffbb8b5fc4d1b7f5",
+        "toolchain": "fnv1a64:c239ac7048502517"
+      },
+      "mutant_results": [
+        {
+          "mutant": "disjoint-touching",
+          "status": "killed",
+          "broken": [
+            "Proofs.Span.disjoint_spec"
+          ],
+          "direct": [
+            "Proofs.Span.disjoint_spec"
+          ],
+          "changed": [
+            "Extracted/DeburrKernel.lean"
+          ],
+          "source": "observed",
+          "observed_at": "e4161075cf7b493948ee0f2afa4fe9254a1eb007"
+        }
+      ]
+    },
+    {
+      "crate": "deburr-kernel",
+      "file": "crates/deburr-kernel/src/verdict.rs",
+      "function": "verdict",
+      "lean": "deburr_kernel.verdict.verdict",
+      "theorems": [
+        "Proofs.Verdict.verdict_spec"
+      ],
+      "total": "Proofs.Verdict.verdict_spec",
+      "subsumes": [],
+      "mutants": [
+        "outside-no-cap"
+      ],
+      "outcome": "proved",
+      "badge": "proved",
+      "fingerprint": "fnv1a64:a4c840a9fd646272",
+      "inputs": {
+        "lean:span.Span": "fnv1a64:d2507f905594e234",
+        "lean:span.Span.impl.contains": "fnv1a64:a084270159dc6c8e",
+        "lean:verdict.Kind": "fnv1a64:99b22ffe112606c9",
+        "lean:verdict.Kind.impl.weakenable": "fnv1a64:138fbc3c9923e4bc",
+        "lean:verdict.Level": "fnv1a64:f439b6052dc9fbd7",
+        "lean:verdict.Level.impl.apply": "fnv1a64:a8ee2c6b8de3ebc5",
+        "lean:verdict.Sev": "fnv1a64:ceae1e5bfc4da615",
+        "lean:verdict.Sev.Insts.CoreCmpOrd.cmp": "fnv1a64:3cc8ba10359d199d",
+        "lean:verdict.Sev.Insts.CoreCmpPartialOrdSev.partial_cmp": "fnv1a64:4acbf6beda907e24",
+        "lean:verdict.judge": "fnv1a64:c0426440242cd162",
+        "lean:verdict.outside": "fnv1a64:b34bf7b9b9dc37b3",
+        "lean:verdict.resolve": "fnv1a64:99fd342d354763a0",
+        "lean:verdict.verdict": "fnv1a64:703951c5a7fad0c9",
+        "lean:version.Standing": "fnv1a64:3609c66bf9325b30",
+        "mutant:outside-no-cap": "fnv1a64:6bee558920b06939",
+        "proof:Deburr/Span.lean": "fnv1a64:80b01ee3c12f5621",
+        "proof:Deburr/Verdict.lean": "fnv1a64:99e282e016a99cb4",
+        "proof:Deburr/Version.lean": "fnv1a64:ee9396be9e926925",
+        "proof:Proofs/Verdict.lean": "fnv1a64:4d9d7debcece6579",
+        "proofs:proofs/container.sh": "fnv1a64:f2b70f5bc24c1587",
+        "proofs:proofs/extract.sh": "fnv1a64:988fb177e0206c04",
+        "proofs:proofs/lake-manifest.json": "fnv1a64:2eff44972f785f05",
+        "proofs:proofs/lakefile.toml": "fnv1a64:4519f39b2e5e0ee8",
+        "proofs:proofs/lean-toolchain": "fnv1a64:dfd64b45df854c81",
+        "proofs:proofs/refresh.sh": "fnv1a64:866d721e839debb6",
+        "proofs:proofs/run.sh": "fnv1a64:42ffa992c6c7a55a",
+        "proofs:proofs/vectors/kernel.txt": "fnv1a64:0748defc5c5bbb90",
+        "tool:aeneas": "aeneas nightly-2026.11.07-c5eb4a2",
+        "tool:charon": "0.1.313 (8cae8fd1905946de61147a65ecdd7122cc6b491b)",
+        "tool:lean": "Lean (version 4.35.0, x86_64-unknown-linux-gnu, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)",
+        "tool:proofs-image": "sha256:5c1fd168f399e028db85e4a76c8e742abc7bdf93207e5270e54b36636b40a2d8",
+        "toolchain": "fnv1a64:c239ac7048502517",
+        "unbound:uses:verdict.Sev.Insts.CoreCmpEq": "used by a proof, not bound",
+        "unbound:uses:verdict.Sev.Insts.CoreCmpPartialEqSev": "used by a proof, not bound",
+        "unbound:uses:verdict.Sev.Insts.CoreCmpPartialEqSev.eq": "used by a proof, not bound"
+      },
+      "check_inputs": {
+        "claim": "fnv1a64:75f2b3e2a0d671c8",
+        "gate": "fnv1a64:929376354120719c",
+        "lean:span.Span": "fnv1a64:d2507f905594e234",
+        "lean:span.Span.impl.contains": "fnv1a64:a084270159dc6c8e",
+        "lean:verdict.Kind": "fnv1a64:99b22ffe112606c9",
+        "lean:verdict.Kind.impl.weakenable": "fnv1a64:138fbc3c9923e4bc",
+        "lean:verdict.Level": "fnv1a64:f439b6052dc9fbd7",
+        "lean:verdict.Level.impl.apply": "fnv1a64:a8ee2c6b8de3ebc5",
+        "lean:verdict.Sev": "fnv1a64:ceae1e5bfc4da615",
+        "lean:verdict.Sev.Insts.CoreCmpOrd.cmp": "fnv1a64:3cc8ba10359d199d",
+        "lean:verdict.Sev.Insts.CoreCmpPartialOrdSev.partial_cmp": "fnv1a64:4acbf6beda907e24",
+        "lean:verdict.judge": "fnv1a64:c0426440242cd162",
+        "lean:verdict.outside": "fnv1a64:b34bf7b9b9dc37b3",
+        "lean:verdict.resolve": "fnv1a64:99fd342d354763a0",
+        "lean:verdict.verdict": "fnv1a64:703951c5a7fad0c9",
+        "lean:version.Standing": "fnv1a64:3609c66bf9325b30",
+        "manifest:Cargo.toml": "fnv1a64:6e8bc36fb78f0619",
+        "manifest:crates/deburr-kernel/Cargo.toml": "fnv1a64:ed35cda2433e5ddc",
+        "manifest:rust-toolchain.toml": "fnv1a64:755be3f1517a0263",
+        "mutant:outside-no-cap": "fnv1a64:6bee558920b06939",
+        "proof:Deburr/Span.lean": "fnv1a64:80b01ee3c12f5621",
+        "proof:Deburr/Verdict.lean": "fnv1a64:99e282e016a99cb4",
+        "proof:Deburr/Version.lean": "fnv1a64:ee9396be9e926925",
+        "proof:Proofs/Verdict.lean": "fnv1a64:4d9d7debcece6579",
+        "proofs:proofs/container.sh": "fnv1a64:f2b70f5bc24c1587",
+        "proofs:proofs/extract.sh": "fnv1a64:988fb177e0206c04",
+        "proofs:proofs/lake-manifest.json": "fnv1a64:2eff44972f785f05",
+        "proofs:proofs/lakefile.toml": "fnv1a64:4519f39b2e5e0ee8",
+        "proofs:proofs/lean-toolchain": "fnv1a64:dfd64b45df854c81",
+        "proofs:proofs/refresh.sh": "fnv1a64:866d721e839debb6",
+        "proofs:proofs/run.sh": "fnv1a64:42ffa992c6c7a55a",
+        "proofs:proofs/vectors/kernel.txt": "fnv1a64:0748defc5c5bbb90",
+        "rust:crates/deburr-kernel/src/admit.rs": "fnv1a64:85c5356250b0315f",
+        "rust:crates/deburr-kernel/src/exit.rs": "fnv1a64:61fa45dd34cc4f37",
+        "rust:crates/deburr-kernel/src/lib.rs": "fnv1a64:7c8818a3de9cd5c9",
+        "rust:crates/deburr-kernel/src/order.rs": "fnv1a64:ead982b20b63692b",
+        "rust:crates/deburr-kernel/src/position.rs": "fnv1a64:da76fe5ba204cd3e",
+        "rust:crates/deburr-kernel/src/span.rs": "fnv1a64:a24c55f8beb82e50",
+        "rust:crates/deburr-kernel/src/suggest.rs": "fnv1a64:ba2136ccd739674a",
+        "rust:crates/deburr-kernel/src/verdict.rs": "fnv1a64:ecabc8c541049520",
+        "rust:crates/deburr-kernel/src/version.rs": "fnv1a64:ffbb8b5fc4d1b7f5",
+        "toolchain": "fnv1a64:c239ac7048502517"
+      },
+      "mutant_results": [
+        {
+          "mutant": "outside-no-cap",
+          "status": "killed",
+          "broken": [
+            "Proofs.Verdict.judge_spec",
+            "Proofs.Verdict.verdict_spec"
+          ],
+          "direct": [
+            "Proofs.Verdict.verdict_spec"
+          ],
+          "dependent": [
+            "Proofs.Verdict.judge_spec"
+          ],
+          "changed": [
+            "Extracted/DeburrKernel.lean"
+          ],
+          "source": "observed",
+          "observed_at": "e4161075cf7b493948ee0f2afa4fe9254a1eb007"
+        }
+      ]
+    },
+    {
+      "crate": "deburr-kernel",
+      "file": "crates/deburr-kernel/src/verdict.rs",
+      "function": "judge",
+      "lean": "deburr_kernel.verdict.judge",
+      "theorems": [
+        "Proofs.Verdict.judge_spec"
+      ],
+      "total": "Proofs.Verdict.judge_spec",
+      "subsumes": [],
+      "mutants": [
+        "free-reports"
+      ],
+      "outcome": "proved",
+      "badge": "proved",
+      "fingerprint": "fnv1a64:a4c840a9fd646272",
+      "inputs": {
+        "lean:span.Span": "fnv1a64:d2507f905594e234",
+        "lean:span.Span.impl.contains": "fnv1a64:a084270159dc6c8e",
+        "lean:verdict.Kind": "fnv1a64:99b22ffe112606c9",
+        "lean:verdict.Kind.impl.weakenable": "fnv1a64:138fbc3c9923e4bc",
+        "lean:verdict.Level": "fnv1a64:f439b6052dc9fbd7",
+        "lean:verdict.Level.impl.apply": "fnv1a64:a8ee2c6b8de3ebc5",
+        "lean:verdict.Sev": "fnv1a64:ceae1e5bfc4da615",
+        "lean:verdict.Sev.Insts.CoreCmpOrd.cmp": "fnv1a64:3cc8ba10359d199d",
+        "lean:verdict.Sev.Insts.CoreCmpPartialOrdSev.partial_cmp": "fnv1a64:4acbf6beda907e24",
+        "lean:verdict.judge": "fnv1a64:c0426440242cd162",
+        "lean:verdict.outside": "fnv1a64:b34bf7b9b9dc37b3",
+        "lean:verdict.resolve": "fnv1a64:99fd342d354763a0",
+        "lean:verdict.verdict": "fnv1a64:703951c5a7fad0c9",
+        "lean:version.Standing": "fnv1a64:3609c66bf9325b30",
+        "mutant:free-reports": "fnv1a64:302502a46389bce0",
+        "proof:Deburr/Span.lean": "fnv1a64:80b01ee3c12f5621",
+        "proof:Deburr/Verdict.lean": "fnv1a64:99e282e016a99cb4",
+        "proof:Deburr/Version.lean": "fnv1a64:ee9396be9e926925",
+        "proof:Proofs/Verdict.lean": "fnv1a64:4d9d7debcece6579",
+        "proofs:proofs/container.sh": "fnv1a64:f2b70f5bc24c1587",
+        "proofs:proofs/extract.sh": "fnv1a64:988fb177e0206c04",
+        "proofs:proofs/lake-manifest.json": "fnv1a64:2eff44972f785f05",
+        "proofs:proofs/lakefile.toml": "fnv1a64:4519f39b2e5e0ee8",
+        "proofs:proofs/lean-toolchain": "fnv1a64:dfd64b45df854c81",
+        "proofs:proofs/refresh.sh": "fnv1a64:866d721e839debb6",
+        "proofs:proofs/run.sh": "fnv1a64:42ffa992c6c7a55a",
+        "proofs:proofs/vectors/kernel.txt": "fnv1a64:0748defc5c5bbb90",
+        "tool:aeneas": "aeneas nightly-2026.11.07-c5eb4a2",
+        "tool:charon": "0.1.313 (8cae8fd1905946de61147a65ecdd7122cc6b491b)",
+        "tool:lean": "Lean (version 4.35.0, x86_64-unknown-linux-gnu, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)",
+        "tool:proofs-image": "sha256:5c1fd168f399e028db85e4a76c8e742abc7bdf93207e5270e54b36636b40a2d8",
+        "toolchain": "fnv1a64:c239ac7048502517",
+        "unbound:uses:verdict.Sev.Insts.CoreCmpEq": "used by a proof, not bound",
+        "unbound:uses:verdict.Sev.Insts.CoreCmpPartialEqSev": "used by a proof, not bound",
+        "unbound:uses:verdict.Sev.Insts.CoreCmpPartialEqSev.eq": "used by a proof, not bound"
+      },
+      "check_inputs": {
+        "claim": "fnv1a64:3bc0c19bcb0db4a6",
+        "gate": "fnv1a64:929376354120719c",
+        "lean:span.Span": "fnv1a64:d2507f905594e234",
+        "lean:span.Span.impl.contains": "fnv1a64:a084270159dc6c8e",
+        "lean:verdict.Kind": "fnv1a64:99b22ffe112606c9",
+        "lean:verdict.Kind.impl.weakenable": "fnv1a64:138fbc3c9923e4bc",
+        "lean:verdict.Level": "fnv1a64:f439b6052dc9fbd7",
+        "lean:verdict.Level.impl.apply": "fnv1a64:a8ee2c6b8de3ebc5",
+        "lean:verdict.Sev": "fnv1a64:ceae1e5bfc4da615",
+        "lean:verdict.Sev.Insts.CoreCmpOrd.cmp": "fnv1a64:3cc8ba10359d199d",
+        "lean:verdict.Sev.Insts.CoreCmpPartialOrdSev.partial_cmp": "fnv1a64:4acbf6beda907e24",
+        "lean:verdict.judge": "fnv1a64:c0426440242cd162",
+        "lean:verdict.outside": "fnv1a64:b34bf7b9b9dc37b3",
+        "lean:verdict.resolve": "fnv1a64:99fd342d354763a0",
+        "lean:verdict.verdict": "fnv1a64:703951c5a7fad0c9",
+        "lean:version.Standing": "fnv1a64:3609c66bf9325b30",
+        "manifest:Cargo.toml": "fnv1a64:6e8bc36fb78f0619",
+        "manifest:crates/deburr-kernel/Cargo.toml": "fnv1a64:ed35cda2433e5ddc",
+        "manifest:rust-toolchain.toml": "fnv1a64:755be3f1517a0263",
+        "mutant:free-reports": "fnv1a64:302502a46389bce0",
+        "proof:Deburr/Span.lean": "fnv1a64:80b01ee3c12f5621",
+        "proof:Deburr/Verdict.lean": "fnv1a64:99e282e016a99cb4",
+        "proof:Deburr/Version.lean": "fnv1a64:ee9396be9e926925",
+        "proof:Proofs/Verdict.lean": "fnv1a64:4d9d7debcece6579",
+        "proofs:proofs/container.sh": "fnv1a64:f2b70f5bc24c1587",
+        "proofs:proofs/extract.sh": "fnv1a64:988fb177e0206c04",
+        "proofs:proofs/lake-manifest.json": "fnv1a64:2eff44972f785f05",
+        "proofs:proofs/lakefile.toml": "fnv1a64:4519f39b2e5e0ee8",
+        "proofs:proofs/lean-toolchain": "fnv1a64:dfd64b45df854c81",
+        "proofs:proofs/refresh.sh": "fnv1a64:866d721e839debb6",
+        "proofs:proofs/run.sh": "fnv1a64:42ffa992c6c7a55a",
+        "proofs:proofs/vectors/kernel.txt": "fnv1a64:0748defc5c5bbb90",
+        "rust:crates/deburr-kernel/src/admit.rs": "fnv1a64:85c5356250b0315f",
+        "rust:crates/deburr-kernel/src/exit.rs": "fnv1a64:61fa45dd34cc4f37",
+        "rust:crates/deburr-kernel/src/lib.rs": "fnv1a64:7c8818a3de9cd5c9",
+        "rust:crates/deburr-kernel/src/order.rs": "fnv1a64:ead982b20b63692b",
+        "rust:crates/deburr-kernel/src/position.rs": "fnv1a64:da76fe5ba204cd3e",
+        "rust:crates/deburr-kernel/src/span.rs": "fnv1a64:a24c55f8beb82e50",
+        "rust:crates/deburr-kernel/src/suggest.rs": "fnv1a64:ba2136ccd739674a",
+        "rust:crates/deburr-kernel/src/verdict.rs": "fnv1a64:ecabc8c541049520",
+        "rust:crates/deburr-kernel/src/version.rs": "fnv1a64:ffbb8b5fc4d1b7f5",
+        "toolchain": "fnv1a64:c239ac7048502517"
+      },
+      "mutant_results": [
+        {
+          "mutant": "free-reports",
+          "status": "killed",
+          "broken": [
+            "Proofs.Verdict.judge_spec"
+          ],
+          "direct": [
+            "Proofs.Verdict.judge_spec"
+          ],
+          "changed": [
+            "Extracted/DeburrKernel.lean"
+          ],
+          "source": "observed",
+          "observed_at": "e4161075cf7b493948ee0f2afa4fe9254a1eb007"
+        }
+      ]
+    },
+    {
+      "crate": "deburr-kernel",
+      "file": "crates/deburr-kernel/src/verdict.rs",
+      "function": "resolve",
+      "lean": "deburr_kernel.verdict.resolve",
+      "theorems": [
+        "Proofs.Verdict.resolve_spec"
+      ],
+      "total": "Proofs.Verdict.resolve_spec",
+      "subsumes": [],
+      "mutants": [
+        "inline-outranks-cli",
+        "suppressible-syntax"
+      ],
+      "outcome": "proved",
+      "badge": "proved",
+      "fingerprint": "fnv1a64:a4c840a9fd646272",
+      "inputs": {
+        "lean:span.Span": "fnv1a64:d2507f905594e234",
+        "lean:span.Span.impl.contains": "fnv1a64:a084270159dc6c8e",
+        "lean:verdict.Kind": "fnv1a64:99b22ffe112606c9",
+        "lean:verdict.Kind.impl.weakenable": "fnv1a64:138fbc3c9923e4bc",
+        "lean:verdict.Level": "fnv1a64:f439b6052dc9fbd7",
+        "lean:verdict.Level.impl.apply": "fnv1a64:a8ee2c6b8de3ebc5",
+        "lean:verdict.Sev": "fnv1a64:ceae1e5bfc4da615",
+        "lean:verdict.Sev.Insts.CoreCmpOrd.cmp": "fnv1a64:3cc8ba10359d199d",
+        "lean:verdict.Sev.Insts.CoreCmpPartialOrdSev.partial_cmp": "fnv1a64:4acbf6beda907e24",
+        "lean:verdict.judge": "fnv1a64:c0426440242cd162",
+        "lean:verdict.outside": "fnv1a64:b34bf7b9b9dc37b3",
+        "lean:verdict.resolve": "fnv1a64:99fd342d354763a0",
+        "lean:verdict.verdict": "fnv1a64:703951c5a7fad0c9",
+        "lean:version.Standing": "fnv1a64:3609c66bf9325b30",
+        "mutant:inline-outranks-cli": "fnv1a64:c2ecf51010c2c1c7",
+        "mutant:suppressible-syntax": "fnv1a64:7ccad3543dc39618",
+        "proof:Deburr/Span.lean": "fnv1a64:80b01ee3c12f5621",
+        "proof:Deburr/Verdict.lean": "fnv1a64:99e282e016a99cb4",
+        "proof:Deburr/Version.lean": "fnv1a64:ee9396be9e926925",
+        "proof:Proofs/Verdict.lean": "fnv1a64:4d9d7debcece6579",
+        "proofs:proofs/container.sh": "fnv1a64:f2b70f5bc24c1587",
+        "proofs:proofs/extract.sh": "fnv1a64:988fb177e0206c04",
+        "proofs:proofs/lake-manifest.json": "fnv1a64:2eff44972f785f05",
+        "proofs:proofs/lakefile.toml": "fnv1a64:4519f39b2e5e0ee8",
+        "proofs:proofs/lean-toolchain": "fnv1a64:dfd64b45df854c81",
+        "proofs:proofs/refresh.sh": "fnv1a64:866d721e839debb6",
+        "proofs:proofs/run.sh": "fnv1a64:42ffa992c6c7a55a",
+        "proofs:proofs/vectors/kernel.txt": "fnv1a64:0748defc5c5bbb90",
+        "tool:aeneas": "aeneas nightly-2026.11.07-c5eb4a2",
+        "tool:charon": "0.1.313 (8cae8fd1905946de61147a65ecdd7122cc6b491b)",
+        "tool:lean": "Lean (version 4.35.0, x86_64-unknown-linux-gnu, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)",
+        "tool:proofs-image": "sha256:5c1fd168f399e028db85e4a76c8e742abc7bdf93207e5270e54b36636b40a2d8",
+        "toolchain": "fnv1a64:c239ac7048502517"
+      },
+      "check_inputs": {
+        "claim": "fnv1a64:068c6ee2b04d531b",
+        "gate": "fnv1a64:929376354120719c",
+        "lean:span.Span": "fnv1a64:d2507f905594e234",
+        "lean:span.Span.impl.contains": "fnv1a64:a084270159dc6c8e",
+        "lean:verdict.Kind": "fnv1a64:99b22ffe112606c9",
+        "lean:verdict.Kind.impl.weakenable": "fnv1a64:138fbc3c9923e4bc",
+        "lean:verdict.Level": "fnv1a64:f439b6052dc9fbd7",
+        "lean:verdict.Level.impl.apply": "fnv1a64:a8ee2c6b8de3ebc5",
+        "lean:verdict.Sev": "fnv1a64:ceae1e5bfc4da615",
+        "lean:verdict.Sev.Insts.CoreCmpOrd.cmp": "fnv1a64:3cc8ba10359d199d",
+        "lean:verdict.Sev.Insts.CoreCmpPartialOrdSev.partial_cmp": "fnv1a64:4acbf6beda907e24",
+        "lean:verdict.judge": "fnv1a64:c0426440242cd162",
+        "lean:verdict.outside": "fnv1a64:b34bf7b9b9dc37b3",
+        "lean:verdict.resolve": "fnv1a64:99fd342d354763a0",
+        "lean:verdict.verdict": "fnv1a64:703951c5a7fad0c9",
+        "lean:version.Standing": "fnv1a64:3609c66bf9325b30",
+        "manifest:Cargo.toml": "fnv1a64:6e8bc36fb78f0619",
+        "manifest:crates/deburr-kernel/Cargo.toml": "fnv1a64:ed35cda2433e5ddc",
+        "manifest:rust-toolchain.toml": "fnv1a64:755be3f1517a0263",
+        "mutant:inline-outranks-cli": "fnv1a64:c2ecf51010c2c1c7",
+        "mutant:suppressible-syntax": "fnv1a64:7ccad3543dc39618",
+        "proof:Deburr/Span.lean": "fnv1a64:80b01ee3c12f5621",
+        "proof:Deburr/Verdict.lean": "fnv1a64:99e282e016a99cb4",
+        "proof:Deburr/Version.lean": "fnv1a64:ee9396be9e926925",
+        "proof:Proofs/Verdict.lean": "fnv1a64:4d9d7debcece6579",
+        "proofs:proofs/container.sh": "fnv1a64:f2b70f5bc24c1587",
+        "proofs:proofs/extract.sh": "fnv1a64:988fb177e0206c04",
+        "proofs:proofs/lake-manifest.json": "fnv1a64:2eff44972f785f05",
+        "proofs:proofs/lakefile.toml": "fnv1a64:4519f39b2e5e0ee8",
+        "proofs:proofs/lean-toolchain": "fnv1a64:dfd64b45df854c81",
+        "proofs:proofs/refresh.sh": "fnv1a64:866d721e839debb6",
+        "proofs:proofs/run.sh": "fnv1a64:42ffa992c6c7a55a",
+        "proofs:proofs/vectors/kernel.txt": "fnv1a64:0748defc5c5bbb90",
+        "rust:crates/deburr-kernel/src/admit.rs": "fnv1a64:85c5356250b0315f",
+        "rust:crates/deburr-kernel/src/exit.rs": "fnv1a64:61fa45dd34cc4f37",
+        "rust:crates/deburr-kernel/src/lib.rs": "fnv1a64:7c8818a3de9cd5c9",
+        "rust:crates/deburr-kernel/src/order.rs": "fnv1a64:ead982b20b63692b",
+        "rust:crates/deburr-kernel/src/position.rs": "fnv1a64:da76fe5ba204cd3e",
+        "rust:crates/deburr-kernel/src/span.rs": "fnv1a64:a24c55f8beb82e50",
+        "rust:crates/deburr-kernel/src/suggest.rs": "fnv1a64:ba2136ccd739674a",
+        "rust:crates/deburr-kernel/src/verdict.rs": "fnv1a64:ecabc8c541049520",
+        "rust:crates/deburr-kernel/src/version.rs": "fnv1a64:ffbb8b5fc4d1b7f5",
+        "toolchain": "fnv1a64:c239ac7048502517"
+      },
+      "mutant_results": [
+        {
+          "mutant": "inline-outranks-cli",
+          "status": "killed",
+          "broken": [
+            "Proofs.Verdict.resolve_spec"
+          ],
+          "direct": [
+            "Proofs.Verdict.resolve_spec"
+          ],
+          "changed": [
+            "Extracted/DeburrKernel.lean"
+          ],
+          "source": "observed",
+          "observed_at": "e4161075cf7b493948ee0f2afa4fe9254a1eb007"
+        },
+        {
+          "mutant": "suppressible-syntax",
+          "status": "killed",
+          "broken": [
+            "Proofs.Verdict.resolve_spec"
+          ],
+          "direct": [
+            "Proofs.Verdict.resolve_spec"
+          ],
+          "changed": [
+            "Extracted/DeburrKernel.lean"
+          ],
+          "source": "observed",
+          "observed_at": "e4161075cf7b493948ee0f2afa4fe9254a1eb007"
+        }
+      ]
+    },
+    {
+      "crate": "deburr-kernel",
+      "file": "crates/deburr-kernel/src/exit.rs",
+      "function": "exit_status",
+      "lean": "deburr_kernel.exit.exit_status",
+      "theorems": [
+        "Proofs.Exit.exit_spec",
+        "Proofs.Exit.outside_range_never_fails"
+      ],
+      "total": "Proofs.Exit.exit_spec",
+      "subsumes": [],
+      "mutants": [
+        "exit-inverted-threshold",
+        "exit-incomplete-one"
+      ],
+      "outcome": "proved",
+      "badge": "proved",
+      "fingerprint": "fnv1a64:a4c840a9fd646272",
+      "inputs": {
+        "lean:exit.exit_status": "fnv1a64:b5f69ae8d72539af",
+        "lean:exit.exit_status_loop": "fnv1a64:3d75535d5531a727",
+        "lean:exit.exit_status_loop.body": "fnv1a64:de1cccf501beb86d",
+        "lean:span.Span": "fnv1a64:d2507f905594e234",
+        "lean:span.Span.impl.contains": "fnv1a64:a084270159dc6c8e",
+        "lean:verdict.Kind": "fnv1a64:99b22ffe112606c9",
+        "lean:verdict.Kind.impl.weakenable": "fnv1a64:138fbc3c9923e4bc",
+        "lean:verdict.Level": "fnv1a64:f439b6052dc9fbd7",
+        "lean:verdict.Level.impl.apply": "fnv1a64:a8ee2c6b8de3ebc5",
+        "lean:verdict.Sev": "fnv1a64:ceae1e5bfc4da615",
+        "lean:verdict.Sev.Insts.CoreCmpOrd.cmp": "fnv1a64:3cc8ba10359d199d",
+        "lean:verdict.Sev.Insts.CoreCmpPartialOrdSev.partial_cmp": "fnv1a64:4acbf6beda907e24",
+        "lean:verdict.judge": "fnv1a64:c0426440242cd162",
+        "lean:verdict.outside": "fnv1a64:b34bf7b9b9dc37b3",
+        "lean:verdict.resolve": "fnv1a64:99fd342d354763a0",
+        "lean:verdict.verdict": "fnv1a64:703951c5a7fad0c9",
+        "lean:version.Standing": "fnv1a64:3609c66bf9325b30",
+        "mutant:exit-incomplete-one": "fnv1a64:e64fe156b4a5bf09",
+        "mutant:exit-inverted-threshold": "fnv1a64:5065434ea1740eb9",
+        "proof:Deburr/Exit.lean": "fnv1a64:e786cd64bb892054",
+        "proof:Deburr/Span.lean": "fnv1a64:80b01ee3c12f5621",
+        "proof:Deburr/Verdict.lean": "fnv1a64:99e282e016a99cb4",
+        "proof:Deburr/Version.lean": "fnv1a64:ee9396be9e926925",
+        "proof:Proofs/Exit.lean": "fnv1a64:1324f92251ee38c2",
+        "proof:Proofs/Verdict.lean": "fnv1a64:4d9d7debcece6579",
+        "proofs:proofs/container.sh": "fnv1a64:f2b70f5bc24c1587",
+        "proofs:proofs/extract.sh": "fnv1a64:988fb177e0206c04",
+        "proofs:proofs/lake-manifest.json": "fnv1a64:2eff44972f785f05",
+        "proofs:proofs/lakefile.toml": "fnv1a64:4519f39b2e5e0ee8",
+        "proofs:proofs/lean-toolchain": "fnv1a64:dfd64b45df854c81",
+        "proofs:proofs/refresh.sh": "fnv1a64:866d721e839debb6",
+        "proofs:proofs/run.sh": "fnv1a64:42ffa992c6c7a55a",
+        "proofs:proofs/vectors/kernel.txt": "fnv1a64:0748defc5c5bbb90",
+        "tool:aeneas": "aeneas nightly-2026.11.07-c5eb4a2",
+        "tool:charon": "0.1.313 (8cae8fd1905946de61147a65ecdd7122cc6b491b)",
+        "tool:lean": "Lean (version 4.35.0, x86_64-unknown-linux-gnu, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)",
+        "tool:proofs-image": "sha256:5c1fd168f399e028db85e4a76c8e742abc7bdf93207e5270e54b36636b40a2d8",
+        "toolchain": "fnv1a64:c239ac7048502517",
+        "unbound:uses:verdict.Sev.Insts.CoreCmpEq": "used by a proof, not bound",
+        "unbound:uses:verdict.Sev.Insts.CoreCmpPartialEqSev": "used by a proof, not bound",
+        "unbound:uses:verdict.Sev.Insts.CoreCmpPartialEqSev.eq": "used by a proof, not bound"
+      },
+      "check_inputs": {
+        "claim": "fnv1a64:51e0684093e16ae3",
+        "gate": "fnv1a64:929376354120719c",
+        "lean:exit.exit_status": "fnv1a64:b5f69ae8d72539af",
+        "lean:exit.exit_status_loop": "fnv1a64:3d75535d5531a727",
+        "lean:exit.exit_status_loop.body": "fnv1a64:de1cccf501beb86d",
+        "lean:span.Span": "fnv1a64:d2507f905594e234",
+        "lean:span.Span.impl.contains": "fnv1a64:a084270159dc6c8e",
+        "lean:verdict.Kind": "fnv1a64:99b22ffe112606c9",
+        "lean:verdict.Kind.impl.weakenable": "fnv1a64:138fbc3c9923e4bc",
+        "lean:verdict.Level": "fnv1a64:f439b6052dc9fbd7",
+        "lean:verdict.Level.impl.apply": "fnv1a64:a8ee2c6b8de3ebc5",
+        "lean:verdict.Sev": "fnv1a64:ceae1e5bfc4da615",
+        "lean:verdict.Sev.Insts.CoreCmpOrd.cmp": "fnv1a64:3cc8ba10359d199d",
+        "lean:verdict.Sev.Insts.CoreCmpPartialOrdSev.partial_cmp": "fnv1a64:4acbf6beda907e24",
+        "lean:verdict.judge": "fnv1a64:c0426440242cd162",
+        "lean:verdict.outside": "fnv1a64:b34bf7b9b9dc37b3",
+        "lean:verdict.resolve": "fnv1a64:99fd342d354763a0",
+        "lean:verdict.verdict": "fnv1a64:703951c5a7fad0c9",
+        "lean:version.Standing": "fnv1a64:3609c66bf9325b30",
+        "manifest:Cargo.toml": "fnv1a64:6e8bc36fb78f0619",
+        "manifest:crates/deburr-kernel/Cargo.toml": "fnv1a64:ed35cda2433e5ddc",
+        "manifest:rust-toolchain.toml": "fnv1a64:755be3f1517a0263",
+        "mutant:exit-incomplete-one": "fnv1a64:e64fe156b4a5bf09",
+        "mutant:exit-inverted-threshold": "fnv1a64:5065434ea1740eb9",
+        "proof:Deburr/Exit.lean": "fnv1a64:e786cd64bb892054",
+        "proof:Deburr/Span.lean": "fnv1a64:80b01ee3c12f5621",
+        "proof:Deburr/Verdict.lean": "fnv1a64:99e282e016a99cb4",
+        "proof:Deburr/Version.lean": "fnv1a64:ee9396be9e926925",
+        "proof:Proofs/Exit.lean": "fnv1a64:1324f92251ee38c2",
+        "proof:Proofs/Verdict.lean": "fnv1a64:4d9d7debcece6579",
+        "proofs:proofs/container.sh": "fnv1a64:f2b70f5bc24c1587",
+        "proofs:proofs/extract.sh": "fnv1a64:988fb177e0206c04",
+        "proofs:proofs/lake-manifest.json": "fnv1a64:2eff44972f785f05",
+        "proofs:proofs/lakefile.toml": "fnv1a64:4519f39b2e5e0ee8",
+        "proofs:proofs/lean-toolchain": "fnv1a64:dfd64b45df854c81",
+        "proofs:proofs/refresh.sh": "fnv1a64:866d721e839debb6",
+        "proofs:proofs/run.sh": "fnv1a64:42ffa992c6c7a55a",
+        "proofs:proofs/vectors/kernel.txt": "fnv1a64:0748defc5c5bbb90",
+        "rust:crates/deburr-kernel/src/admit.rs": "fnv1a64:85c5356250b0315f",
+        "rust:crates/deburr-kernel/src/exit.rs": "fnv1a64:61fa45dd34cc4f37",
+        "rust:crates/deburr-kernel/src/lib.rs": "fnv1a64:7c8818a3de9cd5c9",
+        "rust:crates/deburr-kernel/src/order.rs": "fnv1a64:ead982b20b63692b",
+        "rust:crates/deburr-kernel/src/position.rs": "fnv1a64:da76fe5ba204cd3e",
+        "rust:crates/deburr-kernel/src/span.rs": "fnv1a64:a24c55f8beb82e50",
+        "rust:crates/deburr-kernel/src/suggest.rs": "fnv1a64:ba2136ccd739674a",
+        "rust:crates/deburr-kernel/src/verdict.rs": "fnv1a64:ecabc8c541049520",
+        "rust:crates/deburr-kernel/src/version.rs": "fnv1a64:ffbb8b5fc4d1b7f5",
+        "toolchain": "fnv1a64:c239ac7048502517"
+      },
+      "mutant_results": [
+        {
+          "mutant": "exit-inverted-threshold",
+          "status": "killed",
+          "broken": [
+            "Proofs.Exit.exit_spec",
+            "Proofs.Exit.outside_range_never_fails"
+          ],
+          "direct": [
+            "Proofs.Exit.exit_spec"
+          ],
+          "dependent": [
+            "Proofs.Exit.outside_range_never_fails"
+          ],
+          "changed": [
+            "Extracted/DeburrKernel.lean"
+          ],
+          "source": "observed",
+          "observed_at": "e4161075cf7b493948ee0f2afa4fe9254a1eb007"
+        },
+        {
+          "mutant": "exit-incomplete-one",
+          "status": "killed",
+          "broken": [
+            "Proofs.Exit.exit_spec",
+            "Proofs.Exit.outside_range_never_fails"
+          ],
+          "direct": [
+            "Proofs.Exit.exit_spec"
+          ],
+          "dependent": [
+            "Proofs.Exit.outside_range_never_fails"
+          ],
+          "changed": [
+            "Extracted/DeburrKernel.lean"
+          ],
+          "source": "observed",
+          "observed_at": "e4161075cf7b493948ee0f2afa4fe9254a1eb007"
+        }
+      ]
+    }
+  ],
+  "commit": "e4161075cf7b493948ee0f2afa4fe9254a1eb007"
+}
